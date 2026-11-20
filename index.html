@@ -247,25 +247,24 @@
 
   /* Rechner: keine Pause- und Ton-Buttons mehr (Pause über P, Lautstärke über PC/Browser); nur das Logo bleibt oben rechts */
   #btnPause,#btnMute{display:none!important}
-  /* Querformat am Handy (20.11.2026, spät): Gameboy-Advance-Layout. Spielbild in der Mitte über die volle Höhe, mit etwa dem
-     gleichen Sichtbereich wie im Hochformat (gleicher Schwierigkeitsgrad). Links Bossard-Logo, Steuerkreuz und PAUSE,
-     rechts A, J und START, auf der blauen Gehäusefläche. Ton-Taste entfällt. Richtung, A und J werden über die ganze Höhe
-     der Seitenteile erkannt (#zones). */
+  /* Querformat am Handy (20.11.2026, Nacht): Spielbild mit den gleichen Proportionen wie im Hochformat (volle Weltöhe, gleicher
+     Sichtbereich), oben mittig mit abgerundeten Ecken, darunter die schwarze Bossard-Leiste. Links Steuerkreuz, darunter PAUSE und
+     START; rechts A und J, darunter der Lautsprecher mit Ton-Taste. Richtung, A und J werden über die ganze Höhe der Seitenteile
+     erkannt (#zones). */
   body.touch.portrait #rotate{display:none}
-  body.touch.landscape #wrap{flex-direction:row;justify-content:center;align-items:center;padding:0}
-  body.touch.landscape #stage{position:relative;z-index:2;box-shadow:0 0 0 2px rgba(0,14,34,.55),0 0 14px rgba(0,10,26,.45)}
+  body.touch.landscape #wrap{flex-direction:column;justify-content:flex-start;align-items:center;padding:6px 0 0}
+  body.touch.landscape #stage{position:relative;z-index:2;border-radius:10px;overflow:hidden;box-shadow:0 0 0 2px rgba(0,14,34,.55)}
   body.touch.landscape #pad{position:fixed;inset:0;z-index:1;display:block;padding:0;border:0}
-  body.touch.landscape #pad .pz{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;order:0;width:var(--side,120px);padding:0;box-sizing:border-box}
-  body.touch.landscape #pad .pz.pl{left:0;top:0;bottom:0;padding-left:env(safe-area-inset-left)}
-  body.touch.landscape #pad .pz.pr{right:0;top:0;bottom:0;padding-right:env(safe-area-inset-right)}
-  body.touch.landscape #pad .pz.pm{left:0;right:0;width:auto;top:auto;bottom:calc(env(safe-area-inset-bottom) + 10px);flex-direction:row;justify-content:space-between;padding:0 calc((var(--side,120px) - var(--gbd,58px)*1.7)/2);z-index:2;pointer-events:none}
-  body.touch.landscape #pad .pz.pm .gb-pill{pointer-events:auto}
-  body.touch.landscape #pad .pz.plogo{left:0;right:auto;top:0;width:var(--side,120px);height:calc(var(--gbd,58px)*.6);border-radius:0 0 12px 12px;padding-left:env(safe-area-inset-left)}
-  body.touch.landscape #spk{display:none}
-  body.touch.landscape .gb-pill{width:calc(var(--gbd,58px)*1.7);height:calc(var(--gbd,58px)*.6);font-size:calc(var(--gbd,58px)*.24)}
-  body.touch.landscape #dpad{height:calc(var(--gbd,58px)*1.5)} body.touch.landscape #dpad .dp{height:100%;width:calc((var(--side,120px) - 22px)/2)}
+  body.touch.landscape #pad .pz{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;order:0;width:var(--side,160px);padding:0;box-sizing:border-box}
+  body.touch.landscape #pad .pz.pl{left:0;top:0;bottom:calc(var(--gbd,58px)*.9 + env(safe-area-inset-bottom));padding-left:env(safe-area-inset-left)}
+  body.touch.landscape #pad .pz.pr{right:0;top:0;bottom:calc(var(--gbd,58px)*1.4 + env(safe-area-inset-bottom));padding-right:env(safe-area-inset-right)}
+  body.touch.landscape #pad .pz.pm{left:0;top:auto;bottom:calc(env(safe-area-inset-bottom) + 10px);flex-direction:row;gap:8px;z-index:2;padding-left:env(safe-area-inset-left)}
+  body.touch.landscape #pad .pz.plogo{left:50%;right:auto;transform:translateX(-50%);top:calc(6px + var(--sh,300px) - 4px);width:var(--sw,360px);height:calc(var(--gbd,58px)*.6 + 4px);padding-top:4px;border-radius:0 0 14px 14px;z-index:1}
+  body.touch.landscape .gb-pill{width:calc((var(--side,160px) - 30px)/2);height:calc(var(--gbd,58px)*.55);font-size:calc(var(--gbd,58px)*.21)}
+  body.touch.landscape #dpad{height:calc(var(--gbd,58px)*1.5)} body.touch.landscape #dpad .dp{height:100%;width:calc((var(--side,160px) - 26px)/2)}
   body.touch.landscape .gb-ab{position:relative;display:block;width:calc(var(--gbd,58px)*2.35);height:calc(var(--gbd,58px)*1.95)}
   body.touch.landscape .gb-round{position:absolute} body.touch.landscape .gb-round.atk{left:0;bottom:0} body.touch.landscape .gb-round.jmp{right:0;top:0}
+  body.touch.landscape #spk{display:flex;right:calc(var(--side,160px)/2 - var(--gbd,58px)*.675 + env(safe-area-inset-right)/2);bottom:calc(env(safe-area-inset-bottom) + 4px);z-index:2}
   #zones{display:none} body.touch.landscape.playing #zones{display:block;position:fixed;inset:0;z-index:3;touch-action:none}
 </style>
 </head>
@@ -347,7 +346,7 @@ const stageEl = document.getElementById('stage');
 let isTouch=false; let blitzBtn=null;
 let LIFT=0, CROP_H=540; // sichtbarer Weltausschnitt: oben LIFT abgeschnitten, CROP_H hoch (Querformat am Handy: hohe Hallendecke weg, unten bis unter die Bodenkante)
 function hallCrop(){ const ls=isTouch&&window.innerWidth>window.innerHeight;
-  LIFT=ls?100:0; CROP_H=ls?470+40-LIFT:540; PIPE_Y=ls?LIFT+18:96; } // Wasserleitung rückt mit nach unten und bleibt sichtbar
+  LIFT=0; CROP_H=540; PIPE_Y=96; } // Querformat zeigt wieder die volle Höhe wie das Hochformat (20.11.2026, Nacht) // Wasserleitung rückt mit nach unten und bleibt sichtbar
 let wantW=960; // gewünschte Weltbreite; wird außerhalb der Bossarena übernommen
 function applyWorldW(){
   if(wantW===SW) return;
@@ -368,9 +367,12 @@ function layoutStage(){
     document.body.classList.toggle('portrait',portrait); document.body.classList.toggle('landscape',!portrait);
     let sw, sh;
     if(portrait){ sw=vw; sh=Math.min(Math.round(vw*H/SW),Math.round(vh*.5)); sw=Math.min(vw,Math.round(sh*SW/H)); }
-    else { sh=vh; sw=Math.round(sh*SW/CROP_H); if(sw>vw-2*96){ sw=vw-2*96; sh=Math.round(sw*CROP_H/SW); } document.body.style.setProperty('--side',Math.floor((vw-sw)/2)+'px'); } // Querformat: Spielbild in der Mitte, Tasten an den Seiten
+    else { // Querformat: Spielbild oben mittig, darunter die Bossard-Leiste, Tasten an den Seiten
+      const g0=Math.round(Math.max(30,Math.min(58,vh*.16))), bar=Math.round(g0*.6)+4;
+      sh=vh-6-bar-4; sw=Math.round(sh*SW/CROP_H); if(sw>vw-2*120){ sw=vw-2*120; sh=Math.round(sw*CROP_H/SW); }
+      const bs=document.body.style; bs.setProperty('--side',Math.floor((vw-sw)/2)+'px'); bs.setProperty('--sw',sw+'px'); bs.setProperty('--sh',sh+'px'); }
     stageEl.style.width=sw+'px'; stageEl.style.height=sh+'px'; stageEl.style.aspectRatio='auto';
-    const gbd=Math.round(portrait?Math.max(44,Math.min(80,vw*.15)):Math.max(30,Math.min(80,vh*.2,(Math.floor((vw-sw)/2)-14)/2.45))); // Querformat: Tasten passen in die Seitenteile
+    const gbd=Math.round(portrait?Math.max(44,Math.min(80,vw*.15)):Math.max(30,Math.min(58,vh*.16,(Math.floor((vw-sw)/2)-14)/2.45))); // Querformat: Tasten passen in die Seitenteile
     document.body.style.setProperty('--gbd',gbd+'px');
     stageEl.style.setProperty('--hb', Math.max(22,Math.round(sw*.042*960/SW))+'px');
   } else {
@@ -1101,7 +1103,7 @@ function drawKostula(B){
   ctx.save(); ctx.translate(Math.round(B.x+B.w/2),Math.round(B.y+B.h));
   if(B.dead>=0) ctx.globalAlpha=clamp(1-(B.dead-1)/.6,0,1);
   if(B.face<0) ctx.scale(-1,1);
-  const w=img.naturalWidth*1.5, h=img.naturalHeight*1.5; ctx.drawImage(img,-w/2,-h,w,h);
+  const w=img.naturalWidth*1.5, h=img.naturalHeight*1.5; popImg(img,-w/2,-h,w,h);
   ctx.restore();
 }
 function drawBoss(){
@@ -1121,7 +1123,7 @@ function drawBoss(){
   if(set&&set.length&&set.every(ready)){
     const img=set[fi], w=img.naturalWidth*1.5, h=img.naturalHeight*1.5;
     if(B.face<0) ctx.scale(-1,1); // Sprites blicken nach rechts
-    ctx.drawImage(img,-w/2,-h,w,h);
+    popImg(img,-w/2,-h,w,h);
   } else {
     // Platzhalter bis zum Sprite: großer Rostklumpen mit Nagelkrone
     const sq=B.dead>=0?.35:B.st==='wind'?1.08:1, wob=Math.sin(T*6)*3;
@@ -1234,6 +1236,7 @@ let zonesReset=()=>{};
   const refresh=()=>{ const on=new Set(ptr.values()); for(const k in el){ const h=on.has(k); el[k].classList.toggle('on',h); if(h&&!K[k]) press(k); else if(!h&&K[k]) release(k); } };
   zonesReset=()=>{ if(!ptr.size) return; ptr.clear(); refresh(); };
   z.addEventListener('pointerdown',e=>{ e.preventDefault(); initAudio();
+    const sb=document.getElementById('spkBtn').getBoundingClientRect(); if(e.clientX>=sb.left&&e.clientX<=sb.right&&e.clientY>=sb.top&&e.clientY<=sb.bottom){ toggleMute(); return; } // Ton-Taste im Lautsprecher
     const pl=pillAt(e.clientX,e.clientY); if(pl){ pl.classList.add('on'); setTimeout(()=>pl.classList.remove('on'),120); if(pl.dataset.k==='pause') togglePause(); else startKey(); return; } // PAUSE/START liegen unter den Streifen
     try{ z.setPointerCapture(e.pointerId); }catch(_){} ptr.set(e.pointerId,keyAt(e.clientX)); refresh(); });
   z.addEventListener('pointermove',e=>{ if(!ptr.has(e.pointerId)) return; const k=keyAt(e.clientX); if(k!==ptr.get(e.pointerId)){ ptr.set(e.pointerId,k); refresh(); } });
@@ -1776,14 +1779,19 @@ function hazard(x,y,w,h){
   ctx.restore();
 }
 
+// Mehr Brillanz für Spielelemente (wie bei den Paletten): Sprite zweimal weich mit sich selbst überlagert, dazu etwas aufgehellt
+function popImg(...a){ ctx.drawImage(...a); const o=ctx.globalCompositeOperation, al=ctx.globalAlpha, sb=ctx.shadowBlur; ctx.shadowBlur=0;
+  ctx.globalCompositeOperation='soft-light'; ctx.globalAlpha=al*.6; ctx.drawImage(...a);
+  ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=al*.12; ctx.drawImage(...a);
+  ctx.globalCompositeOperation=o; ctx.globalAlpha=al; ctx.shadowBlur=sb; }
 function drawTiled(img,x,y,w,cap,seg,th){
   // cap: Breite der Endkappen (native px), seg: Länge des Wiederholungsstücks (native px); Weltmaß = native*1.5; th: Dickenfaktor
   const iw=img.naturalWidth, ih=img.naturalHeight, S=1.5, H=ih*S*(th||1);
   const capW=cap*S, mid=w-2*capW;
-  ctx.drawImage(img,0,0,cap,ih,x,y,capW,H);
-  ctx.drawImage(img,iw-cap,0,cap,ih,x+w-capW,y,capW,H);
+  popImg(img,0,0,cap,ih,x,y,capW,H);
+  popImg(img,iw-cap,0,cap,ih,x+w-capW,y,capW,H);
   let px=x+capW;
-  while(px<x+capW+mid-0.01){ const ww=Math.min(seg*S,x+capW+mid-px); ctx.drawImage(img,cap,0,ww/S,ih,px,y,ww,H); px+=ww; }
+  while(px<x+capW+mid-0.01){ const ww=Math.min(seg*S,x+capW+mid-px); popImg(img,cap,0,ww/S,ih,px,y,ww,H); px+=ww; }
 }
 function drawSolid(s){
   const {x,y,w,h}=s;
@@ -1808,7 +1816,7 @@ function drawSolid(s){
       ctx.globalCompositeOperation='source-over'; ctx.globalAlpha=1; }
     else { ctx.fillStyle='#a0703f'; ctx.fillRect(x,y,w,h); }
   } else if(s.t==='desk'&&SPR.desk[s.arena?1:0]&&ready(SPR.desk[s.arena?1:0])){
-    const img=SPR.desk[s.arena?1:0]; ctx.drawImage(img,x,y+h-img.naturalHeight*1.5,w,img.naturalHeight*1.5);
+    const img=SPR.desk[s.arena?1:0]; popImg(img,x,y+h-img.naturalHeight*1.5,w,img.naturalHeight*1.5);
   } else if(s.t==='desk'){ // Ersatz, falls das Sprite noch nicht geladen ist
     const P2=1.5, ice=s.arena;
     ctx.fillStyle='#00102a'; ctx.fillRect(x,y+18,w,6); ctx.fillStyle=ice?'#d8f4ff':'#c9ced3'; ctx.fillRect(x+P2,y+19.5,w-3,3); ctx.fillStyle='#9aa1a8'; ctx.fillRect(x+P2,y+22.5,w-3,1.5);
@@ -1820,7 +1828,7 @@ function drawSolid(s){
     if(ice){ ctx.fillStyle='#d8f4ff'; for(let k=0;k<6;k++) ctx.fillRect(x+6+k*15,y+24,3,3+(k%3)*3); }
   } else if(s.t==='bin'){
     const bimg=(s.bonus&&!s.bonusUsed&&ready(SPR.binBonus))?SPR.binBonus:SPR.bin;
-    if(spritesOk) ctx.drawImage(bimg,x,y+h-bimg.naturalHeight*1.5,48,bimg.naturalHeight*1.5);
+    if(spritesOk) popImg(bimg,x,y+h-bimg.naturalHeight*1.5,48,bimg.naturalHeight*1.5);
     else drawSmartBin(x,y,w,h);
   } else if(s.t==='gate'){
     ctx.save(); ctx.translate(s.dx||0,0);
@@ -1836,16 +1844,16 @@ function drawSolid(s){
   } else if(s.t==='calbox'){ // Kalender-Box (für späteres Wieder-Einblenden der Boxen)
     const dy=s.bump>0?-Math.sin((s.bump/.15)*Math.PI)*6:0;
     const fi=s.used?2:(Math.floor(T*2.5)%2), img=SPR.calbox[fi];
-    if(ready(img)) ctx.drawImage(img,x,y+dy,w,img.naturalHeight*1.5);
+    if(ready(img)) popImg(img,x,y+dy,w,img.naturalHeight*1.5);
   } else if(s.t==='mtbox'){
     const dy=s.bump>0?-Math.sin((s.bump/.15)*Math.PI)*6:0;
     const fi=s.used?2:(Math.floor(T*2.5)%2), img=SPR.mtbox[fi];
-    if(ready(img)) ctx.drawImage(img,x,y+dy,w,img.naturalHeight*1.5);
+    if(ready(img)) popImg(img,x,y+dy,w,img.naturalHeight*1.5);
     else { ctx.fillStyle=s.used?'#7A838B':'#A9B4BE'; ctx.fillRect(x,y+dy,w,h); if(!s.used){ ctx.fillStyle='#F2C200'; circle(x+w/2,y+h/2+dy,8); } }
   } else if(s.t==='tlbox'){
     const dy=s.bump>0?-Math.sin((s.bump/.15)*Math.PI)*6:0;
     const fi=s.used?2:(Math.floor(T*2.5)%2), img=SPR.box[fi];
-    if(ready(img)) ctx.drawImage(img,x,y+dy,w,img.naturalHeight*1.5);
+    if(ready(img)) popImg(img,x,y+dy,w,img.naturalHeight*1.5);
     else { ctx.fillStyle=s.used?'#7A838B':'#A9B4BE'; ctx.fillRect(x,y+dy,w,h); if(!s.used){ ctx.fillStyle=TL_BLUE; circle(x+w/2,y+h/2+dy,8); } }
   } else if(s.t==='conv'){
     if(spritesOk){
@@ -1878,17 +1886,17 @@ function drawItem(it){
   const tier={nut:0,nutB:1,nutG:2}[it.t];
   if(tier!==undefined&&SPR.nuts[tier].every(ready)){
     const img=SPR.nuts[tier][Math.floor(T*8+it.ph*2)%4], w=img.naturalWidth*1.5, h=img.naturalHeight*1.5;
-    ctx.drawImage(img,Math.round(x-w/2),Math.round(y-h/2),w,h); return;
+    popImg(img,Math.round(x-w/2),Math.round(y-h/2),w,h); return;
   }
-  if(it.t==='cal'){ if(ready(SPR.cal)){ const img=SPR.cal, w=img.naturalWidth*1.5, h=img.naturalHeight*1.5; ctx.drawImage(img,Math.round((x-w/2)/1.5)*1.5,Math.round((y-h/2)/1.5)*1.5,w,h); } else drawCalendar(x,y); return; }
+  if(it.t==='cal'){ if(ready(SPR.cal)){ const img=SPR.cal, w=img.naturalWidth*1.5, h=img.naturalHeight*1.5; popImg(img,Math.round((x-w/2)/1.5)*1.5,Math.round((y-h/2)/1.5)*1.5,w,h); } else drawCalendar(x,y); return; }
   if(it.t==='heart'){ drawHeart(Math.round((x-15.75)/1.5)*1.5,Math.round((y-13.5)/1.5)*1.5,true,4.5); return; } // Support-Herz im Look der Leben, 21×18 Rasterpixel
   if(it.t==='mtorb'&&ready(SPR.mtorb)){
     const img=SPR.mtorb, w=img.naturalWidth*1.5, h=img.naturalHeight*1.5;
-    ctx.drawImage(img,Math.round(x-w/2),Math.round(y-h/2),w,h); return;
+    popImg(img,Math.round(x-w/2),Math.round(y-h/2),w,h); return;
   }
   if(it.t==='tldot'&&ready(SPR.dot)){
     const img=SPR.dot, w=img.naturalWidth*1.5, h=img.naturalHeight*1.5;
-    ctx.drawImage(img,Math.round(x-w/2),Math.round(y-h/2),w,h); return;
+    popImg(img,Math.round(x-w/2),Math.round(y-h/2),w,h); return;
   }
   if(it.t==='nut'){
     const sx=Math.max(.25,Math.abs(Math.cos(T*2+it.ph)));
@@ -1926,7 +1934,7 @@ function drawEnemy(e){
   ctx.save(); ctx.translate(Math.round(e.x+e.w/2),Math.round(e.y+e.h));
   if(e.vx<0) ctx.scale(-1,1);
   if(!e.alive) ctx.globalAlpha=clamp(e.dead/(e.t==='worker'?.5:.2),0,1);
-  ctx.drawImage(img,-w/2,-h,w,h);
+  popImg(img,-w/2,-h,w,h);
   ctx.restore();
 }
 function drawRust(e){
@@ -1963,7 +1971,7 @@ function drawFork(e){
 
 function drawPart(q){
   const img=SPR.drops[2];
-  if(ready(img)){ const w=img.naturalWidth*1.5,h=img.naturalHeight*1.5; ctx.drawImage(img,Math.round(q.x-w/2),Math.round(q.y-h/2),w,h); return; }
+  if(ready(img)){ const w=img.naturalWidth*1.5,h=img.naturalHeight*1.5; popImg(img,Math.round(q.x-w/2),Math.round(q.y-h/2),w,h); return; }
   ctx.save(); ctx.translate(q.x,q.y);
   ctx.fillStyle='#7cc4ff';
   ctx.beginPath(); ctx.moveTo(0,-11); ctx.bezierCurveTo(4,-4,7,0,7,3); ctx.arc(0,3,7,0,Math.PI); ctx.bezierCurveTo(-7,0,-4,-4,0,-11); ctx.fill();
@@ -2061,7 +2069,7 @@ function drawPlayer(){
     const w=img.naturalWidth*1.5, h=img.naturalHeight*1.5;
     if(p.face<0) ctx.scale(-1,1);
     if(p.power>0){ ctx.shadowColor=TL_BLUE; ctx.shadowBlur=8+4*Math.sin(T*10); }
-    ctx.drawImage(v,-w/2,-h+1,w,h);
+    popImg(v,-w/2,-h+1,w,h);
     ctx.shadowBlur=0;
     if(p.frozen>0&&ready(SPR.kfx.ice)){ // eingefroren: Eisblock-Sprite über Schraubi, kurz vor dem Auftauen zittert er
       const ib=SPR.kfx.ice, bw=ib.naturalWidth*1.5, bh=ib.naturalHeight*1.5, sh=p.frozen<.45?Math.round(Math.sin(T*90)*1.5):0;
