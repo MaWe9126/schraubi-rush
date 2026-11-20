@@ -247,18 +247,25 @@
 
   /* Rechner: keine Pause- und Ton-Buttons mehr (Pause über P, Lautstärke über PC/Browser); nur das Logo bleibt oben rechts */
   #btnPause,#btnMute{display:none!important}
-  /* Querformat am Handy (20.11.2026, abends): Spielbild oben über die ganze Breite, unten endet es knapp unter der gelb-schwarzen
-     Bodenkante (die hohe Hallendecke ist oben abgeschnitten). Darunter wie im Hochformat die schwarze Bossard-Leiste und die blaue
-     Tastenfläche. Ton-Taste entfällt. Richtung, A und J werden in senkrechten Streifen über die ganze Bildschirmhöhe erkannt (#zones). */
+  /* Querformat am Handy (20.11.2026, spät): Gameboy-Advance-Layout. Spielbild in der Mitte über die volle Höhe, mit etwa dem
+     gleichen Sichtbereich wie im Hochformat (gleicher Schwierigkeitsgrad). Links Bossard-Logo, Steuerkreuz und PAUSE,
+     rechts A, J und START, auf der blauen Gehäusefläche. Ton-Taste entfällt. Richtung, A und J werden über die ganze Höhe
+     der Seitenteile erkannt (#zones). */
   body.touch.portrait #rotate{display:none}
-  body.touch.landscape #wrap{padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
-  body.touch.landscape #pad{position:relative;z-index:4;pointer-events:none;flex-wrap:nowrap;align-items:center}
-  body.touch.landscape #pad .gb-pill{pointer-events:auto}
+  body.touch.landscape #wrap{flex-direction:row;justify-content:center;align-items:center;padding:0}
+  body.touch.landscape #stage{position:relative;z-index:2;box-shadow:0 0 0 2px rgba(0,14,34,.55),0 0 14px rgba(0,10,26,.45)}
+  body.touch.landscape #pad{position:fixed;inset:0;z-index:1;display:block;padding:0;border:0}
+  body.touch.landscape #pad .pz{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;order:0;width:var(--side,120px);padding:0;box-sizing:border-box}
+  body.touch.landscape #pad .pz.pl{left:0;top:0;bottom:0;padding-left:env(safe-area-inset-left)}
+  body.touch.landscape #pad .pz.pr{right:0;top:0;bottom:0;padding-right:env(safe-area-inset-right)}
+  body.touch.landscape #pad .pz.pm{left:0;right:0;width:auto;top:auto;bottom:calc(env(safe-area-inset-bottom) + 10px);flex-direction:row;justify-content:space-between;padding:0 calc((var(--side,120px) - var(--gbd,58px)*1.7)/2);z-index:2;pointer-events:none}
+  body.touch.landscape #pad .pz.pm .gb-pill{pointer-events:auto}
+  body.touch.landscape #pad .pz.plogo{left:0;right:auto;top:0;width:var(--side,120px);height:calc(var(--gbd,58px)*.6);border-radius:0 0 12px 12px;padding-left:env(safe-area-inset-left)}
   body.touch.landscape #spk{display:none}
-  /* flache Tastenreihe: breites Steuerkreuz, A und J nebeneinander, PAUSE/START quer und größer */
-  body.touch.landscape #dpad{height:calc(var(--gbd,58px)*1.15)} body.touch.landscape #dpad .dp{height:100%;width:calc(var(--gbd,58px)*1.75)}
-  body.touch.landscape .gb-ab{display:flex;gap:calc(var(--gbd,58px)*.35)}
-  body.touch.landscape .gb-pill{width:calc(var(--gbd,58px)*2.1);height:calc(var(--gbd,58px)*.7);font-size:calc(var(--gbd,58px)*.27)}
+  body.touch.landscape .gb-pill{width:calc(var(--gbd,58px)*1.7);height:calc(var(--gbd,58px)*.6);font-size:calc(var(--gbd,58px)*.24)}
+  body.touch.landscape #dpad{height:calc(var(--gbd,58px)*1.5)} body.touch.landscape #dpad .dp{height:100%;width:calc((var(--side,120px) - 22px)/2)}
+  body.touch.landscape .gb-ab{position:relative;display:block;width:calc(var(--gbd,58px)*2.35);height:calc(var(--gbd,58px)*1.95)}
+  body.touch.landscape .gb-round{position:absolute} body.touch.landscape .gb-round.atk{left:0;bottom:0} body.touch.landscape .gb-round.jmp{right:0;top:0}
   #zones{display:none} body.touch.landscape.playing #zones{display:block;position:fixed;inset:0;z-index:3;touch-action:none}
 </style>
 </head>
@@ -340,7 +347,7 @@ const stageEl = document.getElementById('stage');
 let isTouch=false; let blitzBtn=null;
 let LIFT=0, CROP_H=540; // sichtbarer Weltausschnitt: oben LIFT abgeschnitten, CROP_H hoch (Querformat am Handy: hohe Hallendecke weg, unten bis unter die Bodenkante)
 function hallCrop(){ const ls=isTouch&&window.innerWidth>window.innerHeight;
-  LIFT=ls?130:0; CROP_H=ls?470+50-LIFT:540; PIPE_Y=ls?LIFT+18:96; } // Wasserleitung rückt mit nach unten und bleibt sichtbar
+  LIFT=ls?100:0; CROP_H=ls?470+40-LIFT:540; PIPE_Y=ls?LIFT+18:96; } // Wasserleitung rückt mit nach unten und bleibt sichtbar
 let wantW=960; // gewünschte Weltbreite; wird außerhalb der Bossarena übernommen
 function applyWorldW(){
   if(wantW===SW) return;
@@ -361,9 +368,9 @@ function layoutStage(){
     document.body.classList.toggle('portrait',portrait); document.body.classList.toggle('landscape',!portrait);
     let sw, sh;
     if(portrait){ sw=vw; sh=Math.min(Math.round(vw*H/SW),Math.round(vh*.5)); sw=Math.min(vw,Math.round(sh*SW/H)); }
-    else { sh=Math.min(Math.round(vw*CROP_H/SW),vh-84); sw=Math.min(vw,Math.round(sh*SW/CROP_H)); } // Querformat: Spielbild oben, darunter die Tastenfläche
+    else { sh=vh; sw=Math.round(sh*SW/CROP_H); if(sw>vw-2*96){ sw=vw-2*96; sh=Math.round(sw*CROP_H/SW); } document.body.style.setProperty('--side',Math.floor((vw-sw)/2)+'px'); } // Querformat: Spielbild in der Mitte, Tasten an den Seiten
     stageEl.style.width=sw+'px'; stageEl.style.height=sh+'px'; stageEl.style.aspectRatio='auto';
-    const gbd=Math.round(portrait?Math.max(44,Math.min(80,vw*.15)):Math.max(30,Math.min(80,(vh-sh-14)/2.0))); // Querformat: flache Tastenreihe unter dem Spielbild
+    const gbd=Math.round(portrait?Math.max(44,Math.min(80,vw*.15)):Math.max(30,Math.min(80,vh*.2,(Math.floor((vw-sw)/2)-14)/2.45))); // Querformat: Tasten passen in die Seitenteile
     document.body.style.setProperty('--gbd',gbd+'px');
     stageEl.style.setProperty('--hb', Math.max(22,Math.round(sw*.042*960/SW))+'px');
   } else {
@@ -383,7 +390,7 @@ function resize(){
   if(isTouch){
     const vw=window.innerWidth, vh=window.innerHeight;
     if(vw<vh){ const asp=vw/Math.max(1,vh*.5); wantW=Math.max(420,Math.min(960,Math.round(H*asp/3)*3)); } // Hochformat: Spiel und Tasten je etwa 50 %
-    else { wantW=Math.max(420,Math.min(1400,Math.round(CROP_H*vw/(vh*.72)/3)*3)); } // Querformat: Spielbild etwa 72 % der Höhe, darunter die Tasten
+    else { wantW=630; } // Querformat: etwa der gleiche Sichtbereich wie im Hochformat (gleicher Schwierigkeitsgrad)
   }
   applyWorldW(); layoutStage();
 }
@@ -780,6 +787,7 @@ function assignBonus(L,x0,x1){ for(const b of L.solids){ if(b.t!=='bin'||b.x<x0|
   const seg=L.solids.filter(b=>b.t==='bin'&&b.x>=x0&&b.x<x1);
   if(!seg.some(b=>b.bonus)){ const ok=seg.filter(b=>!seg.some(o=>o!==b&&Math.abs(o.x-b.x)<2&&o.y<b.y)&&!L.items.some(it=>it.x>b.x-6&&it.x<b.x+b.w+6&&it.y<b.y));
     if(ok.length) ok[Math.floor(Math.random()*ok.length)].bonus=true; } }
+const SHELF_TH=2; // Dicke der blauen Stahlplattformen (Faktor)
 function addShelf(L,x,y,w){ L.solids.push({x,y,w,h:12,t:'shelf',oneway:true}); }
 const PAL_HS=[16.5,28.5,42,54]; const PAL_H=14; // Stapelhöhen 1–4 Paletten (Welt, aus den Sprites)
 const palH=n=>n<=4?PAL_HS[n-1]:PAL_HS[3]+PAL_HS[n-5]-1.5; // ab 5 Paletten: zweiter Stapel obendrauf
@@ -814,10 +822,10 @@ function genSegment(){
   }
   const zone=zoneAt(x-ZOFF); // 0 Wareneingang, 1 Lager, 2 Montage, 3 Großraumbüro
   // 0 Wareneingang: viele Paletten, selten SmartBins · 1 Lager: mehr SmartBins, wenige Paletten · 2 Montage: keine Paletten, wenige SmartBins, Montagearbeiter
-  const POOL=[['flat','pallets','pallets','pallets','pallets','shelf','conv','workers','bins'],
-              ['flat','bins','bins','bins','bins','pallets','shelf','conv','workers'],
-              ['flat','shelf','conv','workers','workers','workers','bins'],
-              ['flat','bins','bins','bins','shelf','workers','flat']]; // Büro: SmartBins statt Schreibtischen (13.11.2026)
+  const POOL=[['flat','pallets','pallets','pallets','pallets','shelf','shelf','conv','workers','bins'],
+              ['flat','bins','bins','bins','bins','pallets','shelf','shelf','conv','workers'],
+              ['flat','shelf','shelf','conv','workers','workers','workers','bins'],
+              ['flat','bins','bins','bins','shelf','shelf','workers','flat']]; // mehr schwebende Plattformen (20.11.2026) // Büro: SmartBins statt Schreibtischen (13.11.2026)
   let t=pick(POOL[zone]);
   if(t==='workers'&&zone<2&&d<.08) t=zone===0?'pallets':'bins';
   if(x-L.lastBox>3600&&Math.random()<.5) t='box';
@@ -831,6 +839,7 @@ function genSegment(){
     addRow(L,x+60,430,Math.floor((len-120)/45),45,'nut');
     if(Math.random()<.35+.5*d) addRust(L,x+50,x+len-50);
     if(Math.random()<.5+.3*d) addDrip(L,x+len*rand(.3,.7),d);
+    if(Math.random()<.55){ const pw=Math.round(rand(130,190)), px=x+Math.round(rand(80,len-pw-80)), py=Math.random()<.5?370:340; addShelf(L,px,py,pw); addRow(L,px+20,py-30,Math.floor((pw-20)/40),40,'nut'); } // schwebende Plattform
   } else if(t==='bins'){
     len=Math.round(rand(520,720)); addGround(L,x,len);
     let p=x+90;
@@ -949,8 +958,10 @@ function rustSpr(){
   return RUSTSPR;
 }
 function buildArena(x){
-  AW=Math.min(960,W); const ak=AW/960; const len=AW+700; L.bossKind=nextKind(); addGround(L,x,len);
-  L.arenaX=x+260;
+  const lsT=isTouch&&window.innerWidth>window.innerHeight; // Querformat am Handy: Arena genau ein Wandelement breit (zwischen zwei Säulen)
+  AW=lsT?SEAM_W:Math.min(960,W); const ak=AW/960;
+  L.arenaX=lsT?SEAM_P+Math.ceil((x+260-SEAM_P)/SEAM_W)*SEAM_W:x+260;
+  const len=L.arenaX-x+AW+440; L.bossKind=nextKind(); addGround(L,x,len);
   if(L.bossKind==='kostula'){ // Büro-Arena: ein Schreibtisch als Hindernis, Kostula läuft hindurch
     addDrop(L,L.arenaX+AW-Math.round(210*ak),'mtorb',6); addRow(L,x+40,430,4,45,'nut'); L.genX=x+len; return;
   }
@@ -1215,13 +1226,16 @@ let zonesReset=()=>{};
 (()=>{ const z=document.createElement('div'); z.id='zones'; document.body.appendChild(z);
   const dp=document.getElementById('dpad'), bA=document.querySelector('.gb-round.atk'), bJ=document.querySelector('.gb-round.jmp');
   const el={left:dp.querySelector('.l'),right:dp.querySelector('.r'),shoot:bA,jump:bJ}, ptr=new Map();
-  const keyAt=x=>{ const d=dp.getBoundingClientRect(), a=bA.getBoundingClientRect(), j=bJ.getBoundingClientRect(), m=Math.min(80,(a.left-d.right)/3);
-    if(x<=d.right+m) return x<d.left+d.width/2?'left':'right';
-    if(x>=a.left-m) return x<(a.left+a.right+j.left+j.right)/4?'shoot':'jump';
+  const keyAt=x=>{ const st=stageEl.getBoundingClientRect(), d=dp.getBoundingClientRect(), a=bA.getBoundingClientRect(), j=bJ.getBoundingClientRect();
+    if(x<st.left) return x<d.left+d.width/2?'left':'right';       // linkes Seitenteil über die ganze Höhe
+    if(x>st.right) return x<(a.left+a.right+j.left+j.right)/4?'shoot':'jump'; // rechtes Seitenteil über die ganze Höhe
     return null; };
+  const pillAt=(x,y)=>[...document.querySelectorAll('#pad .gb-pill')].find(p=>{ const r=p.getBoundingClientRect(); return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom; });
   const refresh=()=>{ const on=new Set(ptr.values()); for(const k in el){ const h=on.has(k); el[k].classList.toggle('on',h); if(h&&!K[k]) press(k); else if(!h&&K[k]) release(k); } };
   zonesReset=()=>{ if(!ptr.size) return; ptr.clear(); refresh(); };
-  z.addEventListener('pointerdown',e=>{ e.preventDefault(); initAudio(); try{ z.setPointerCapture(e.pointerId); }catch(_){} ptr.set(e.pointerId,keyAt(e.clientX)); refresh(); });
+  z.addEventListener('pointerdown',e=>{ e.preventDefault(); initAudio();
+    const pl=pillAt(e.clientX,e.clientY); if(pl){ pl.classList.add('on'); setTimeout(()=>pl.classList.remove('on'),120); if(pl.dataset.k==='pause') togglePause(); else startKey(); return; } // PAUSE/START liegen unter den Streifen
+    try{ z.setPointerCapture(e.pointerId); }catch(_){} ptr.set(e.pointerId,keyAt(e.clientX)); refresh(); });
   z.addEventListener('pointermove',e=>{ if(!ptr.has(e.pointerId)) return; const k=keyAt(e.clientX); if(k!==ptr.get(e.pointerId)){ ptr.set(e.pointerId,k); refresh(); } });
   ['pointerup','pointercancel'].forEach(ev=>z.addEventListener(ev,e=>{ if(ptr.delete(e.pointerId)) refresh(); }));
   z.addEventListener('contextmenu',e=>e.preventDefault());
@@ -1762,9 +1776,9 @@ function hazard(x,y,w,h){
   ctx.restore();
 }
 
-function drawTiled(img,x,y,w,cap,seg){
-  // cap: Breite der Endkappen (native px), seg: Länge des Wiederholungsstücks (native px); Weltmaß = native*1.5
-  const iw=img.naturalWidth, ih=img.naturalHeight, S=1.5, H=ih*S;
+function drawTiled(img,x,y,w,cap,seg,th){
+  // cap: Breite der Endkappen (native px), seg: Länge des Wiederholungsstücks (native px); Weltmaß = native*1.5; th: Dickenfaktor
+  const iw=img.naturalWidth, ih=img.naturalHeight, S=1.5, H=ih*S*(th||1);
   const capW=cap*S, mid=w-2*capW;
   ctx.drawImage(img,0,0,cap,ih,x,y,capW,H);
   ctx.drawImage(img,iw-cap,0,cap,ih,x+w-capW,y,capW,H);
@@ -1787,7 +1801,11 @@ function drawSolid(s){
     } else { ctx.fillStyle='#575d64'; ctx.fillRect(x,y,w,h); hazard(x,y,w,7); }
   } else if(s.t==='pallet'){
     const a=SPR.pal[Math.min(s.n,4)-1], b=s.n>4?SPR.pal[s.n-5]:null;
-    if(a&&ready(a)){ const ha=a.naturalHeight*1.5; ctx.drawImage(a,x,y+h-ha,w,ha); if(b&&ready(b)){ const hb=b.naturalHeight*1.5; ctx.drawImage(b,x,y+h-ha-hb+1.5,w,hb); } }
+    if(a&&ready(a)){ const ha=a.naturalHeight*1.5, hb=b&&ready(b)?b.naturalHeight*1.5:0;
+      // Paletten heben sich mit mehr Brillanz ab: zweimal weich mit sich selbst überlagert, dazu etwas aufgehellt
+      for(const [op,al] of [['source-over',1],['soft-light',.6],['lighter',.12]]){ ctx.globalCompositeOperation=op; ctx.globalAlpha=al;
+        ctx.drawImage(a,x,y+h-ha,w,ha); if(hb) ctx.drawImage(b,x,y+h-ha-hb+1.5,w,hb); }
+      ctx.globalCompositeOperation='source-over'; ctx.globalAlpha=1; }
     else { ctx.fillStyle='#a0703f'; ctx.fillRect(x,y,w,h); }
   } else if(s.t==='desk'&&SPR.desk[s.arena?1:0]&&ready(SPR.desk[s.arena?1:0])){
     const img=SPR.desk[s.arena?1:0]; ctx.drawImage(img,x,y+h-img.naturalHeight*1.5,w,img.naturalHeight*1.5);
@@ -1811,8 +1829,9 @@ function drawSolid(s){
     ctx.fillStyle='#F2C200'; ctx.fillRect(x+3,y+h-14,w-6,4);
     ctx.restore();
   } else if(s.t==='shelf'){
-    ctx.fillStyle='rgba(120,130,140,.55)'; ctx.fillRect(x+6,y+h,6,GY-y-h); ctx.fillRect(x+w-12,y+h,6,GY-y-h);
-    if(spritesOk){ const ru=false; drawTiled(SPR.shelf,x,y,w,6,18); ctx.fillStyle=ru?'#e4a56e':'#cfe0ff'; ctx.fillRect(x+2,y,w-4,1.5); }
+    const sth=SHELF_TH*12; // blaue Stahlplattform doppelt so dick gezeichnet (20.11.2026), Kollision unverändert an der Oberkante
+    ctx.fillStyle='rgba(120,130,140,.55)'; ctx.fillRect(x+6,y+sth,6,GY-y-sth); ctx.fillRect(x+w-12,y+sth,6,GY-y-sth);
+    if(spritesOk){ const ru=false; drawTiled(SPR.shelf,x,y,w,6,18,SHELF_TH); ctx.fillStyle=ru?'#e4a56e':'#cfe0ff'; ctx.fillRect(x+2,y,w-4,1.5); }
     else { ctx.fillStyle=SHELF; ctx.fillRect(x,y,w,h); }
   } else if(s.t==='calbox'){ // Kalender-Box (für späteres Wieder-Einblenden der Boxen)
     const dy=s.bump>0?-Math.sin((s.bump/.15)*Math.PI)*6:0;
@@ -2140,6 +2159,10 @@ function drawHUD(){
   ctx.textBaseline='alphabetic';
 }
 
+// Bossraum einblenden: erst vollständig auf einer eigenen Fläche zusammensetzen, dann als Ganzes überblenden (sonst scheint der Wald durch)
+const roomCv=document.createElement('canvas'), roomCtx=roomCv.getContext('2d');
+function fadeRoom(img,a){ if(roomCv.width!==NW||roomCv.height!==NH){ roomCv.width=NW; roomCv.height=NH; } roomCtx.clearRect(0,0,NW,NH); roomCtx.imageSmoothingEnabled=false;
+  paintPanorama(roomCtx,img); lowCtx.save(); arenaClip(); lowCtx.globalAlpha=a; lowCtx.drawImage(roomCv,0,0); lowCtx.restore(); }
 const BRILL=.35; let darkA=0; // Brillanz (0 = aus) · Abdunkelung außerhalb der Boss-Arena
 function draw(){
   checkSprites();
@@ -2150,8 +2173,8 @@ function draw(){
     const to=(near&&L.bossKind==='kostula')?1:0; ofA+=(to-ofA)*Math.min(1,1/60*2.5);
     const R=rustSpr();
     if(!paintPanorama(lowCtx,null)) lowCtx.drawImage(paintZone(0,0),0,0);
-    else if(rzA>.01){ lowCtx.save(); arenaClip(); lowCtx.globalAlpha=rzA; paintPanorama(lowCtx,bossRoomImg('rost')); lowCtx.restore(); }
-    if(ofA>.01&&ready(bossRoomImg('kostula'))){ lowCtx.save(); arenaClip(); lowCtx.globalAlpha=ofA; paintPanorama(lowCtx,bossRoomImg('kostula')); lowCtx.restore(); } }
+    else if(rzA>.01) fadeRoom(bossRoomImg('rost'),rzA);
+    if(ofA>.01&&ready(bossRoomImg('kostula'))) fadeRoom(bossRoomImg('kostula'),ofA); }
   ctx.setTransform(ZOOM/1.5,0,0,ZOOM/1.5,0,-VY0*ZOOM/1.5); // Spielebene im Zoom
   // Tutorial-Hinweise: dezent über Schraubi, in der Hintergrundebene (Spielobjekte liegen davor)
   if((state==='play'||state==='pause')&&L.hints.length&&P.x<ZOFF){
@@ -2230,7 +2253,7 @@ function draw(){
   {
   }
   if(state==='play'&&L.boss&&L.boss.dead<0){
-    const B=L.boss, by=SW<720?118:0; /* schmales Hochformat: Leiste unter das HUD */ ctx.save(); ctx.translate(0,by);
+    const B=L.boss, by=SW<720?(LIFT?40:118):0; /* schmales Hochformat: Leiste unter das HUD */ ctx.save(); ctx.translate(0,by);
     /* Name messen, Balken erst dahinter beginnen lassen (Schrift ist je nach Gerät unterschiedlich breit) */
     ctx.font='bold 13px system-ui,sans-serif'; const nm=BOSSNAME(B.kind), nw=Math.ceil(ctx.measureText(nm).width), pw=Math.min(SW-16,Math.max(300,nw+12+10+180+12)), px=SW/2-pw/2, bx0=px+12+nw+10, bw=px+pw-12-bx0;
     ctx.fillStyle='rgba(0,122,195,.92)'; rr(px,52,pw,34,8); ctx.fill();
