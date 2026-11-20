@@ -255,18 +255,19 @@
      erkannt (#zones). */
   body.touch.portrait #rotate{display:none}
   body.touch.landscape #wrap{flex-direction:column;justify-content:flex-start;align-items:center;padding:6px 0 0}
-  body.touch.landscape #stage{position:relative;z-index:2;border-radius:10px;overflow:hidden;box-shadow:0 0 0 2px rgba(0,14,34,.55)}
+  body.touch.landscape #stage{position:relative;z-index:2;border-radius:10px 10px 0 0;overflow:hidden;box-shadow:0 0 0 2px rgba(0,14,34,.55)} /* unten gerade: dort schließt die Leiste an */
   body.touch.landscape #pad{position:fixed;inset:0;z-index:1;display:block;padding:0;border:0}
   body.touch.landscape #pad .pz{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;order:0;width:var(--side,160px);padding:0;box-sizing:border-box}
-  body.touch.landscape #pad .pz.pl{left:0;top:0;bottom:calc(var(--gbd,58px)*.9 + env(safe-area-inset-bottom));padding-left:env(safe-area-inset-left)}
-  body.touch.landscape #pad .pz.pr{right:0;top:0;bottom:calc(var(--gbd,58px)*1.4 + env(safe-area-inset-bottom));padding-right:env(safe-area-inset-right)}
+  body.touch.landscape #pad .pz.pl{left:0;top:0;bottom:calc(var(--gbd,58px)*.7 + env(safe-area-inset-bottom));padding-left:env(safe-area-inset-left)}
+  body.touch.landscape #pad .pz.pr{right:0;top:0;bottom:calc(var(--gbd,58px)*1.7 + env(safe-area-inset-bottom));padding-right:env(safe-area-inset-right)}
   body.touch.landscape #pad .pz.pm{left:0;top:auto;bottom:calc(env(safe-area-inset-bottom) + 10px);flex-direction:row;gap:8px;z-index:2;padding-left:env(safe-area-inset-left)}
-  body.touch.landscape #pad .pz.plogo{left:50%;right:auto;transform:translateX(-50%);top:calc(6px + var(--sh,300px) - 4px);width:calc(var(--sw,360px) + 4px);height:calc(var(--gbd,58px)*.6 + 4px);padding-top:4px;border-radius:0 0 14px 14px;z-index:1}
-  body.touch.landscape .gb-pill{width:calc((var(--side,160px) - 30px)/2);height:calc(var(--gbd,58px)*.55);font-size:calc(var(--gbd,58px)*.21)}
-  body.touch.landscape #dpad{height:calc(var(--gbd,58px)*1.5)} body.touch.landscape #dpad .dp{height:100%;width:calc((var(--side,160px) - 26px)/2)}
+  body.touch.landscape #pad .pz.plogo{left:50%;right:auto;transform:translateX(-50%);top:calc(6px + var(--sh,300px));width:calc(var(--sw,360px) + 4px);height:calc(var(--gbd,58px)*.6);border-radius:0 0 14px 14px;z-index:3} /* oben gerade, direkt unter dem Spielbild */
+  body.touch.landscape .gb-pill{width:calc((var(--side,160px) - 44px)/2);height:calc(var(--gbd,58px)*.45);font-size:calc(var(--gbd,58px)*.17)}
+  body.touch.landscape #dpad{height:calc(var(--gbd,58px)*1.95)} body.touch.landscape #dpad .dp{height:100%;width:calc((var(--side,160px) - 26px)/2)}
   body.touch.landscape .gb-ab{position:relative;display:block;width:calc(var(--gbd,58px)*2.35);height:calc(var(--gbd,58px)*1.95)}
   body.touch.landscape .gb-round{position:absolute} body.touch.landscape .gb-round.atk{left:0;bottom:0} body.touch.landscape .gb-round.jmp{right:0;top:0}
-  body.touch.landscape #spk{display:flex;right:calc(var(--side,160px)/2 - var(--gbd,58px)*.675 + env(safe-area-inset-right)/2);bottom:calc(env(safe-area-inset-bottom) + 4px);z-index:2}
+  body.touch.landscape #spk{display:flex;width:calc(var(--gbd,58px)*1.7);height:calc(var(--gbd,58px)*1.7);right:calc(var(--side,160px)/2 - var(--gbd,58px)*.85 + env(safe-area-inset-right)/2);bottom:calc(env(safe-area-inset-bottom) + 2px);z-index:2;
+    background:radial-gradient(circle at 50% 42%,rgba(0,10,26,.78) 0 2.1px,rgba(0,10,26,.35) 2.7px,rgba(150,200,240,.14) 3.2px,transparent 3.8px) 0 0/11px 11px} /* größerer Lautsprecher, größere Löcher */
   #zones{display:none} body.touch.landscape.playing #zones{display:block;position:fixed;inset:0;z-index:3;touch-action:none}
 </style>
 </head>
@@ -370,11 +371,11 @@ function layoutStage(){
     let sw, sh;
     if(portrait){ sw=vw; sh=Math.min(Math.round(vw*H/SW),Math.round(vh*.5)); sw=Math.min(vw,Math.round(sh*SW/H)); }
     else { // Querformat: Spielbild oben mittig, darunter die Bossard-Leiste, Tasten an den Seiten
-      const g0=Math.round(Math.max(30,Math.min(58,vh*.16))), bar=Math.round(g0*.6)+4;
+      const g0=Math.round(Math.max(30,Math.min(80,vh*.17))), bar=Math.round(g0*.6)+2;
       sh=vh-6-bar-4; sw=Math.round(sh*SW/CROP_H); if(sw>vw-2*120){ sw=vw-2*120; sh=Math.round(sw*CROP_H/SW); }
       const bs=document.body.style; bs.setProperty('--side',Math.floor((vw-sw)/2)+'px'); bs.setProperty('--sw',sw+'px'); bs.setProperty('--sh',sh+'px'); }
     stageEl.style.width=sw+'px'; stageEl.style.height=sh+'px'; stageEl.style.aspectRatio='auto';
-    const gbd=Math.round(portrait?Math.max(44,Math.min(80,vw*.15)):Math.max(30,Math.min(58,vh*.16,(Math.floor((vw-sw)/2)-14)/2.45))); // Querformat: Tasten passen in die Seitenteile
+    const gbd=Math.round(portrait?Math.max(44,Math.min(80,vw*.15)):Math.max(30,Math.min(80,vh*.17,(Math.floor((vw-sw)/2)-14)/2.45))); // Querformat: Tasten etwa so groß wie im Hochformat
     document.body.style.setProperty('--gbd',gbd+'px');
     stageEl.style.setProperty('--hb', Math.max(22,Math.round(sw*.042*960/SW))+'px');
   } else {
@@ -1684,6 +1685,7 @@ function arenaClip(){ if(W<=AW||!L.arenaX) return; const cx=Math.round(camX*ZOOM
 // Montage immer im Wechsel mit Lager, Büro immer hintereinander. Zwei gleiche Bilder folgen nie direkt aufeinander.
 const HALL_KEYS=['we','lager','montage','buero'];
 const HALL_LINE=157; // Bodenlinie in den Hallenbildern (Zeile ab Bildoberkante); darunter liegt das Bodenband
+const BG_LIGHT=.12; // Aufhellung des Hintergrunds (0 = aus)
 const WALL_COL='#6d6d6d', WALD_Y=150, PIT_COL='#00102A'; // PIT_COL: Abgründe (gleiche Farbe wie die Bodenkanten) // Betonwand über den Hallen (Grauton der Hallenwand, wie die Hallen entsättigt/abgedunkelt) · Höhe des Waldes hinter den Fenstern
 const BOSS_ROOM={ rost:['montage',2], kostula:['buero',3] }; // Rostbaron: Montage mit roter Maschine, Graf Kostula: Besprechungsraum
 const bossRoomImg=k=>{ const r=BOSS_ROOM[k]; return SPR.hall[r[0]][r[1]]; };
@@ -1715,6 +1717,7 @@ function paintPanorama(g,fixed){
     g.drawImage(im,0,0,im.naturalWidth,1,x,0,im.naturalWidth,y+1); // Deckenfläche in genau dem Grau der obersten Bildzeile: keine Kante zum Hallenbild
     g.drawImage(im,0,0,im.naturalWidth,HALL_LINE,x,y,im.naturalWidth,HALL_LINE); // nur bis zur Bodenlinie
   }
+  g.save(); g.globalCompositeOperation='screen'; g.fillStyle=`rgba(255,255,255,${BG_LIGHT})`; g.fillRect(0,0,NW,y+HALL_LINE); g.restore(); // Hintergrund etwas aufgehellt
   { const pg=g.createLinearGradient(0,y+HALL_LINE,0,NH); pg.addColorStop(0,'#6a6a6a'); pg.addColorStop(1,'#000000'); g.fillStyle=pg; g.fillRect(0,y+HALL_LINE,NW,NH); } // Gruben: Wandfarbe, nach unten in Schwarz
   // Säule an jedem Übergang zweier Hallenbilder: läuft mit den Hallen mit und verdeckt die Kante
   const col=SPR.saeule; if(col&&ready(col)){ const cw=col.naturalWidth, cy=Math.round(GY/1.5)-col.naturalHeight;
@@ -1853,7 +1856,7 @@ function drawSolid(s){
     ctx.restore();
   } else if(s.t==='shelf'){
     const sth=SHELF_TH*12; // blaue Stahlplattform doppelt so dick gezeichnet (20.11.2026), Kollision unverändert an der Oberkante
-    ctx.fillStyle='rgba(120,130,140,.55)'; ctx.fillRect(x+6,y+sth,6,GY-y-sth); ctx.fillRect(x+w-12,y+sth,6,GY-y-sth);
+    // keine Stützen mehr: die Plattform schwebt frei (20.11.2026)
     if(spritesOk){ const ru=false; // Plattform wie die Standfläche: gelb-schwarze Kante, darunter hellgrau, dunkle Kontur (20.11.2026)
       const st=stripeImg(), tw=st.width*1.5, kh=13.5; ctx.fillStyle='#00102A'; ctx.fillRect(x-1.5,y-1.5,w+3,sth+3);
       ctx.fillStyle=FLOOR_COL; ctx.fillRect(x,y+kh,w,sth-kh);
