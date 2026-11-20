@@ -1685,7 +1685,7 @@ function arenaClip(){ if(W<=AW||!L.arenaX) return; const cx=Math.round(camX*ZOOM
 // Montage immer im Wechsel mit Lager, Büro immer hintereinander. Zwei gleiche Bilder folgen nie direkt aufeinander.
 const HALL_KEYS=['we','lager','montage','buero'];
 const HALL_LINE=157; // Bodenlinie in den Hallenbildern (Zeile ab Bildoberkante); darunter liegt das Bodenband
-const BG_LIGHT=.12; // Aufhellung des Hintergrunds (0 = aus)
+const BG_LIGHT=.17, BG_BRILL=.4; // Aufhellung und Brillanz des Hintergrunds (0 = aus)
 const WALL_COL='#6d6d6d', WALD_Y=150, PIT_COL='#00102A'; // PIT_COL: Abgründe (gleiche Farbe wie die Bodenkanten) // Betonwand über den Hallen (Grauton der Hallenwand, wie die Hallen entsättigt/abgedunkelt) · Höhe des Waldes hinter den Fenstern
 const BOSS_ROOM={ rost:['montage',2], kostula:['buero',3] }; // Rostbaron: Montage mit roter Maschine, Graf Kostula: Besprechungsraum
 const bossRoomImg=k=>{ const r=BOSS_ROOM[k]; return SPR.hall[r[0]][r[1]]; };
@@ -1717,7 +1717,9 @@ function paintPanorama(g,fixed){
     g.drawImage(im,0,0,im.naturalWidth,1,x,0,im.naturalWidth,y+1); // Deckenfläche in genau dem Grau der obersten Bildzeile: keine Kante zum Hallenbild
     g.drawImage(im,0,0,im.naturalWidth,HALL_LINE,x,y,im.naturalWidth,HALL_LINE); // nur bis zur Bodenlinie
   }
-  g.save(); g.globalCompositeOperation='screen'; g.fillStyle=`rgba(255,255,255,${BG_LIGHT})`; g.fillRect(0,0,NW,y+HALL_LINE); g.restore(); // Hintergrund etwas aufgehellt
+  g.save(); const bh=y+HALL_LINE; // Hintergrund: mehr Brillanz (weich mit sich selbst überlagert), dann aufgehellt
+  g.globalCompositeOperation='soft-light'; g.globalAlpha=BG_BRILL; g.drawImage(g.canvas,0,0,NW,bh,0,0,NW,bh); g.globalAlpha=1;
+  g.globalCompositeOperation='screen'; g.fillStyle=`rgba(255,255,255,${BG_LIGHT})`; g.fillRect(0,0,NW,bh); g.restore();
   { const pg=g.createLinearGradient(0,y+HALL_LINE,0,NH); pg.addColorStop(0,'#6a6a6a'); pg.addColorStop(1,'#000000'); g.fillStyle=pg; g.fillRect(0,y+HALL_LINE,NW,NH); } // Gruben: Wandfarbe, nach unten in Schwarz
   // Säule an jedem Übergang zweier Hallenbilder: läuft mit den Hallen mit und verdeckt die Kante
   const col=SPR.saeule; if(col&&ready(col)){ const cw=col.naturalWidth, cy=Math.round(GY/1.5)-col.naturalHeight;
