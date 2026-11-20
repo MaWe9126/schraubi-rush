@@ -270,7 +270,7 @@
   body.touch.landscape #stage{box-shadow:none;z-index:1}
   body.touch.landscape #pad{z-index:4;background:none;pointer-events:none}
   body.touch.landscape #pad .pz.plogo,body.touch.landscape #spk{display:none}
-  body.touch.landscape #pad .pz.pl,body.touch.landscape #pad .pz.pr{top:0;bottom:0;opacity:.45}
+  body.touch.landscape #pad .pz.pl,body.touch.landscape #pad .pz.pr{top:auto;bottom:calc(env(safe-area-inset-bottom) + 6px);opacity:.45} /* Tasten unten, unterhalb der Fenster */
   body.touch.landscape #pad .pz.pm{left:50%;transform:translateX(-50%);width:auto;padding:0;opacity:.7}
   body.touch.landscape #pad .gb-pill{pointer-events:auto}
   body.touch.landscape #hudBtns .bsd-logo{display:flex}
@@ -353,6 +353,7 @@ const PH = 66, PW = 30;
 
 const stageEl = document.getElementById('stage');
 let isTouch=false; let blitzBtn=null;
+let LIFT=0; // Querformat am Handy: Bild um LIFT Welteinheiten nach oben gerückt (hohe Hallendecke), unten Platz für die Tasten
 let wantW=960; // gewünschte Weltbreite; wird außerhalb der Bossarena übernommen
 function applyWorldW(){
   if(wantW===SW) return;
@@ -371,6 +372,7 @@ function layoutStage(){
     vw-=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight); vh-=parseFloat(cs.paddingTop);
     const portrait = vh>vw;
     document.body.classList.toggle('portrait',portrait); document.body.classList.toggle('landscape',!portrait);
+    LIFT=portrait?0:84; // Wasserleitung (PIPE_Y) bleibt sichtbar
     let sw, sh;
     if(portrait){ sw=vw; sh=Math.min(Math.round(vw*H/SW),Math.round(vh*.5)); sw=Math.min(vw,Math.round(sh*SW/H)); }
     else { sh=vh; sw=vw; document.body.style.setProperty('--side',touchSide(vw,vh)+'px'); } // Querformat: Spielbild über den ganzen Bildschirm
@@ -2169,7 +2171,7 @@ function draw(){
   for(const t of L.texts){
     const fs=(t.pop?21:16)/ZOOM, age=1-t.t, sc=t.pop?(age<.12?1.45-age/.12*.45:1):1;
     ctx.font=`900 ${fs}px system-ui,sans-serif`; ctx.textAlign='center'; ctx.textBaseline='middle'; const tw=ctx.measureText(t.txt).width;
-    const hw=tw*sc/2+10, tx=cx+clamp(t.x-cx,hw,W-hw), ty=Math.max(t.y,VY0+24);
+    const hw=tw*sc/2+10, tx=cx+clamp(t.x-cx,hw,W-hw), ty=Math.max(t.y,VY0+LIFT+24);
     ctx.save(); ctx.translate(tx,ty); ctx.scale(sc,sc); ctx.globalAlpha=clamp(t.t*1.8,0,1);
     ctx.lineJoin='round'; ctx.lineWidth=(t.pop?5:4)/ZOOM; ctx.strokeStyle=t.std?'#007ac3':'#00102a'; ctx.strokeText(t.txt,0,0);
     ctx.fillStyle=t.c; ctx.fillText(t.txt,0,0); ctx.restore(); }
@@ -2194,14 +2196,17 @@ function draw(){
   ctx=mainCtx;
   ctx.setTransform(1,0,0,1,0,0);
   ctx.imageSmoothingEnabled=false;
-  ctx.drawImage(low,0,0,cv.width,cv.height);
+  if(LIFT>0){ // Bild nach oben gerückt; den frei werdenden Streifen unten füllt die unterste Bildzeile (Boden und Abgründe laufen weiter)
+    const lp=LIFT/1.5, k=cv.height/NH, hh=Math.round(cv.height-lp*k);
+    ctx.drawImage(low,0,lp,NW,NH-lp,0,0,cv.width,hh); ctx.drawImage(low,0,NH-1,NW,1,0,hh-1,cv.width,cv.height-hh+1);
+  } else ctx.drawImage(low,0,0,cv.width,cv.height);
   ctx.setTransform(cv.width/SW,0,0,cv.height/H,0,0);
   ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.font='bold 15px system-ui,sans-serif';
   ctx.globalAlpha=1;
   // Laufzeit der Power-ups direkt unter Schraubi
   if(state==='play'){
     const bars=[]; if(P.power>0) bars.push([P.power/7,'#1E7BE6','#a1c8ea']); if(P.attack>0) bars.push([P.attack/10,'#F2C200','#6b5a00']); if(P.slow>0) bars.push([P.slow/SLOW_DUR,'#dce342','#4d5a00']);
-    const bx=(P.x+P.w/2-cx+sx)*ZOOM; let by=(P.y+P.h+sy-VY0)*ZOOM+6;
+    const bx=(P.x+P.w/2-cx+sx)*ZOOM; let by=(P.y+P.h+sy-VY0)*ZOOM+6-LIFT;
     for(const [f,c,bgc] of bars){
       const bw=46; ctx.fillStyle='#00102A'; ctx.fillRect(bx-bw/2-1.5,by-1.5,bw+3,8);
       ctx.fillStyle=bgc; ctx.fillRect(bx-bw/2,by,bw,5);
@@ -2209,7 +2214,7 @@ function draw(){
       by+=10;
     }
   }
-  if(state==='play'||state==='pause') drawRecFx();
+  if(state==='play'||state==='pause'){ ctx.save(); ctx.translate(0,-LIFT); drawRecFx(); ctx.restore(); }
   if(state!=='start') drawHUD();
   if(isTouch&&blitzBtn) blitzBtn.classList.toggle('ready',P.attack>0);
   {
