@@ -247,33 +247,18 @@
 
   /* Rechner: keine Pause- und Ton-Buttons mehr (Pause über P, Lautstärke über PC/Browser); nur das Logo bleibt oben rechts */
   #btnPause,#btnMute{display:none!important}
-  /* Querformat am Handy (20.11.2026): Spielbild in voller Höhe, Tasten im Hochformat-Design auf blauen Seitenteilen */
-  body.touch.landscape #wrap{flex-direction:row;justify-content:center;align-items:center;padding:0}
-  body.touch.landscape #stage{position:relative;z-index:2;box-shadow:0 0 0 2px rgba(0,14,34,.55),0 0 18px rgba(0,10,26,.45)}
-  body.touch.landscape #pad{position:fixed;inset:0;z-index:1;display:block;padding:0;border:0}
-  body.touch.landscape #pad .pz{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;order:0;
-    width:var(--side,170px);padding:0;box-sizing:border-box;gap:calc(var(--gbd,58px)*.35)}
-  body.touch.landscape #pad .pz.pl{left:0;top:0;bottom:calc(var(--gbd,58px)*1.3 + env(safe-area-inset-bottom));padding-left:env(safe-area-inset-left)}
-  body.touch.landscape #pad .pz.pr{right:0;top:calc(var(--gbd,58px)*.75);bottom:calc(var(--gbd,58px)*1.3 + env(safe-area-inset-bottom));padding-right:env(safe-area-inset-right)}
-  body.touch.landscape #pad .pz.pm{left:0;top:auto;bottom:calc(env(safe-area-inset-bottom) + 12px);flex-direction:row;gap:8px;padding-left:env(safe-area-inset-left)}
-  body.touch.landscape #pad .pz.pm .gb-pill{width:calc(var(--gbd,58px)*1.2);font-size:calc(var(--gbd,58px)*.2)}
-  body.touch.landscape #pad .pz.plogo{left:auto;right:0;top:0;width:var(--side,170px);height:calc(var(--gbd,58px)*.6);border-radius:0 0 0 14px;padding-right:env(safe-area-inset-right)}
+  /* Querformat am Handy (20.11.2026, abends): Spielbild oben über die ganze Breite, unten endet es knapp unter der gelb-schwarzen
+     Bodenkante (die hohe Hallendecke ist oben abgeschnitten). Darunter wie im Hochformat die schwarze Bossard-Leiste und die blaue
+     Tastenfläche. Ton-Taste entfällt. Richtung, A und J werden in senkrechten Streifen über die ganze Bildschirmhöhe erkannt (#zones). */
+  body.touch.portrait #rotate{display:none}
+  body.touch.landscape #wrap{padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+  body.touch.landscape #pad{position:relative;z-index:4;pointer-events:none;flex-wrap:nowrap;align-items:center}
+  body.touch.landscape #pad .gb-pill{pointer-events:auto}
+  body.touch.landscape #spk{display:none}
+  body.touch.landscape #pad .pz.pm{align-self:flex-end;margin-bottom:calc(env(safe-area-inset-bottom) + 10px)}
   body.touch.landscape .gb-ab{position:relative;display:block;width:calc(var(--gbd,58px)*2.35);height:calc(var(--gbd,58px)*1.95)}
   body.touch.landscape #dpad{height:calc(var(--gbd,58px)*1.95)} body.touch.landscape #dpad .dp{height:100%}
   body.touch.landscape .gb-round{position:absolute} body.touch.landscape .gb-round.atk{left:0;bottom:0} body.touch.landscape .gb-round.jmp{right:0;top:0}
-  body.touch.landscape #spk{right:calc(var(--side,170px)/2 - var(--gbd,58px)*.675 + env(safe-area-inset-right)/2);bottom:calc(env(safe-area-inset-bottom) + 4px)}
-  /* 20.11.2026 abends: Hoch- und Querformat am Handy. Hochformat: Spiel oben, Tasten unten (kein Dreh-Hinweis mehr).
-     Querformat: Spielbild füllt den Bildschirm, Tasten halbtransparent darüber, Ton-Taste entfällt, PAUSE/START unten mittig.
-     Richtung, A und J werden in senkrechten Streifen über die ganze Bildschirmhöhe erkannt (#zones, nur während des Spiels). */
-  body.touch.portrait #rotate{display:none}
-  body.touch.landscape #wrap{padding:0;background:#000}
-  body.touch.landscape #stage{box-shadow:none;z-index:1}
-  body.touch.landscape #pad{z-index:4;background:none;pointer-events:none}
-  body.touch.landscape #pad .pz.plogo,body.touch.landscape #spk{display:none}
-  body.touch.landscape #pad .pz.pl,body.touch.landscape #pad .pz.pr{top:auto;bottom:calc(env(safe-area-inset-bottom) + 6px);opacity:.45} /* Tasten unten, unterhalb der Fenster */
-  body.touch.landscape #pad .pz.pm{left:50%;transform:translateX(-50%);width:auto;padding:0;opacity:.7}
-  body.touch.landscape #pad .gb-pill{pointer-events:auto}
-  body.touch.landscape #hudBtns .bsd-logo{display:flex}
   #zones{display:none} body.touch.landscape.playing #zones{display:block;position:fixed;inset:0;z-index:3;touch-action:none}
 </style>
 </head>
@@ -340,7 +325,7 @@ const low = document.createElement('canvas'); low.width = NW; low.height = NH;
 const lowCtx = low.getContext('2d');
 let ctx = lowCtx;
 const ZOOM = 1; /* Spielebene-Zoom; Größenverhältnis zu den Hallen kommt über die halb so groß gezeichneten Hallenbilder (20.11.2026) */ let SW = 960; /* Bildschirmbreite in alten Welteinheiten */ let W = SW/ZOOM; let AW = W; /* Arena-Breite: so breit wie das Bild, höchstens 960; wird beim Bau der Arena gesetzt */ const H = 540, GY = 470, RED = '#E30613'; const VY0 = GY*(1-1/ZOOM); /* oberster sichtbarer Weltpunkt: Boden bleibt an derselben Bildschirmstelle */ // W: Weltbreite, mobil im Querformat breiter
-const PIPE_Y = 96, RUST_MAX = 3, ZONE_LEN = 4200, OFFICE_LEN = 6300, CYCLE_LEN = 3*ZONE_LEN+OFFICE_LEN, SPF = 1 /* Tempo-Faktor */, SPEED0 = 150*SPF, SPEED_MAX = 375*SPF;
+let PIPE_Y = 96; /* im Querformat am Handy tiefer, siehe hallCrop() */ const RUST_MAX = 3, ZONE_LEN = 4200, OFFICE_LEN = 6300, CYCLE_LEN = 3*ZONE_LEN+OFFICE_LEN, SPF = 1 /* Tempo-Faktor */, SPEED0 = 150*SPF, SPEED_MAX = 375*SPF;
 const ZONES = ['Wareneingang','Lager','Montage','Großraumbüro'];
 const TUT_LEN = 4560, TUT_SPEED = 80*SPF;
 let bossNo = 0, forcedBoss = null, nextBossKind = 'rost'; // nächster Boss wird zufällig gewählt
@@ -353,7 +338,9 @@ const PH = 66, PW = 30;
 
 const stageEl = document.getElementById('stage');
 let isTouch=false; let blitzBtn=null;
-let LIFT=0; // Querformat am Handy: Bild um LIFT Welteinheiten nach oben gerückt (hohe Hallendecke), unten Platz für die Tasten
+let LIFT=0, CROP_H=540; // sichtbarer Weltausschnitt: oben LIFT abgeschnitten, CROP_H hoch (Querformat am Handy: hohe Hallendecke weg, unten bis unter die Bodenkante)
+function hallCrop(){ const ls=isTouch&&window.innerWidth>window.innerHeight;
+  LIFT=ls?130:0; CROP_H=ls?470+14-LIFT:540; PIPE_Y=ls?LIFT+18:96; } // Wasserleitung rückt mit nach unten und bleibt sichtbar
 let wantW=960; // gewünschte Weltbreite; wird außerhalb der Bossarena übernommen
 function applyWorldW(){
   if(wantW===SW) return;
@@ -372,12 +359,11 @@ function layoutStage(){
     vw-=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight); vh-=parseFloat(cs.paddingTop);
     const portrait = vh>vw;
     document.body.classList.toggle('portrait',portrait); document.body.classList.toggle('landscape',!portrait);
-    LIFT=portrait?0:84; // Wasserleitung (PIPE_Y) bleibt sichtbar
     let sw, sh;
     if(portrait){ sw=vw; sh=Math.min(Math.round(vw*H/SW),Math.round(vh*.5)); sw=Math.min(vw,Math.round(sh*SW/H)); }
-    else { sh=vh; sw=vw; document.body.style.setProperty('--side',touchSide(vw,vh)+'px'); } // Querformat: Spielbild über den ganzen Bildschirm
+    else { sh=Math.min(Math.round(vw*CROP_H/SW),vh-110); sw=Math.min(vw,Math.round(sh*SW/CROP_H)); } // Querformat: Spielbild oben, darunter die Tastenfläche
     stageEl.style.width=sw+'px'; stageEl.style.height=sh+'px'; stageEl.style.aspectRatio='auto';
-    const gbd=Math.round(Math.max(44,Math.min(80,(portrait?vw*.15:Math.min((touchSide(vw,vh)-24)/2.7,vh*.2))))); // 25 % größer als vorher
+    const gbd=Math.round(portrait?Math.max(44,Math.min(80,vw*.15)):Math.max(34,Math.min(80,(vh-sh-22)/2.65))); // Querformat: Tasten passen in die Fläche unter dem Spielbild
     document.body.style.setProperty('--gbd',gbd+'px');
     stageEl.style.setProperty('--hb', Math.max(22,Math.round(sw*.042*960/SW))+'px');
   } else {
@@ -393,10 +379,11 @@ function layoutStage(){
 }
 function resize(){
   wantW=960;
+  hallCrop();
   if(isTouch){
     const vw=window.innerWidth, vh=window.innerHeight;
     if(vw<vh){ const asp=vw/Math.max(1,vh*.5); wantW=Math.max(420,Math.min(960,Math.round(H*asp/3)*3)); } // Hochformat: Spiel und Tasten je etwa 50 %
-    else { wantW=Math.max(420,Math.min(1400,Math.round(H*vw/vh/3)*3)); } // Querformat: Spielwelt so breit wie der Bildschirm
+    else { wantW=Math.max(420,Math.min(1400,Math.round(CROP_H*vw/(vh*.64)/3)*3)); } // Querformat: Spielbild etwa 64 % der Höhe, darunter die Tasten
   }
   applyWorldW(); layoutStage();
 }
@@ -2196,11 +2183,8 @@ function draw(){
   ctx=mainCtx;
   ctx.setTransform(1,0,0,1,0,0);
   ctx.imageSmoothingEnabled=false;
-  if(LIFT>0){ // Bild nach oben gerückt; den frei werdenden Streifen unten füllt die unterste Bildzeile (Boden und Abgründe laufen weiter)
-    const lp=LIFT/1.5, k=cv.height/NH, hh=Math.round(cv.height-lp*k);
-    ctx.drawImage(low,0,lp,NW,NH-lp,0,0,cv.width,hh); ctx.drawImage(low,0,NH-1,NW,1,0,hh-1,cv.width,cv.height-hh+1);
-  } else ctx.drawImage(low,0,0,cv.width,cv.height);
-  ctx.setTransform(cv.width/SW,0,0,cv.height/H,0,0);
+  ctx.drawImage(low,0,LIFT/1.5,NW,CROP_H/1.5,0,0,cv.width,cv.height); // sichtbarer Ausschnitt (Querformat am Handy: ohne hohe Decke)
+  ctx.setTransform(cv.width/SW,0,0,cv.height/CROP_H,0,0);
   ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.font='bold 15px system-ui,sans-serif';
   ctx.globalAlpha=1;
   // Laufzeit der Power-ups direkt unter Schraubi
