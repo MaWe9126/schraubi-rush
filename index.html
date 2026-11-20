@@ -915,7 +915,7 @@ function genSegment(){
   for(const it of L.items) if(it.t==='nut'&&it.x>=x&&it.x<x+len&&Math.random()<.125) it.t='nutG';
   // Minions je nach kommendem Boss in allen Zonen: Rostbaron → Rostklumpen, Kostula → Eisblöcke
   for(const e of L.enemies) if(e.t==='rust'&&e.a>=x-1&&e.a<x+len) e.ice=nextBossKind==='kostula';
-  if(zone===3&&t!=='cp'&&len>300&&Math.random()<.45+.35*d) addPuddle(L,x+60,x+len-60); // Büro: Kaffeepfützen statt Wassertropfen
+  // Kaffeetassen im Büro gestrichen (20.11.2026); addPuddle bleibt für später erhalten
   if(zone===3) L.spawners=L.spawners.filter(sp=>sp.x<x||sp.x>=x+len); // Büro: keine Wassertropfen
   L.genX=x+len;
 }
@@ -997,12 +997,12 @@ function updateKostula(B,dt,angry,cx,pc){
   // Schneebälle: Treffer kostet Punkte (versteckte Kosten)
   for(let i=L.snow.length-1;i>=0;i--){ const q=L.snow[i]; q.vy+=1200*dt; q.x+=q.vx*dt; q.y+=q.vy*dt;
     if(overlap(hurtBox(P),{x:q.x-10,y:q.y-10,w:20,h:20})){ L.snow.splice(i,1); burst(q.x,q.y,'#ffffff',8,200); L.puffs.push({x:q.x,y:q.y,t:.3});
-      if(P.power<=0){ const loss=Math.min(score,200); /* Schneeball: −200 Punkte (14.11.2026) */ score-=loss; addText(P.x+P.w/2,P.y-30,'Versteckte Kosten!','#ffffff'); if(loss) addText(P.x+P.w/2+50,P.y-6,'-'+loss,'#ff6b74'); sfx('hit'); } continue; }
+      if(P.power<=0){ buzz(50); const loss=Math.min(score,200); /* Schneeball: −200 Punkte (14.11.2026) */ score-=loss; addText(P.x+P.w/2,P.y-30,'Versteckte Kosten!','#ffffff'); if(loss) addText(P.x+P.w/2+50,P.y-6,'-'+loss,'#ff6b74'); sfx('hit'); } continue; }
     if(q.y>=GY-6){ burst(q.x,GY-6,'#ffffff',6,140); L.puffs.push({x:q.x,y:GY-14,t:.3}); L.snow.splice(i,1); } }
 }
 function shatter(x,y){ burst(x,y,'#ffffff',8,220); burst(x,y,'#a1c8ea',8,180); sfx('clank'); }
 function thawPlayer(){ L.thaw={x:P.x+P.w/2,y:P.y+P.h,t:.3}; burst(P.x+P.w/2,P.y+P.h*.5,'#ffffff',10,240); burst(P.x+P.w/2,P.y+P.h*.5,'#a1c8ea',10,200); sfx('clank'); }
-function freezePlayer(){ P.frozen=1.5; P.vx=0; addText(P.x+P.w/2,P.y-30,'Eingefroren!','#ffffff'); sfx('clank'); burst(P.x+P.w/2,P.y+P.h/2,'#d8f4ff',14,160); }
+function freezePlayer(){ buzz(80); P.frozen=1.5; P.vx=0; addText(P.x+P.w/2,P.y-30,'Eingefroren!','#ffffff'); sfx('clank'); burst(P.x+P.w/2,P.y+P.h/2,'#d8f4ff',14,160); }
 function startBoss(){
   const ax=L.arenaX;
   L.solids.push({x:ax-30,y:GY-300,w:30,h:300,t:'gate',dx:24},{x:ax+AW-24,y:GY-300,w:30,h:300,t:'gate',dx:0});
@@ -1274,7 +1274,15 @@ function saveEntry(){ if(!pendingScore) return; const n=document.getElementById(
   document.getElementById('hsEntry').classList.add('hidden'); document.getElementById('overRec').textContent=`Highscore: ${highscore} · Platz ${r+1} in den Top 10!`; }
 
 function totalScore(){ return score+Math.floor(dist/10); }
+// Vibration bei Treffern (nur am Handy). Android: Vibrations-Schnittstelle. iPhone kennt sie nicht; dort wird, wo möglich,
+// ein kurzer Haptik-Impuls über einen unsichtbaren Schalter ausgelöst (funktioniert nicht in jeder iOS-Version).
+let hapEl=null;
+function buzz(p){ if(!isTouch) return;
+  try{ if(navigator.vibrate){ navigator.vibrate(p); return; }
+    if(!hapEl){ const l=document.createElement('label'), i=document.createElement('input'); i.type='checkbox'; i.setAttribute('switch',''); l.appendChild(i); l.style.cssText='position:fixed;left:-99px;top:0;opacity:0;pointer-events:none'; document.body.appendChild(l); hapEl=l; }
+    hapEl.click(); }catch(e){} }
 function gameOver(){
+  buzz([120,60,220]);
   sfx('hit'); P.goT=0;
   const tot=totalScore(), m=Math.floor(dist/30);
   const isNew=tot>highscore; P.newRec=isNew; if(isNew){highscore=tot;setHS(tot);}
@@ -1304,6 +1312,7 @@ function burst(x,y,c,n=10,sp=220){ for(let i=0;i<n;i++){ const a=rand(0,Math.PI*
 
 function hurt(){
   if(P.inv>0||P.power>0) return;
+  buzz(90);
   lives--; shake=.35; burst(P.x+P.w/2,P.y+P.h/2,'#cfd5db',12);
   if(lives<=0){ gameOver(); return; }
   sfx('hit'); P.inv=1.8; P.hurtT=.5; P.vy=-380; P.vx=-P.face*240;
@@ -1320,18 +1329,21 @@ function respawnPlayer(){
   const np=newPlayer(safeX(Math.max(respawn.x,camX+80)),GY-PH-1); np.inv=2.2; np.rust=P.rust; P=np;
 }
 function fellInPit(){
+  buzz(120);
   lives--; shake=.3;
   if(lives<=0){ gameOver(); return; }
   sfx('hit');
   respawnPlayer();
 }
 function crashed(s){
+  buzz(120);
   lives--; shake=.35; burst(P.x+P.w,P.y+P.h/2,'#cfd5db',12);
   if(lives<=0){ gameOver(); return; }
   sfx('hit');
   const np=newPlayer(safeX(s.x+s.w+20),GY-PH-1); np.inv=2; np.rust=P.rust; P=np;
 }
 function squeezed(){
+  buzz(120);
   lives--; shake=.35; burst(P.x+P.w/2,P.y+P.h/2,'#cfd5db',12);
   if(lives<=0){ gameOver(); return; }
   sfx('hit');
@@ -1342,7 +1354,7 @@ function splash(x,y){ if(L.spl) L.spl.push({x,y,t:0}); for(let i=0;i<8;i++){ con
 function corrode(){
   if(P.power>0) return;
   if(P.dropCd>0) return;
-  P.dropCd=.35; P.rust++;
+  P.dropCd=.35; P.rust++; buzz(P.rust>=RUST_MAX?120:50);
   if(P.rust>=RUST_MAX){
     P.rust=0; P.corrodeT=1; lives--; shake=.35; burst(P.x+P.w/2,P.y+P.h/2,'#9a4a1c',16);
     addText(P.x+P.w/2,P.y-14,'Durchgerostet!','#ffffff');
@@ -1650,10 +1662,12 @@ function arenaClip(){ if(W<=AW||!L.arenaX) return; const cx=Math.round(camX*ZOOM
 // Montage immer im Wechsel mit Lager, Büro immer hintereinander. Zwei gleiche Bilder folgen nie direkt aufeinander.
 const HALL_KEYS=['we','lager','montage','buero'];
 const HALL_LINE=157; // Bodenlinie in den Hallenbildern (Zeile ab Bildoberkante); darunter liegt das Bodenband
-const WALL_COL='#6d6d6d', WALD_Y=150; // Betonwand über den Hallen (Grauton der Hallenwand, wie die Hallen entsättigt/abgedunkelt) · Höhe des Waldes hinter den Fenstern
+const WALL_COL='#6d6d6d', WALD_Y=150, PIT_COL='#00102A'; // PIT_COL: Abgründe (gleiche Farbe wie die Bodenkanten) // Betonwand über den Hallen (Grauton der Hallenwand, wie die Hallen entsättigt/abgedunkelt) · Höhe des Waldes hinter den Fenstern
 const BOSS_ROOM={ rost:['montage',2], kostula:['buero',3] }; // Rostbaron: Montage mit roter Maschine, Graf Kostula: Besprechungsraum
 const bossRoomImg=k=>{ const r=BOSS_ROOM[k]; return SPR.hall[r[0]][r[1]]; };
-const hallReady=()=>HALL_KEYS.every(k=>SPR.hall[k].every(ready));
+let hallDecoded=false; // iPhone: ein „geladenes“ Bild kann noch unfertig sein und wird dann unsichtbar gezeichnet (Wald schien durch)
+Promise.all([...HALL_KEYS.flatMap(k=>SPR.hall[k]),SPR.wald,SPR.saeule].map(i=>i.decode?i.decode().catch(()=>{}):0)).then(()=>{ hallDecoded=true; });
+const hallReady=()=>hallDecoded&&HALL_KEYS.every(k=>SPR.hall[k].every(ready));
 function hashK(n){ let h=Math.imul((n|0)^0x9e3779b9,2654435761)>>>0; h^=h>>>15; h=Math.imul(h,2246822519)>>>0; h^=h>>>13; return h>>>0; }
 function varPerm(n,b,salt){ const p=[...Array(n).keys()]; let h=hashK(b*31+salt); for(let j=n-1;j>0;j--){ h=hashK(h+j); const r=h%(j+1); const t=p[j]; p[j]=p[r]; p[r]=t; } return p; }
 function pickVar(list,c,salt){ const n=list.length; if(n<2) return list[0]; const b=Math.floor(c/n), i=c-b*n;
@@ -1667,17 +1681,19 @@ function paintWald(g){ const im=SPR.wald; if(!im||!ready(im)) return; const w=im
   for(let x=-off;x<NW;x+=w) g.drawImage(im,Math.round(x),WALD_Y); }
 function paintPanorama(g,fixed){
   if(!hallReady()) return false;
-  const ref=SPR.hall.we[0], tw=ref.naturalWidth, bx=(camX-SEAM_P)*ZOOM/1.5, y=Math.round(GY/1.5)-HALL_LINE; // Hallen laufen mit dem Boden mit
+  const ref=SPR.hall.we[0], tw=ref.naturalWidth, y=Math.round(GY/1.5)-HALL_LINE; // Hallen laufen mit dem Boden mit
+  const bx=Math.round(camX*ZOOM/1.5)-Math.round(SEAM_P*ZOOM/1.5); // ganzzahlig wie der Boden: Hallen und Säulen zittern nicht
   if(!fixed){ g.fillStyle='#1c222b'; g.fillRect(0,0,NW,NH); }
   paintWald(g); // Wald auch hinter den Fenstern des Boss-Raums
   g.fillStyle=WALL_COL; g.fillRect(0,0,NW,y+2); // Betonwand über den Hallen bis zur Decke
   for(let k=Math.floor(bx/tw);k*tw-bx<NW;k++){ const im=fixed||hallTile(k,tw), x=Math.round(k*tw-bx);
     g.drawImage(im,0,0,im.naturalWidth,1,x,0,im.naturalWidth,y+1); // Deckenfläche in genau dem Grau der obersten Bildzeile: keine Kante zum Hallenbild
-    g.drawImage(im,x,y);
+    g.drawImage(im,0,0,im.naturalWidth,HALL_LINE,x,y,im.naturalWidth,HALL_LINE); // nur bis zur Bodenlinie
   }
+  g.fillStyle=PIT_COL; g.fillRect(0,y+HALL_LINE,NW,NH); // darunter: Abgründe in einer einzigen Farbe
   // Säule an jedem Übergang zweier Hallenbilder: läuft mit den Hallen mit und verdeckt die Kante
   const col=SPR.saeule; if(col&&ready(col)){ const cw=col.naturalWidth, cy=Math.round(GY/1.5)-col.naturalHeight;
-    for(let k=Math.floor(bx/tw);k*tw-bx<NW+cw;k++){ const cx=Math.round(k*tw-bx-cw/2); g.save(); g.translate(cx+cw,cy); g.scale(-1,1); g.drawImage(col,0,0); g.restore(); } } // gespiegelt
+    for(let k=Math.floor(bx/tw);k*tw-bx<NW+cw;k++){ const cx=k*tw-bx-Math.floor(cw/2); /* fest auf dem Übergang zweier Hallenbilder */ g.save(); g.translate(cx+cw,cy); g.scale(-1,1); g.drawImage(col,0,0); g.restore(); } } // gespiegelt
   return true;
 }
 function paintZone(z,slot,alt){
@@ -2124,6 +2140,7 @@ function drawHUD(){
   ctx.textBaseline='alphabetic';
 }
 
+const BRILL=.35; let darkA=0; // Brillanz (0 = aus) · Abdunkelung außerhalb der Boss-Arena
 function draw(){
   checkSprites();
   ctx=lowCtx;
@@ -2186,7 +2203,14 @@ function draw(){
   ctx.setTransform(1,0,0,1,0,0);
   ctx.imageSmoothingEnabled=false;
   ctx.drawImage(low,0,LIFT/1.5,NW,CROP_H/1.5,0,0,cv.width,cv.height); // sichtbarer Ausschnitt (Querformat am Handy: ohne hohe Decke)
+  // mehr Brillanz für Vorder- und Hintergrund gleichermaßen: Bild weich mit sich selbst überlagern (Abstand zwischen beiden Ebenen bleibt)
+  ctx.globalCompositeOperation='soft-light'; ctx.globalAlpha=BRILL; ctx.drawImage(low,0,LIFT/1.5,NW,CROP_H/1.5,0,0,cv.width,cv.height);
+  ctx.globalCompositeOperation='source-over'; ctx.globalAlpha=1;
   ctx.setTransform(cv.width/SW,0,0,cv.height/CROP_H,0,0);
+  // Bosskampf: alles außerhalb der Arena abdunkeln
+  darkA+=((L.bossLock&&L.arenaX?1:0)-darkA)*Math.min(1,1/60*4);
+  if(darkA>.01&&L.arenaX){ const x0=L.arenaX-6-camX, x1=L.arenaX+AW+6-camX; ctx.fillStyle=`rgba(0,10,25,${.6*darkA})`;
+    if(x0>0) ctx.fillRect(0,0,x0,CROP_H); if(x1<SW) ctx.fillRect(x1,0,SW-x1,CROP_H); }
   ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.font='bold 15px system-ui,sans-serif';
   ctx.globalAlpha=1;
   // Laufzeit der Power-ups direkt unter Schraubi
