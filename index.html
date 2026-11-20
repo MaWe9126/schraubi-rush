@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Schraubi Rush">
 <title>Schraubi Rush</title>
 <style>
   :root{--blue:#007ac3;--blue70:#46a8de;--blue40:#a1c8ea;--blue20:#cfe0ff;--k80:#333333;--k60:#666666;--k40:#999999;--k25:#bfbfbf;--orange:#f59c00;--green:#dce342;--berry:#aa465c;}
@@ -107,7 +109,7 @@
   .gb-pill{width:calc(var(--gbd,58px)*1.55);height:calc(var(--gbd,58px)*.55);border-radius:999px;background:#d9dde1;box-shadow:inset 0 -3px 0 #a9afb6,0 3px 0 #00456e;
     color:#333333;font:900 calc(var(--gbd,58px)*.21)/1 system-ui,sans-serif;letter-spacing:.12em}
   .gb-pill.on{transform:translateY(2px);box-shadow:inset 0 -1px 0 #a9afb6,0 1px 0 #00456e}
-  /* A und J: runde hellgraue Knöpfe */
+  /* A und B (vorher J): runde hellgraue Knöpfe */
   .gb-ab{display:flex;align-items:center;gap:calc(var(--gbd,58px)*.3)}
   .gb-round{position:relative;width:calc(var(--gbd,58px)*1.15);height:calc(var(--gbd,58px)*1.15);border-radius:50%;background:#d9dde1;
     box-shadow:inset 0 -5px 0 #a9afb6,0 4px 0 #00456e;color:#333333;font:900 calc(var(--gbd,58px)*.5)/1 system-ui,sans-serif;text-shadow:0 1px 0 #fff}
@@ -259,7 +261,7 @@
   body.touch.landscape #pad .pz.pl{left:0;top:0;bottom:calc(var(--gbd,58px)*.9 + env(safe-area-inset-bottom));padding-left:env(safe-area-inset-left)}
   body.touch.landscape #pad .pz.pr{right:0;top:0;bottom:calc(var(--gbd,58px)*1.4 + env(safe-area-inset-bottom));padding-right:env(safe-area-inset-right)}
   body.touch.landscape #pad .pz.pm{left:0;top:auto;bottom:calc(env(safe-area-inset-bottom) + 10px);flex-direction:row;gap:8px;z-index:2;padding-left:env(safe-area-inset-left)}
-  body.touch.landscape #pad .pz.plogo{left:50%;right:auto;transform:translateX(-50%);top:calc(6px + var(--sh,300px) - 4px);width:var(--sw,360px);height:calc(var(--gbd,58px)*.6 + 4px);padding-top:4px;border-radius:0 0 14px 14px;z-index:1}
+  body.touch.landscape #pad .pz.plogo{left:50%;right:auto;transform:translateX(-50%);top:calc(6px + var(--sh,300px) - 4px);width:calc(var(--sw,360px) + 4px);height:calc(var(--gbd,58px)*.6 + 4px);padding-top:4px;border-radius:0 0 14px 14px;z-index:1}
   body.touch.landscape .gb-pill{width:calc((var(--side,160px) - 30px)/2);height:calc(var(--gbd,58px)*.55);font-size:calc(var(--gbd,58px)*.21)}
   body.touch.landscape #dpad{height:calc(var(--gbd,58px)*1.5)} body.touch.landscape #dpad .dp{height:100%;width:calc((var(--side,160px) - 26px)/2)}
   body.touch.landscape .gb-ab{position:relative;display:block;width:calc(var(--gbd,58px)*2.35);height:calc(var(--gbd,58px)*1.95)}
@@ -319,7 +321,7 @@
   <div class="pz pl"><div id="dpad"><span class="dp l"></span><span class="dp r"></span></div></div>
   <div class="pz pm"><div class="tbtn gb-pill" data-k="pause">PAUSE</div><div class="tbtn gb-pill" data-k="start">START</div></div>
   <div id="spk"><button id="spkBtn" aria-label="Ton an/aus"><svg class="ic on" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="ic off" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
-  <div class="pz pr"><div class="gb-ab"><div class="tbtn gb-round atk blitz" data-k="shoot"><span>A</span></div><div class="tbtn gb-round jmp" data-k="jump"><span>J</span></div></div></div>
+  <div class="pz pr"><div class="gb-ab"><div class="tbtn gb-round atk blitz" data-k="shoot"><span>A</span></div><div class="tbtn gb-round jmp" data-k="jump"><span>B</span></div></div></div>
 </div>
 </div>
 
@@ -749,7 +751,7 @@ function buildLevel(withTut){
 function buildTutorial(L){
   const hint=(x,t,tt)=>L.hints.push({x,t,tt:tt||t});
   addGround(L,0,1150);
-  hint(0,'← → oder A D: laufen · ↑ oder W: springen','◀ ▶: laufen · J: springen');
+  hint(0,'← → oder A D: laufen · ↑ oder W: springen','◀ ▶: laufen · B: springen');
   addRow(L,220,430,4,40,'nut');
   hint(520,'Spring über die SmartBin');
   addBin(L,760,0); addItem(L,784,395,'nut');
@@ -841,7 +843,7 @@ function genSegment(){
     addRow(L,x+60,430,Math.floor((len-120)/45),45,'nut');
     if(Math.random()<.35+.5*d) addRust(L,x+50,x+len-50);
     if(Math.random()<.5+.3*d) addDrip(L,x+len*rand(.3,.7),d);
-    if(Math.random()<.55){ const pw=Math.round(rand(130,190)), px=x+Math.round(rand(80,len-pw-80)), py=Math.random()<.5?370:340; addShelf(L,px,py,pw); addRow(L,px+20,py-30,Math.floor((pw-20)/40),40,'nut'); } // schwebende Plattform
+    if(Math.random()<.55){ const pw=Math.round(rand(130,190)), px=x+Math.round(rand(80,len-pw-80)), py=Math.random()<.5?380:362; /* Sprunghöhe reicht bis etwa 341 */ addShelf(L,px,py,pw); addRow(L,px+20,py-30,Math.floor((pw-20)/40),40,'nut'); } // schwebende Plattform
   } else if(t==='bins'){
     len=Math.round(rand(520,720)); addGround(L,x,len);
     let p=x+90;
@@ -863,8 +865,8 @@ function genSegment(){
     len=Math.round(rand(520,720)); addGround(L,x,len);
     let p=x+90;
     while(p<x+len-170){
-      const n=1+Math.floor(Math.random()*(d>.5?6:d>.25?5:4)); addPallet(L,p,n);
-      if(n>=3&&Math.random()<.5){ addPallet(L,p+60,Math.max(1,n-2)); p+=60; } // Treppe aus zwei Stapeln
+      const n=2+Math.floor(Math.random()*(d>.5?5:d>.25?4:3)); addPallet(L,p,n); // mindestens 2 Paletten hoch (20.11.2026)
+      if(n>=4&&Math.random()<.5){ addPallet(L,p+60,Math.max(2,n-2)); p+=60; } // Treppe aus zwei Stapeln
       if(Math.random()<.55) addItem(L,p+30,GY-palH(n)-28,'nut');
       p+=60+Math.round(rand(110,190));
     }
@@ -964,6 +966,7 @@ function buildArena(x){
   AW=lsT?SEAM_W:Math.min(960,W); const ak=AW/960;
   L.arenaX=lsT?SEAM_P+Math.ceil((x+260-SEAM_P)/SEAM_W)*SEAM_W:x+260;
   const len=L.arenaX-x+AW+440; L.bossKind=nextKind(); addGround(L,x,len);
+  (L.rooms||(L.rooms=[])).push({a:L.arenaX-30,b:L.arenaX+AW+30,kind:L.bossKind});
   if(L.bossKind==='kostula'){ // Büro-Arena: ein Schreibtisch als Hindernis, Kostula läuft hindurch
     addDrop(L,L.arenaX+AW-Math.round(210*ak),'mtorb',6); addRow(L,x+40,430,4,45,'nut'); L.genX=x+len; return;
   }
@@ -1262,9 +1265,11 @@ function setState(s){
 }
 function goMenu(){ musicStop(); renderTop(); setState('start'); }
 // Touch-Geräte: Tippen auf Start- und Endbildschirm startet
-['ovStart','ovOver','ovWin'].forEach(id=>document.getElementById(id).addEventListener('pointerdown',e=>{ if(!isTouch||e.target.tagName==='INPUT') return; if(state==='over') saveEntry(); initAudio(); newGame(); }));
+['ovStart','ovOver','ovWin'].forEach(id=>document.getElementById(id).addEventListener('pointerdown',e=>{ if(!isTouch||e.target.tagName==='INPUT') return; goFull(); if(state==='over') saveEntry(); initAudio(); newGame(); }));
 // START-Taste (mobil) wirkt wie Enter: Spiel starten/neu starten, Name bestätigen, in der Pause ins Hauptmenü
-function startKey(){ if(state==='start'||state==='win'){ jingle('coin'); newGame(); } else if(state==='over'){ saveEntry(); newGame(); } else if(state==='pause') goMenu(); }
+// Vollbild am Handy: beim ersten Start versuchen (Android/Chrome; das iPhone erlaubt es Webseiten nicht, dort hilft „Zum Home-Bildschirm“)
+function goFull(){ if(!isTouch||document.fullscreenElement) return; const el=document.documentElement, f=el.requestFullscreen||el.webkitRequestFullscreen; if(f) try{ const r=f.call(el,{navigationUI:'hide'}); if(r&&r.catch) r.catch(()=>{}); }catch(e){} }
+function startKey(){ goFull(); if(state==='start'||state==='win'){ jingle('coin'); newGame(); } else if(state==='over'){ saveEntry(); newGame(); } else if(state==='pause') goMenu(); }
 function togglePause(){ if(state==='play') setState('pause'); else if(state==='pause') setState('play'); }
 function toggleMute(){ muted=!muted; if(Music.gain) Music.gain.gain.value=muted?0:.55; document.getElementById('btnMute').textContent=muted?'🔇':'🔊'; const sb=document.getElementById('spkBtn'); if(sb) sb.classList.toggle('muted',muted); }
 // Startbildschirm: Titelmusik ab der ersten Berührung/Taste (Browser erlauben Ton erst nach einer Nutzeraktion)
@@ -1696,6 +1701,9 @@ function hallTile(k,tw){ const z=tileZone(k,tw), H=SPR.hall, odd=((k%2)+2)%2===1
   return pickVar(H.buero,k,6); }
 function paintWald(g){ const im=SPR.wald; if(!im||!ready(im)) return; const w=im.naturalWidth, off=((camX*ZOOM/1.5*.2)%w+w)%w;
   for(let x=-off;x<NW;x+=w) g.drawImage(im,Math.round(x),WALD_Y); }
+// Bossraum: die Wandkacheln über der Arena sind das Bild des Bossraums – ein regulärer Wandwechsel an der Säule, keine Überblendung.
+// Die Zuordnung bleibt nach dem Kampf bestehen, bis die Kacheln aus dem Bild gelaufen sind.
+function roomTile(k){ const x0=SEAM_P+k*SEAM_W, x1=x0+SEAM_W; for(const r of (L&&L.rooms)||[]) if(x1>r.a&&x0<r.b) return bossRoomImg(r.kind); return null; }
 function paintPanorama(g,fixed){
   if(!hallReady()) return false;
   const ref=SPR.hall.we[0], tw=ref.naturalWidth, y=Math.round(GY/1.5)-HALL_LINE; // Hallen laufen mit dem Boden mit
@@ -1703,11 +1711,11 @@ function paintPanorama(g,fixed){
   if(!fixed){ g.fillStyle='#1c222b'; g.fillRect(0,0,NW,NH); }
   paintWald(g); // Wald auch hinter den Fenstern des Boss-Raums
   g.fillStyle=WALL_COL; g.fillRect(0,0,NW,y+2); // Betonwand über den Hallen bis zur Decke
-  for(let k=Math.floor(bx/tw);k*tw-bx<NW;k++){ const im=fixed||hallTile(k,tw), x=Math.round(k*tw-bx);
+  for(let k=Math.floor(bx/tw);k*tw-bx<NW;k++){ const im=fixed||roomTile(k)||hallTile(k,tw), x=Math.round(k*tw-bx);
     g.drawImage(im,0,0,im.naturalWidth,1,x,0,im.naturalWidth,y+1); // Deckenfläche in genau dem Grau der obersten Bildzeile: keine Kante zum Hallenbild
     g.drawImage(im,0,0,im.naturalWidth,HALL_LINE,x,y,im.naturalWidth,HALL_LINE); // nur bis zur Bodenlinie
   }
-  g.fillStyle=PIT_COL; g.fillRect(0,y+HALL_LINE,NW,NH); // darunter: Abgründe in einer einzigen Farbe
+  { const pg=g.createLinearGradient(0,y+HALL_LINE,0,NH); pg.addColorStop(0,'#6a6a6a'); pg.addColorStop(1,'#000000'); g.fillStyle=pg; g.fillRect(0,y+HALL_LINE,NW,NH); } // Gruben: Wandfarbe, nach unten in Schwarz
   // Säule an jedem Übergang zweier Hallenbilder: läuft mit den Hallen mit und verdeckt die Kante
   const col=SPR.saeule; if(col&&ready(col)){ const cw=col.naturalWidth, cy=Math.round(GY/1.5)-col.naturalHeight;
     for(let k=Math.floor(bx/tw);k*tw-bx<NW+cw;k++){ const cx=k*tw-bx-Math.floor(cw/2); /* fest auf dem Übergang zweier Hallenbilder */ g.save(); g.translate(cx+cw,cy); g.scale(-1,1); g.drawImage(col,0,0); g.restore(); } } // gespiegelt
@@ -1793,15 +1801,22 @@ function drawTiled(img,x,y,w,cap,seg,th){
   let px=x+capW;
   while(px<x+capW+mid-0.01){ const ww=Math.min(seg*S,x+capW+mid-px); popImg(img,cap,0,ww/S,ih,px,y,ww,H); px+=ww; }
 }
+// Gelb-schwarze Kante in kräftigem Helm-Gelb (wie die Helme der Montagemitarbeiter); das Bodenbild selbst bleibt unverändert
+const FLOOR_COL='#b4bbc1'; let stripeCv=null;
+function stripeImg(){ if(stripeCv) return stripeCv; const im=SPR.floor, c=document.createElement('canvas'); c.width=im.naturalWidth; c.height=9;
+  const g=c.getContext('2d'); g.drawImage(im,0,0); const d=g.getImageData(0,0,c.width,9), p=d.data;
+  for(let i=0;i<p.length;i+=4){ const r=p[i],gg=p[i+1],b=p[i+2]; if(r>180&&gg>150&&b<90){ const hi=r+gg>440; p[i]=hi?253:252; p[i+1]=hi?218:210; p[i+2]=hi?60:40; } }
+  g.putImageData(d,0,0); stripeCv=c; return c; }
 function drawSolid(s){
   const {x,y,w,h}=s;
   if(s.t==='ground'){
     if(spritesOk){
       const ru=false, img=SPR.floor, tw=img.naturalWidth*1.5, th=img.naturalHeight*1.5;
       const kh=9; // nur die gelb-schwarze Kante (Zeilen 0–8 des Bodenbilds), darunter eine einheitliche Fläche (20.11.2026)
-      ctx.fillStyle=ru?'#5a2a0c':'#5E666E'; ctx.fillRect(x,y+kh*1.5-1,w,h-kh*1.5+1);
+      ctx.fillStyle=ru?'#5a2a0c':FLOOR_COL; ctx.fillRect(x,y+kh*1.5-1,w,h-kh*1.5+1); // darunter hellgrau (20.11.2026)
       ctx.save(); ctx.beginPath(); ctx.rect(x,y,w,h); ctx.clip();
-      for(let i=Math.floor(x/tw)*tw;i<x+w;i+=tw) ctx.drawImage(img,0,0,img.naturalWidth,kh,i,y,tw,kh*1.5);
+      const st=stripeImg();
+      for(let i=Math.floor(x/tw)*tw;i<x+w;i+=tw) ctx.drawImage(st,0,0,st.width,kh,i,y,tw,kh*1.5);
       ctx.restore();
       ctx.fillStyle='#00102A';
       if(!L.solids.some(o=>o.t==='ground'&&Math.abs(o.x+o.w-x)<1)) ctx.fillRect(x,y,2,h);
@@ -1839,7 +1854,10 @@ function drawSolid(s){
   } else if(s.t==='shelf'){
     const sth=SHELF_TH*12; // blaue Stahlplattform doppelt so dick gezeichnet (20.11.2026), Kollision unverändert an der Oberkante
     ctx.fillStyle='rgba(120,130,140,.55)'; ctx.fillRect(x+6,y+sth,6,GY-y-sth); ctx.fillRect(x+w-12,y+sth,6,GY-y-sth);
-    if(spritesOk){ const ru=false; drawTiled(SPR.shelf,x,y,w,6,18,SHELF_TH); ctx.fillStyle=ru?'#e4a56e':'#cfe0ff'; ctx.fillRect(x+2,y,w-4,1.5); }
+    if(spritesOk){ const ru=false; // Plattform wie die Standfläche: gelb-schwarze Kante, darunter hellgrau, dunkle Kontur (20.11.2026)
+      const st=stripeImg(), tw=st.width*1.5, kh=13.5; ctx.fillStyle='#00102A'; ctx.fillRect(x-1.5,y-1.5,w+3,sth+3);
+      ctx.fillStyle=FLOOR_COL; ctx.fillRect(x,y+kh,w,sth-kh);
+      ctx.save(); ctx.beginPath(); ctx.rect(x,y,w,sth); ctx.clip(); for(let i=x;i<x+w;i+=tw) ctx.drawImage(st,i,y,tw,kh); ctx.restore(); }
     else { ctx.fillStyle=SHELF; ctx.fillRect(x,y,w,h); }
   } else if(s.t==='calbox'){ // Kalender-Box (für späteres Wieder-Einblenden der Boxen)
     const dy=s.bump>0?-Math.sin((s.bump/.15)*Math.PI)*6:0;
@@ -2181,8 +2199,7 @@ function draw(){
     const to=(near&&L.bossKind==='kostula')?1:0; ofA+=(to-ofA)*Math.min(1,1/60*2.5);
     const R=rustSpr();
     if(!paintPanorama(lowCtx,null)) lowCtx.drawImage(paintZone(0,0),0,0);
-    else if(rzA>.01) fadeRoom(bossRoomImg('rost'),rzA);
-    if(ofA>.01&&ready(bossRoomImg('kostula'))) fadeRoom(bossRoomImg('kostula'),ofA); }
+    } // Bossraum kommt als reguläre Wandkachel (roomTile), ohne Überblendung
   ctx.setTransform(ZOOM/1.5,0,0,ZOOM/1.5,0,-VY0*ZOOM/1.5); // Spielebene im Zoom
   // Tutorial-Hinweise: dezent über Schraubi, in der Hintergrundebene (Spielobjekte liegen davor)
   if((state==='play'||state==='pause')&&L.hints.length&&P.x<ZOFF){
@@ -2273,7 +2290,7 @@ function draw(){
   else if(state==='play'&&waitInput){
     ctx.fillStyle='rgba(0,122,195,.92)'; rr(SW/2-200,H/2-28,400,56,10); ctx.fill();
     ctx.fillStyle='#fff'; ctx.font='bold 20px system-ui,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
-    ctx.fillText(isTouch?'Los geht\'s mit ◀ ▶ oder J':'Los geht\'s mit ← → ↑ oder A D W',SW/2,H/2);
+    ctx.fillText(isTouch?'Los geht\'s mit ◀ ▶ oder B':'Los geht\'s mit ← → ↑ oder A D W',SW/2,H/2);
     ctx.textBaseline='alphabetic';
   }
 }
