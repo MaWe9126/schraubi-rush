@@ -547,10 +547,17 @@ function ouchSound(){ // Mitarbeiter getroffen: comichaftes „Autsch“ – sti
     bp.frequency.setValueAtTime(f0,t); bp.frequency.linearRampToValueAtTime(f1,t+.3); g.gain.value=v; o.connect(bp); bp.connect(g); g.connect(out); }
   o.start(t); o.stop(t+.38); vib.start(t); vib.stop(t+.38);
 }
+function icySound(soft){ // Graf Kostula: eisiges Klirren (glasige hohe Töne, leicht verstimmt) mit kaltem Rauschen
+  const t=AC.currentTime, v=soft?.5:1;
+  [2093,2637,3136,4186].forEach((f,i)=>{ const o=AC.createOscillator(), g=AC.createGain(), d=t+i*.035; o.type='sine'; o.frequency.setValueAtTime(f*(1+i*.004),d); o.frequency.exponentialRampToValueAtTime(f*.92,d+.35);
+    g.gain.setValueAtTime(.0001,d); g.gain.exponentialRampToValueAtTime(.05*v,d+.008); g.gain.exponentialRampToValueAtTime(.0005,d+.4); o.connect(g); g.connect(AC.destination); o.start(d); o.stop(d+.42); });
+  const src=AC.createBufferSource(), hp=AC.createBiquadFilter(), g=AC.createGain(); src.buffer=noiseBuf(); hp.type='highpass'; hp.frequency.setValueAtTime(6000,t); hp.frequency.exponentialRampToValueAtTime(2500,t+.3);
+  g.gain.setValueAtTime(.06*v,t); g.gain.exponentialRampToValueAtTime(.0005,t+.32); src.connect(hp); hp.connect(g); g.connect(AC.destination); src.start(t); src.stop(t+.34);
+}
 function zapSound(){ // MTCON-Blitz: knisternde elektrische Entladung (gefiltertes Rauschen mit schnellem Flackern)
   const t=AC.currentTime, src=AC.createBufferSource(), bp=AC.createBiquadFilter(), g=AC.createGain(); src.buffer=noiseBuf();
   bp.type='bandpass'; bp.Q.value=1.2; bp.frequency.setValueAtTime(5000,t); bp.frequency.exponentialRampToValueAtTime(900,t+.22);
-  g.gain.setValueAtTime(.0001,t); for(let i=0;i<9;i++) g.gain.setValueAtTime(i%2?.03:.22,t+i*.022); g.gain.exponentialRampToValueAtTime(.0005,t+.26);
+  g.gain.setValueAtTime(.0001,t); for(let i=0;i<9;i++) g.gain.setValueAtTime(i%2?.015:.11,t+i*.022); g.gain.exponentialRampToValueAtTime(.0005,t+.26);
   src.connect(bp); bp.connect(g); g.connect(AC.destination); src.start(t); src.stop(t+.28);
 }
 // Dauertöne der Power-ups (27.11.2026): TufLok®-Schild tiefes Brummen, MTCON summendes Elektro-Sirren. Laufen nur, solange aktiv.
@@ -568,7 +575,7 @@ function makeLoop(kind){
     const n=AC.createBufferSource(), hp=AC.createBiquadFilter(), ng=AC.createGain(); n.buffer=noiseBuf(); n.loop=true; hp.type='highpass'; hp.frequency.value=4000; ng.gain.value=.35; n.connect(hp); hp.connect(ng); ng.connect(out); n.start(); nodes.push(n);
     const lfo=AC.createOscillator(), lg=AC.createGain(); lfo.type='square'; lfo.frequency.value=13; lg.gain.value=.25; lfo.connect(lg); lg.connect(out.gain); lfo.start(); nodes.push(lfo);
   }
-  return {out,nodes,vol:kind==='shield'?.16:.05};
+  return {out,nodes,vol:kind==='shield'?.08:.025}; // halbiert (27.11.2026)
 }
 function updateLoops(){
   if(!AC) return;
@@ -586,6 +593,7 @@ function sfx(n){
   if(n==='ouch'){ try{ ouchSound(); }catch(e){} return; }
   if(n==='phaser'){ try{ phaserSound(); }catch(e){} return; }
   if(n==='zap'){ try{ zapSound(); }catch(e){} return; }
+  if(n==='icy'||n==='icySnow'){ try{ icySound(n==='icySnow'); }catch(e){} return; }
   if(n==='crush'||n==='crushIce'){ try{ crushSound(n==='crushIce'); }catch(e){} return; }
   if(n==='powerup'){ try{ powerupSound(); }catch(e){} return; }
   if(n==='nut'||n==='coinG'){ try{ coinSound(n==='coinG'); }catch(e){} return; }
@@ -1032,12 +1040,12 @@ function updateKostula(B,dt,angry,cx,pc){
     if(B.t<=0){ B.st='beam'; B.t=.45;
       // Splitter startet an der Hand (hoch: Bild 4, tief: Bild 5) und zieht auf seine Bahn: hoch = Ducken, tief = Springen
       const hi=B.beamHigh, hx=cx+B.face*(hi?40:46), hy=GY-(hi?72:16);
-      L.shards.push({x:hx,y:hy,ty:hi?GY-52:GY-14,vx:B.face*(angry?640:520),dir:B.face}); sfx('power'); }
+      L.shards.push({x:hx,y:hy,ty:hi?GY-52:GY-14,vx:B.face*(angry?640:520),dir:B.face}); sfx('icy'); }
   } else if(B.st==='beam'){
     if(B.t<=0){ B.st='idle'; B.t=angry?1.0:1.8; }
   } else if(B.st==='windSnow'){
     if(B.t<=0){ const n=angry?3:2; for(let k=0;k<n;k++){ const x0=cx+B.face*40, y0=B.y+30, tf=rand(.7,1.0)+k*.14, tx=pc+rand(-30,30), ty=P.y+P.h*.5;
-      L.snow.push({x:x0,y:y0,vx:clamp((tx-x0)/tf,-560,560),vy:(ty-y0-.5*1200*tf*tf)/tf}); } sfx('jump'); B.st='throw'; B.t=.4; }
+      L.snow.push({x:x0,y:y0,vx:clamp((tx-x0)/tf,-560,560),vy:(ty-y0-.5*1200*tf*tf)/tf}); } sfx('icySnow'); B.st='throw'; B.t=.4; }
   } else if(B.st==='throw'){
     if(B.t<=0){ B.st='idle'; B.t=angry?1.1:2.0; }
   }
@@ -1536,7 +1544,7 @@ function update(dt){
   if(p.attack>0) p.attack-=dt;
   for(const k of ['shootT','landT','takeT','collectT','cleanT','corrodeT','pushT','hitT','flashT']) if(p[k]>0) p[k]-=dt;
   if(p.shotCd>0) p.shotCd-=dt;
-  if(K.shootPressed){ K.shootPressed=false; if(p.attack>0&&p.shotCd<=0) fireBolt(); }
+  if(K.shootPressed){ K.shootPressed=false; if(p.attack>0&&p.shotCd<=0&&!(p.frozen>0)) fireBolt(); } // eingefroren: kein Blitz
   if(p.dropCd>0) p.dropCd-=dt;
   if(p.hurtT>0) p.hurtT-=dt;
   p.anim+=dt*(Math.abs(p.vx)/MAXV)*11;

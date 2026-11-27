@@ -34,3 +34,4 @@
 - **Trefferanzeige:** Schraubi, Gegner und Bosse werden bei Treffern 0,16 s ganz weiß und zittern (`FLASH`, `whiteOf`, `jit`). Boss-Leiste ploppt bei Treffern kurz auf und zittert, verlorene Energie wird kurz als weißer Balken gezeigt (`B.hpLag`). Graf Kostulas Wut-Farbe der Leiste ist dafür blau statt weiß.
 - **Power-up-Töne:** TufLok®-Schild tiefes Brummen, MTCON summendes Elektro-Sirren als Dauerton nur solange aktiv (`Loops`, `updateLoops`); MTCON-Blitz zusätzlich mit knisternder Entladung (`zapSound`). Ton-aus schaltet beide ab.
 - **Schieben:** Wird Schraubi vom linken Bildrand geschoben, dreht er sich nach links und zeigt das Schieben-Bild gegen den Bildlauf.
+- **Lautstärke:** Power-up-Dauertöne und Blitz-Entladung am 27.11.2026 halbiert. Graf Kostula: Eissplitter und Schneeball mit eisigem Klirren (`icySound`). Eingefroren kann Schraubi keinen Blitz schießen.
