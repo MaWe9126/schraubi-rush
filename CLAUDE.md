@@ -29,3 +29,4 @@
 - **Paletten-Hitbox = Grafik:** Stapelhöhen `PAL_HS` 12,6 / 24,3 / 36 / 47,7 und Breite `PAL_W` 63 (Bildmaße × 0,9).
 - **Muttern:** `SPR.nuts[0]` silber (`nut`), `SPR.nuts[2]` gold (`nutG`, auch Symbol in der Punkteanzeige). `SPR.nuts[1]` (`nutB`) kommt im Spiel nicht vor und ist noch das alte Bild.
 - **Eisblock-Ablauf (Graf Kostula):** Schraubi zeichnen, dann `kfx.ice` halbtransparent darüber (mittig, unten bündig) → in den letzten 0,45 s `kfx.icecrack`, zitternd → `kfx.icebreak` mittig über Schraubi (0,3 s) → `kfx.puff2` an den Füßen (0,35 s).
+- **Besiegt-Bilder (27.11.2026, reine Seitenansicht):** `boss[7]` 160 × 91, `worker[5]` 137 × 47, `office[5]` 125 × 42, `ice[2]` 69 × 22, aus den Magnific-Originalen XmitLCTBfo, LwmUWSgswO, huzE7QnvqL, jUtSYN3LD0. Unterste Bildzeile = Bodenkontakt, kein Y-Versatz. Bei einem Neuschnitt mit `gegner_cut.py` diese vier nicht überschreiben.
