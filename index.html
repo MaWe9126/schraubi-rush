@@ -868,9 +868,9 @@ function buildTutorial(L){
   addGround(L,0,1150);
   hint(0,'← → oder A D: laufen · ↑ oder W: springen','◀ ▶: laufen · B: springen');
   addRow(L,220,430,4,40,'nut');
-  hint(520,'Spring auf die SmartBin!');
+  hint(520,'Spring über Hindernisse!');
   addBin(L,760,0); L.solids[L.solids.length-1].bonus=true; // gefüllte SmartBin gibt eine Goldmutter
-  hint(790,'SmartBin = Nachschub!');
+  hint(790,'Grüner SmartBin: Nachschub!');
   hint(960,''); // leerer Hinweis: Kasten ausblenden (kein Hinweis für Abgründe)
   hint(1420,'Spring auf Gegner!');
   addItem(L,1170,400,'nut'); addItem(L,1200,365,'nut'); addItem(L,1230,400,'nut');
@@ -889,8 +889,7 @@ function buildTutorial(L){
   addItem(L,3270,400,'nut'); addItem(L,3300,365,'nut'); addItem(L,3330,400,'nut');
   hint(3410,'Powerelement einsammeln!');
   addDrop(L,3580,'mtorb');
-  hint(3610,'Jetzt mit Energieattacke!');
-  hint(3800,'Leertaste: Blitz schießen!','A: Blitz schießen!');
+  hint(3610,'Leertaste: Blitz schießen!','A: Blitz schießen!');
   L.enemies.push({t:'worker',x:4250,y:GY-84,w:42,h:84,vx:-50,a:3950,b:4470,alive:true,dead:0,reach:false,tut:true});
   hint(4530,'Kalender einsammeln!');
   addDrop(L,4700,'cal');
@@ -1753,12 +1752,13 @@ function update(dt){
   if(ZOFF&&!L.tutAnn&&camX+W*.5>ZOFF){ L.tutAnn=true; }
   if(scrollPause>0) scrollPause-=dt;
   let nx=camX+(scrollPause>0||L.bossLock?0:scrollSpeed*dt);
-  const follow=P.x-W*.45;
-  if(follow>nx&&!L.bossLock) nx+=(follow-nx)*Math.min(1,dt*6);
+  const follow=P.x-W*.45, tutRun=ZOFF&&camX<ZOFF-W*.5; // im Tutorial läuft das Bild fest im Tutorial-Tempo
+  if(follow>nx&&!L.bossLock&&!tutRun) nx+=(follow-nx)*Math.min(1,dt*6);
   if(L.arenaX&&!L.bossLock) nx=Math.min(nx,arenaCam());
   if(L.bossLock&&L.arenaX&&W<AW) nx=clamp(P.x+P.w/2-W/2,L.arenaX-30,L.arenaX+AW-W);
   if(nx>camX) dist+=nx-camX;
   camX=Math.max(0,nx);
+  if(tutRun&&P.x>camX+W*.45){ P.x=camX+W*.45; if(P.vx>0) P.vx=0; } // Tutorial: Schraubi kann dem Bild nicht davonlaufen, Hinweise passen immer zur Situation
   genAhead();
   cleanT-=dt; if(cleanT<=0){ cleanup(); cleanT=.5; }
   const lvl=1+Math.floor(Math.max(0,scrollSpeed-SPEED0)/(45*SPF));
