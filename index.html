@@ -2065,15 +2065,22 @@ function drawShield(t){ // TufLok®: runde, leicht wabernde Energieblase mit hel
   ctx.fillStyle='rgba(255,255,255,.7)'; ctx.beginPath(); ctx.ellipse(-r*.42,cy-r*.5,9,4,-.6,0,Math.PI*2); ctx.fill(); // Glanzlicht
   ctx.restore();
 }
-function drawAura(t){ // MTCON: lodernde gelbe Flammen-Aura hinter Schraubi, flackert kurz vor dem Ende
+function drawAura(t){ // MTCON: gelbes Energiefeld, steigt vom Boden auf (feine Energiestrahlen, Blitze, Funken); flackert kurz vor dem Ende
   if(t<1.5&&Math.floor(T*10)%2===0) return;
-  ctx.save(); ctx.globalCompositeOperation='lighter';
-  for(const [sc,col] of [[1,'rgba(242,194,0,.38)'],[.72,'rgba(255,236,120,.5)']]){
-    ctx.fillStyle=col; ctx.beginPath();
-    const n=11; for(let i=0;i<=n*2;i++){ const a=Math.PI*(i/n)-Math.PI, spike=i%2===0, fl=Math.sin(T*18+i*1.7);
-      const rx=(spike?30+5*fl:20)*sc, ry=(spike?(a<0?62+10*fl:40):(a<0?40:30))*sc; // Flammen schlagen nach oben aus
-      const x=Math.cos(a)*rx, y=-34+Math.sin(a)*ry; i?ctx.lineTo(x,y):ctx.moveTo(x,y); }
-    ctx.closePath(); ctx.fill(); }
+  const step=Math.floor(T*24); let seed=step*7919+13; const rnd=()=>{ seed=(seed*16807)%2147483647; return seed/2147483647; };
+  ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.lineCap='round';
+  // weicher Schein, unten schmal am Boden, nach oben breiter
+  const g=ctx.createLinearGradient(0,0,0,-95); g.addColorStop(0,'rgba(255,220,60,.55)'); g.addColorStop(.6,'rgba(242,194,0,.26)'); g.addColorStop(1,'rgba(242,194,0,0)');
+  ctx.fillStyle=g; ctx.beginPath(); ctx.moveTo(-12,0); ctx.quadraticCurveTo(-46,-50,-34,-100); ctx.lineTo(34,-100); ctx.quadraticCurveTo(46,-50,12,0); ctx.closePath(); ctx.fill();
+  // feine Energiestrahlen: starten am Boden, laufen fächerförmig nach oben aus
+  for(let i=0;i<36;i++){ const bx=(rnd()-.5)*26, side=Math.sign(bx)||1, top=-(60+rnd()*50), tx=bx*2+side*rnd()*22, len=.35+rnd()*.65;
+    const y0=-rnd()*10, y1=top*len+y0*(1-len); ctx.strokeStyle=rnd()<.3?'rgba(255,255,235,.85)':'rgba(255,214,40,.8)'; ctx.lineWidth=rnd()<.5?1.2:2;
+    ctx.beginPath(); ctx.moveTo(bx,y0); ctx.lineTo(bx+(tx-bx)*len,y1); ctx.stroke(); }
+  // kleine Blitze
+  for(let k=0;k<3;k++){ if(rnd()<.35) continue; let x=(rnd()-.5)*40, y=-rnd()*20; ctx.strokeStyle='rgba(255,255,255,.95)'; ctx.lineWidth=1.6; ctx.beginPath(); ctx.moveTo(x,y);
+    for(let j=0;j<5;j++){ x+=(rnd()-.5)*12; y-=8+rnd()*8; ctx.lineTo(x,y); } ctx.stroke(); }
+  // aufsteigende Funken
+  for(let i=0;i<10;i++){ const ph=(T*1.3+i*.37)%1, x=Math.sin(i*2.3)*24*(.4+ph*.6), y=-ph*100; ctx.fillStyle=`rgba(255,236,120,${.9*(1-ph)})`; ctx.fillRect(x-1,y-1,2,2); }
   ctx.restore();
 }
 function drawPlayer(){
