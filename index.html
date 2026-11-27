@@ -722,9 +722,7 @@ function buildSchVariants(){
       }
       if(RECOLOR&&k>0&&!(fi>=17&&fi<=18)){
         g.globalCompositeOperation='source-atop';
-        g.fillStyle=`rgba(150,72,22,${.26*k})`; g.fillRect(0,0,w,h);
-        let seed=11+fi; const rnd=()=>{ seed=(seed*9301+49297)%233280; return seed/233280; };
-        for(let n=0;n<k*18;n++){ g.fillStyle=n%2?'#7a3a12':'#a8581f'; const sz=rnd()<.5?2:3; /* größere Flecken für die feinere Pixeldichte */ g.fillRect(Math.floor(rnd()*w),Math.floor(h*.1+rnd()*h*.8),sz,sz); }
+        g.fillStyle=`rgba(150,72,22,${.3*k})`; g.fillRect(0,0,w,h); // einheitlich brauner je Korrosionstreffer, keine Flecken
       }
       return c;
     };

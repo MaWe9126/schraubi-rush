@@ -25,7 +25,7 @@
 - **Spielraster feiner:** Die Spielebene wird mit 1 Bildpunkt = 0,9 Welteinheiten gezeichnet (vorher 1,5), damit die neuen Sprites ihre Details behalten. Die Hallenbilder sind dafür aus den Magnific-Originalen in derselben Dichte neu aufbereitet: Kachel 563 × 315, Bodenlinie Zeile 262 (`HALL_LINE`), Wald 537 × 300 (`WALD_Y` 250), Säule 52 × 522.
 - **Schraubi:** 28 Bilder aus `schraubi_cut.py` mit Zielhöhe 80 px.
 - **Entfernt:** Kaffeepfütze (`SPR.coffee`, Rutschen/`slipT`, Spawn im Büro) und Power-up-Boxen (`SPR.box`, `SPR.mtbox`, `SPR.calbox`, `hitBox`). Power-ups fallen weiter von oben. Das Büro hat vorerst kein Ersatz-Hindernis.
-- **Umfärbungen an (`RECOLOR=true`):** Bei MTCON wird Schraubis Kappe gelb. Mit jedem Korrosionstreffer wird Schraubi brauner (Tönung plus Rostflecken), in jedem Bild außer den eigenen Rost-Bildern 18 und 19.
+- **Umfärbungen an (`RECOLOR=true`):** Bei MTCON wird Schraubis Kappe gelb. Mit jedem Korrosionstreffer wird Schraubi einheitlich brauner (nur Tönung, keine Flecken), in jedem Bild außer den eigenen Rost-Bildern 18 und 19.
 - **Paletten-Hitbox = Grafik:** Stapelhöhen `PAL_HS` 12,6 / 24,3 / 36 / 47,7 und Breite `PAL_W` 63 (Bildmaße × 0,9).
 - **Muttern:** `SPR.nuts[0]` silber (`nut`), `SPR.nuts[2]` gold (`nutG`, auch Symbol in der Punkteanzeige). `SPR.nuts[1]` (`nutB`) kommt im Spiel nicht vor und ist noch das alte Bild.
 - **Eisblock-Ablauf (Graf Kostula):** Schraubi zeichnen, dann `kfx.ice` halbtransparent darüber (mittig, unten bündig) → in den letzten 0,45 s `kfx.icecrack`, zitternd → `kfx.icebreak` mittig über Schraubi (0,3 s) → `kfx.puff2` an den Füßen (0,35 s).
