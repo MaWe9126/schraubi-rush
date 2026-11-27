@@ -871,29 +871,29 @@ function buildTutorial(L){
   hint(520,'Spring auf die volle SmartBin!');
   addBin(L,760,0); L.solids[L.solids.length-1].bonus=true; // gefüllte SmartBin gibt eine Goldmutter
   hint(790,'SmartBin versorgt dich mit Nachschub');
-  hint(960,'Achtung, Abgrund: rechtzeitig springen!');
+  hint(960,''); // leerer Hinweis: Kasten ausblenden (kein Hinweis für Abgründe und Gegner)
   addItem(L,1170,400,'nut'); addItem(L,1200,365,'nut'); addItem(L,1230,400,'nut');
   addGround(L,1250,2000);
-  hint(1300,'Rost! Spring ihm auf den Kopf');
   L.enemies.push({t:'rust',x:1620,y:GY-24,w:36,h:24,vx:-40,a:1520,b:1800,alive:true,dead:0});
   hint(1880,'Wassertropfen lassen Schraubi rosten: ausweichen oder ↓/S ducken','Wassertropfen lassen Schraubi rosten: ausweichen!');
   L.spawners.push({x:2050,p:1.6,t:1});
   addRow(L,1900,430,3,40,'nut');
   hint(2160,'Prozesssicherheit für anhaltende Qualität');
   L.cps.push({x:2330,on:false});
-  hint(2550,'Schraubensicherung fällt von oben: einsammeln!');
+  hint(2550,'Schraubensicherung einsammeln!');
   addDrop(L,2730,'tldot');
   hint(2830,'Schraubensicherung macht dich unverwundbar');
   L.enemies.push({t:'rust',x:3050,y:GY-24,w:36,h:24,vx:-40,a:2950,b:3210,alive:true,dead:0});
   addGround(L,3350,1960);
   addItem(L,3270,400,'nut'); addItem(L,3300,365,'nut'); addItem(L,3330,400,'nut');
-  hint(3410,'Powerelement fällt von oben: einsammeln!');
+  hint(3410,'Powerelement einsammeln!');
   addDrop(L,3580,'mtorb');
   hint(3610,'Powerelemente ermöglichen Energieattacken');
-  hint(3800,'Leertaste: Blitz auf den Montagemitarbeiter!','A: Blitz auf den Montagemitarbeiter!');
+  hint(3800,'Leertaste: Blitz schießen!','A: Blitz schießen!');
   L.enemies.push({t:'worker',x:4250,y:GY-84,w:42,h:84,vx:-50,a:3950,b:4470,alive:true,dead:0,reach:false,tut:true});
-  hint(4530,'Kalender für besseres Zeitmanagement');
+  hint(4530,'Kalender einsammeln!');
   addDrop(L,4700,'cal');
+  hint(4760,'Kalender für besseres Zeitmanagement');
   hint(4930,'Tutorial geschafft! Jetzt wird es ernst.');
   L.cps.push({x:5010,on:false});
   addRow(L,5170,430,3,40,'nut');
@@ -2422,7 +2422,7 @@ function draw(){
   // Tutorial-Hinweise: dezent über Schraubi, in der Hintergrundebene (Spielobjekte liegen davor)
   if((state==='play'||state==='pause')&&!waitInput&&L.hints.length&&P.x<ZOFF){ // nicht gleichzeitig mit dem Start-Hinweis
     let h=null; for(const q of L.hints) if(q.x<=P.x+P.w) h=q;
-    if(h){
+    if(h&&h.t){
       if(h!==L.hintCur){ L.hintCur=h; L.hintT=0; } L.hintT=(L.hintT||0)+1/60;
       const txt=isTouch?h.tt:h.t, a=clamp(L.hintT*3,0,1);
       const fs=12; ctx.font=`${fs}px "Press Start 2P",system-ui,sans-serif`; // gut lesbar: weiß auf dunklem Kasten, umbrochen
