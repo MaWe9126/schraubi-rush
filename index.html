@@ -301,7 +301,7 @@
   .hs h3{font-weight:400;font-size:min(2.8cqh,2.6cqw);color:#ffd21a;text-shadow:.25cqh .25cqh 0 #8e2c0c}
   .hs li.me{animation:pulse 1s ease-in-out infinite}
   /* Link-Button im Hauptmenü: klar als Link erkennbar (Rahmen, Unterstrich, Pfeil nach außen) */
-  .arc-link{display:inline-block;margin:.4cqh 0 .6cqh;padding:1.4cqh 2.4cqh;font-size:min(2.5cqh,2.3cqw);line-height:1.6;color:#00102a;text-decoration:underline;text-underline-offset:.5cqh;
+  .arc-link{display:inline-block;margin:.4cqh 0 .6cqh;padding:1cqh 1.8cqh;font-size:min(1.8cqh,1.8cqw);margin-top:1.2cqh;line-height:1.6;color:#00102a;text-decoration:underline;text-underline-offset:.5cqh;
     background:#ffd21a;border:.45cqh solid #00102a;box-shadow:.6cqh .6cqh 0 #00102a;text-align:center;max-width:90%;cursor:pointer;pointer-events:auto;position:relative;z-index:2}
   .arc-link b{text-decoration:none;display:inline-block;margin-left:.6cqh}
   .arc-link:hover,.arc-link:active{background:#fff6b0;transform:translate(.3cqh,.3cqh);box-shadow:.3cqh .3cqh 0 #00102a}
@@ -322,10 +322,10 @@
     <div class="arc">
       <img class="arc-hero" id="heroImg" alt="Schraubi">
       <h1 class="arc-title">Schraubi <span>Rush</span></h1>
-      <a class="arc-link" href="https://www.bossard.com/de-de/" target="_blank" rel="noopener">Mehr aus Schraubis Welt der Verbindungstechnik <b>↗</b></a>
 
       <p class="blink">LEERTASTE DRÜCKEN</p>
       <div class="hs"><h3>HIGHSCORE · TOP 10</h3><ol id="hsList"></ol></div>
+      <a class="arc-link" href="https://www.bossard.com/de-de/" target="_blank" rel="noopener">Mehr aus Schraubis Welt der Verbindungstechnik <b>↗</b></a>
     </div>
   </div>
 
@@ -1431,7 +1431,8 @@ function win(){
 
 // ---------- Game logic ----------
 const POP_COLORS=['#46a8de','#F2C200','#dce342','#f59c00','#E30613']; // + Support (Herz) rot wie die Leben; // Power-ups, Kalender/Checkpoint grün, Nachschub gold // + Kalender grün wie sein Zeitbalken // TufLok® blau, MTCON gelb
-function addText(x,y,txt,c='#fff'){ const pop=!/^[+\-]?\d+$/.test(txt); const std=pop&&!POP_COLORS.includes(c); L.texts.push({x,y,txt,c:std?'#ffffff':c,t:1,pop,std}); }
+const COIN_SILVER='#d9e1e8', COIN_GOLD='#ffd21a'; // Punktezahlen in den Farben der Muttern
+function addText(x,y,txt,c='#fff'){ const pop=!/^[+\-]?\d+$/.test(txt); if(!pop&&txt[0]==='+'&&c!==COIN_SILVER) c=COIN_GOLD; const std=pop&&!POP_COLORS.includes(c); L.texts.push({x,y,txt,c:std?'#ffffff':c,t:1,pop,std}); }
 function burst(x,y,c,n=10,sp=220){ for(let i=0;i<n;i++){ const a=rand(0,Math.PI*2), s=rand(sp*.3,sp); L.fx.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-80,t:rand(.4,.8),c,r:rand(2,4)}); } }
 
 function hurt(){
@@ -1700,7 +1701,7 @@ function update(dt){
     if(it.got) continue;
     if(Math.abs(pcx-it.x)<22&&Math.abs(pcy-it.y)<34){
       it.got=true;
-      const NV={nut:[10,'#ffffff'],nutB:[25,'#bfbfbf'],nutG:[50,'#f59c00']};
+      const NV={nut:[10,COIN_SILVER],nutB:[25,COIN_SILVER],nutG:[50,COIN_GOLD]};
       if(it.t==='nutG'||it.t==='mtorb'||it.t==='tldot'||it.t==='cal'||it.t==='heart') P.collectT=.3;
       if(NV[it.t]){ const [v,c]=NV[it.t]; score+=v; sfx(it.t==='nutG'?'coinG':'nut'); addText(it.x,it.y-14,'+'+v,c); burst(it.x,it.y,c,it.t==='nutG'?12:6,120); }
       else if(it.t==='cal'){ score+=50; P.slow=SLOW_DUR; sfx('powerup'); addText(it.x,it.y-18,'Zeitmanagement!','#dce342'); burst(it.x,it.y,'#dce342',18,240); }
@@ -2381,7 +2382,7 @@ function draw(){
     } // Bossraum kommt als reguläre Wandkachel (roomTile), ohne Überblendung
   ctx.setTransform(ZOOM/PXW,0,0,ZOOM/PXW,0,-VY0*ZOOM/PXW); // Spielebene im Zoom
   // Tutorial-Hinweise: dezent über Schraubi, in der Hintergrundebene (Spielobjekte liegen davor)
-  if((state==='play'||state==='pause')&&L.hints.length&&P.x<ZOFF){
+  if((state==='play'||state==='pause')&&!waitInput&&L.hints.length&&P.x<ZOFF){ // nicht gleichzeitig mit dem Start-Hinweis
     let h=null; for(const q of L.hints) if(q.x<=P.x+P.w) h=q;
     if(h){
       if(h!==L.hintCur){ L.hintCur=h; L.hintT=0; } L.hintT=(L.hintT||0)+1/60;
@@ -2390,7 +2391,7 @@ function draw(){
       const maxW=Math.min(W-60,600), lines=[]; let cur='';
       for(const wd of txt.split(' ')){ const t2=cur?cur+' '+wd:wd; if(ctx.measureText(t2).width>maxW&&cur){ lines.push(cur); cur=wd; } else cur=t2; } if(cur) lines.push(cur);
       const tw=Math.max(...lines.map(l=>ctx.measureText(l).width)), lh=fs*1.6, bw=tw+28, bh=lines.length*lh+18;
-      const hx=clamp(P.x+P.w/2-camX,bw/2+8,W-bw/2-8), hy=GY-200;
+      const hx=W/2, hy=GY-200; // fest in der Bildmitte, wandert nicht mit
       ctx.save(); ctx.globalAlpha=a; ctx.fillStyle='rgba(0,16,42,.82)'; ctx.fillRect(hx-bw/2,hy-bh/2,bw,bh);
       ctx.fillStyle='#ffd21a'; ctx.fillRect(hx-bw/2,hy-bh/2,bw,3); ctx.fillRect(hx-bw/2,hy+bh/2-3,bw,3); ctx.fillRect(hx-bw/2,hy-bh/2,3,bh); ctx.fillRect(hx+bw/2-3,hy-bh/2,3,bh);
       ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillStyle='#ffffff';
@@ -2466,9 +2467,9 @@ function draw(){
   if(state==='play'||state==='pause') drawBanners();
   if(state==='play'&&waitInput&&!isTouch){ drawControlsCard(); } // Steuerungskarte bei jedem Start/Neustart
   else if(state==='play'&&waitInput){
-    ctx.fillStyle='rgba(0,122,195,.92)'; rr(SW/2-200,H/2-28,400,56,10); ctx.fill();
-    ctx.fillStyle='#fff'; ctx.font='12px "Press Start 2P",system-ui,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
-    ctx.fillText(isTouch?'Los geht\'s mit ◀ ▶ oder B':'Los geht\'s mit ← → ↑ oder A D W',SW/2,H/2);
+    const st=isTouch?'Los geht\'s mit ◀ ▶ oder B':'Los geht\'s mit ← → ↑ oder A D W';
+    ctx.font='16px "Press Start 2P",system-ui,sans-serif'; const tw=ctx.measureText(st).width, bw=Math.min(SW-20,tw+28), bh=48, bx=SW/2-bw/2, byy=H/2-bh/2;
+    hintBox(bx,byy,bw,bh); ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(st,SW/2,H/2);
     ctx.textBaseline='alphabetic';
   }
 }
@@ -2482,10 +2483,11 @@ function keyCap(x,y,w,h,label,fs){
   ctx.fillText(label,x+w/2,y+h/2-1);
 }
 function keyCluster(x,y,keys){ const s=36,g=5; keyCap(x+s+g,y,s,s,keys[0]); keyCap(x,y+s+g,s,s,keys[1]); keyCap(x+s+g,y+s+g,s,s,keys[2]); keyCap(x+2*(s+g),y+s+g,s,s,keys[3]); return 3*s+2*g; }
+// dunkler Kasten mit gelbem Rahmen: gleicher Stil für Start-Hinweis, Steuerungskarte und Tutorial-Hinweise
+function hintBox(x,y,w,h){ ctx.fillStyle='rgba(0,16,42,.82)'; ctx.fillRect(x,y,w,h); ctx.fillStyle='#ffd21a'; ctx.fillRect(x,y,w,3); ctx.fillRect(x,y+h-3,w,3); ctx.fillRect(x,y,3,h); ctx.fillRect(x+w-3,y,3,h); }
 function drawControlsCard(){
   const cw=500,ch=272,x=SW/2-cw/2,y=H/2-ch/2-10;
-  ctx.fillStyle='rgba(0,122,195,.95)'; rr(x,y,cw,ch,12); ctx.fill();
-  ctx.strokeStyle='#00102A'; ctx.lineWidth=3; rr(x,y,cw,ch,12); ctx.stroke();
+  hintBox(x,y,cw,ch);
   ctx.fillStyle='#fff'; ctx.font='11px "Press Start 2P",system-ui,sans-serif'; ctx.textAlign='left'; ctx.textBaseline='middle';
   const lx=x+28, cx=x+158;
   ctx.fillText('Steuerung',lx,y+64);
