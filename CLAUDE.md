@@ -35,3 +35,4 @@
 - **Power-up-Töne:** TufLok®-Schild tiefes Brummen, MTCON summendes Elektro-Sirren als Dauerton nur solange aktiv (`Loops`, `updateLoops`); MTCON-Blitz zusätzlich mit knisternder Entladung (`zapSound`). Ton-aus schaltet beide ab.
 - **Schieben:** Wird Schraubi vom linken Bildrand geschoben, dreht er sich nach links und zeigt das Schieben-Bild gegen den Bildlauf.
 - **Lautstärke:** Power-up-Dauertöne und Blitz-Entladung am 27.11.2026 halbiert. Graf Kostula: Eissplitter und Schneeball mit eisigem Klirren (`icySound`). Eingefroren kann Schraubi keinen Blitz schießen.
+- **Rostbaron-Sounds:** Luftholen gurgelt, Spucken platscht, Absprung wuchtet, Landung dumpfer Aufprall (`rustSound`). MTCON-Sirren nochmals leiser (Lautstärke .011), Schild-Brummen unverändert (.08).

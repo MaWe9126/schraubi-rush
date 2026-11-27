@@ -547,6 +547,24 @@ function ouchSound(){ // Mitarbeiter getroffen: comichaftes „Autsch“ – sti
     bp.frequency.setValueAtTime(f0,t); bp.frequency.linearRampToValueAtTime(f1,t+.3); g.gain.value=v; o.connect(bp); bp.connect(g); g.connect(out); }
   o.start(t); o.stop(t+.38); vib.start(t); vib.stop(t+.38);
 }
+function rustSound(kind){ // Rostbaron: nasse, gurgelnde, schwere Geräusche
+  const t=AC.currentTime, out=AC.createGain(); out.connect(AC.destination);
+  if(kind==='rustGurgle'){ // Luftholen: blubberndes Gurgeln
+    out.gain.value=.12; for(let i=0;i<6;i++){ const o=AC.createOscillator(), g=AC.createGain(), d=t+i*.07+Math.random()*.03, f=140+Math.random()*120; o.type='sine';
+      o.frequency.setValueAtTime(f,d); o.frequency.exponentialRampToValueAtTime(f*1.9,d+.06); g.gain.setValueAtTime(.0001,d); g.gain.exponentialRampToValueAtTime(.8,d+.01); g.gain.exponentialRampToValueAtTime(.001,d+.08); o.connect(g); g.connect(out); o.start(d); o.stop(d+.09); } }
+  else if(kind==='rustSpit'){ // Spucken: nasses Platschen mit tiefem Wumms
+    out.gain.value=.2; const src=AC.createBufferSource(), lp=AC.createBiquadFilter(), g=AC.createGain(); src.buffer=noiseBuf(); lp.type='lowpass'; lp.frequency.setValueAtTime(1800,t); lp.frequency.exponentialRampToValueAtTime(250,t+.25);
+    g.gain.setValueAtTime(.9,t); g.gain.exponentialRampToValueAtTime(.001,t+.28); src.connect(lp); lp.connect(g); g.connect(out); src.start(t); src.stop(t+.3);
+    const o=AC.createOscillator(), og=AC.createGain(); o.type='sine'; o.frequency.setValueAtTime(220,t); o.frequency.exponentialRampToValueAtTime(70,t+.18); og.gain.setValueAtTime(.7,t); og.gain.exponentialRampToValueAtTime(.001,t+.2); o.connect(og); og.connect(out); o.start(t); o.stop(t+.22); }
+  else if(kind==='rustJump'){ // Absprung: schweres, nasses Hochwuchten
+    out.gain.value=.14; const o=AC.createOscillator(), g=AC.createGain(); o.type='triangle'; o.frequency.setValueAtTime(90,t); o.frequency.exponentialRampToValueAtTime(260,t+.25);
+    g.gain.setValueAtTime(.9,t); g.gain.exponentialRampToValueAtTime(.001,t+.28); o.connect(g); g.connect(out); o.start(t); o.stop(t+.3); }
+  else { // rustSlam, Landung: dumpfer, schwerer Aufprall mit Rost-Knirschen
+    out.gain.value=.26; const o=AC.createOscillator(), g=AC.createGain(); o.type='sine'; o.frequency.setValueAtTime(110,t); o.frequency.exponentialRampToValueAtTime(35,t+.3);
+    g.gain.setValueAtTime(1,t); g.gain.exponentialRampToValueAtTime(.001,t+.35); o.connect(g); g.connect(out); o.start(t); o.stop(t+.37);
+    const src=AC.createBufferSource(), bp=AC.createBiquadFilter(), ng=AC.createGain(); src.buffer=noiseBuf(); bp.type='bandpass'; bp.frequency.value=700; bp.Q.value=.7;
+    ng.gain.setValueAtTime(.5,t); ng.gain.exponentialRampToValueAtTime(.001,t+.25); src.connect(bp); bp.connect(ng); ng.connect(out); src.start(t); src.stop(t+.27); }
+}
 function icySound(soft){ // Graf Kostula: eisiges Klirren (glasige hohe Töne, leicht verstimmt) mit kaltem Rauschen
   const t=AC.currentTime, v=soft?.5:1;
   [2093,2637,3136,4186].forEach((f,i)=>{ const o=AC.createOscillator(), g=AC.createGain(), d=t+i*.035; o.type='sine'; o.frequency.setValueAtTime(f*(1+i*.004),d); o.frequency.exponentialRampToValueAtTime(f*.92,d+.35);
@@ -575,7 +593,7 @@ function makeLoop(kind){
     const n=AC.createBufferSource(), hp=AC.createBiquadFilter(), ng=AC.createGain(); n.buffer=noiseBuf(); n.loop=true; hp.type='highpass'; hp.frequency.value=4000; ng.gain.value=.35; n.connect(hp); hp.connect(ng); ng.connect(out); n.start(); nodes.push(n);
     const lfo=AC.createOscillator(), lg=AC.createGain(); lfo.type='square'; lfo.frequency.value=13; lg.gain.value=.25; lfo.connect(lg); lg.connect(out.gain); lfo.start(); nodes.push(lfo);
   }
-  return {out,nodes,vol:kind==='shield'?.08:.025}; // halbiert (27.11.2026)
+  return {out,nodes,vol:kind==='shield'?.08:.011}; // Schild wie freigegeben, MTCON-Sirren leiser (klingt sonst lauter als das Schild)
 }
 function updateLoops(){
   if(!AC) return;
@@ -593,6 +611,7 @@ function sfx(n){
   if(n==='ouch'){ try{ ouchSound(); }catch(e){} return; }
   if(n==='phaser'){ try{ phaserSound(); }catch(e){} return; }
   if(n==='zap'){ try{ zapSound(); }catch(e){} return; }
+  if(n.startsWith('rust')&&n!=='rust'){ try{ rustSound(n); }catch(e){} return; }
   if(n==='icy'||n==='icySnow'){ try{ icySound(n==='icySnow'); }catch(e){} return; }
   if(n==='crush'||n==='crushIce'){ try{ crushSound(n==='crushIce'); }catch(e){} return; }
   if(n==='powerup'){ try{ powerupSound(); }catch(e){} return; }
@@ -1106,9 +1125,9 @@ function updateBoss(dt){
   for(const pl of L.solids){
     if(!pl.bossPlat||B.vy<0) continue;
     const mid=B.x+B.w/2;
-    if(mid>pl.x&&mid<pl.x+pl.w&&prevB<=pl.y+1&&B.y+B.h>=pl.y){ B.y=pl.y-B.h; B.vy=0; B.ground=true; if(wasAir&&B.st==='air'){ shake=.3; sfx('clank'); burst(mid,pl.y,'#9aa2aa',10,180); B.st='idle'; B.t=angry?1.1:1.9; } }
+    if(mid>pl.x&&mid<pl.x+pl.w&&prevB<=pl.y+1&&B.y+B.h>=pl.y){ B.y=pl.y-B.h; B.vy=0; B.ground=true; if(wasAir&&B.st==='air'){ shake=.3; sfx(B.kind==='rost'?'rustSlam':'clank'); burst(mid,pl.y,'#9aa2aa',10,180); B.st='idle'; B.t=angry?1.1:1.9; } }
   }
-  if(!B.ground&&B.y+B.h>=GY){ B.y=GY-B.h; B.vy=0; B.ground=true; if(wasAir&&B.st==='air'){ shake=.3; sfx('clank'); burst(cx,GY-4,'#9aa2aa',12,200); B.st='idle'; B.t=angry?1.1:1.9; } }
+  if(!B.ground&&B.y+B.h>=GY){ B.y=GY-B.h; B.vy=0; B.ground=true; if(wasAir&&B.st==='air'){ shake=.3; sfx(B.kind==='rost'?'rustSlam':'clank'); burst(cx,GY-4,'#9aa2aa',12,200); B.st='idle'; B.t=angry?1.1:1.9; } }
   B.x+=B.vx*dt;
   if(B.x<ax+30){ B.x=ax+30; B.vx=Math.abs(B.vx)*.5; } if(B.x+B.w>ax+AW-30){ B.x=ax+AW-30-B.w; B.vx=-Math.abs(B.vx)*.5; }
   if(B.ground&&B.st!=='air') B.vx*=Math.pow(.02,dt);
@@ -1116,9 +1135,9 @@ function updateBoss(dt){
   if(B.kind==='kostula') updateKostula(B,dt,angry,cx,pc);
   else if(B.st==='idle'){
     B.hop-=dt; if(B.ground&&B.hop<=0){ B.vy=-280; B.vx=B.face*(angry?150:80); B.hop=angry?.45:.7; }
-    if(B.t<=0&&B.ground){ if(Math.random()<.55){ B.st='wind'; B.t=.55; B.vx=0; } else { B.st='air'; B.vy=-880; B.vx=clamp((pc-cx)/.85,-420,420); } }
+    if(B.t<=0&&B.ground){ if(Math.random()<.55){ B.st='wind'; B.t=.55; B.vx=0; sfx('rustGurgle'); } else { B.st='air'; B.vy=-880; sfx('rustJump'); B.vx=clamp((pc-cx)/.85,-420,420); } }
   } else if(B.st==='wind'){
-    if(B.t<=0){ const n=angry?3:2; for(let k=0;k<n;k++){ const x0=cx+B.face*50, y0=B.y+40, tf=rand(.75,1.05)+k*.12, tx=pc+rand(-30,30), ty=P.y+P.h*.5; L.bblobs.push({x:x0,y:y0,vx:clamp((tx-x0)/tf,-520,520),vy:(ty-y0-.5*1200*tf*tf)/tf}); } sfx('drip'); B.st='spit'; B.t=.4; }
+    if(B.t<=0){ const n=angry?3:2; for(let k=0;k<n;k++){ const x0=cx+B.face*50, y0=B.y+40, tf=rand(.75,1.05)+k*.12, tx=pc+rand(-30,30), ty=P.y+P.h*.5; L.bblobs.push({x:x0,y:y0,vx:clamp((tx-x0)/tf,-520,520),vy:(ty-y0-.5*1200*tf*tf)/tf}); } sfx('rustSpit'); B.st='spit'; B.t=.4; }
   } else if(B.st==='spit'){
     if(B.t<=0){ B.st='idle'; B.t=angry?1.3:2.2; }
   }
