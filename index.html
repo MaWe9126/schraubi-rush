@@ -2050,6 +2050,32 @@ function playerFrame(p){
   if(p.attack>0) return 25;
   return (T%3.4)<.14?1:0;
 }
+// Power-up-Effekte (27.11.2026), im Code gezeichnet, Mittelpunkt etwa auf Schraubis Körpermitte (lokal: Füße bei y=0)
+function drawShield(t){ // TufLok®: runde, leicht wabernde Energieblase mit hellem Rand, flackert kurz vor dem Ende
+  if(t<1.5&&Math.floor(T*10)%2===0) return;
+  const r=48+1.5*Math.sin(T*6), cy=-r+1; // Kugel steht auf dem Boden
+  ctx.save();
+  const g=ctx.createRadialGradient(-12,cy-16,4,0,cy,r);
+  g.addColorStop(0,'rgba(200,235,255,.18)'); g.addColorStop(.7,'rgba(70,168,222,.16)'); g.addColorStop(.93,'rgba(70,168,222,.45)'); g.addColorStop(1,'rgba(30,123,230,.75)');
+  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(0,cy,r,0,Math.PI*2); ctx.fill();
+  ctx.lineWidth=2; ctx.strokeStyle='rgba(161,200,234,.9)'; ctx.beginPath(); ctx.arc(0,cy,r-1,0,Math.PI*2); ctx.stroke();
+  // wandernde Energie-Schlieren auf der Kugel
+  ctx.lineWidth=2.5; ctx.strokeStyle='rgba(207,224,255,.55)';
+  for(let k=0;k<3;k++){ const a=T*1.6+k*2.1; ctx.beginPath(); ctx.arc(0,cy,r-6-k*3,a,a+.8); ctx.stroke(); }
+  ctx.fillStyle='rgba(255,255,255,.7)'; ctx.beginPath(); ctx.ellipse(-r*.42,cy-r*.5,9,4,-.6,0,Math.PI*2); ctx.fill(); // Glanzlicht
+  ctx.restore();
+}
+function drawAura(t){ // MTCON: lodernde gelbe Flammen-Aura hinter Schraubi, flackert kurz vor dem Ende
+  if(t<1.5&&Math.floor(T*10)%2===0) return;
+  ctx.save(); ctx.globalCompositeOperation='lighter';
+  for(const [sc,col] of [[1,'rgba(242,194,0,.38)'],[.72,'rgba(255,236,120,.5)']]){
+    ctx.fillStyle=col; ctx.beginPath();
+    const n=11; for(let i=0;i<=n*2;i++){ const a=Math.PI*(i/n)-Math.PI, spike=i%2===0, fl=Math.sin(T*18+i*1.7);
+      const rx=(spike?30+5*fl:20)*sc, ry=(spike?(a<0?62+10*fl:40):(a<0?40:30))*sc; // Flammen schlagen nach oben aus
+      const x=Math.cos(a)*rx, y=-34+Math.sin(a)*ry; i?ctx.lineTo(x,y):ctx.moveTo(x,y); }
+    ctx.closePath(); ctx.fill(); }
+  ctx.restore();
+}
 function drawPlayer(){
   const p=P;
   if(p.attack>0&&state==='play'&&Math.random()<.35){ const f=p.face||1; L.fx.push({x:p.x+p.w/2+f*rand(10,20),y:p.y+p.h*rand(.3,.45),vx:rand(-30,30),vy:rand(-60,-20),t:.25,c:Math.random()<.5?'#F2C200':'#46A8DE',r:2}); }
@@ -2060,12 +2086,12 @@ function drawPlayer(){
     const v=schVar[fi][Math.min(p.rust,RUST_MAX-1)+(p.attack>0?RUST_MAX:0)];
     const w=img.naturalWidth*sk(img), h=img.naturalHeight*sk(img);
     if(p.face<0) ctx.scale(-1,1);
-    if(p.power>0){ ctx.shadowColor=TL_BLUE; ctx.shadowBlur=8+4*Math.sin(T*10); }
+    if(p.attack>0) drawAura(p.attack); // MTCON: gelbes Energiefeld hinter Schraubi
     popImg(v,-w/2,-h+1,w,h);
-    ctx.shadowBlur=0;
     if(p.frozen>0&&ready(SPR.kfx.ice)){ // eingefroren: halbtransparenter Eisblock über Schraubi; kurz vor dem Auftauen der gerissene Block, er zittert
       const ib=p.frozen<.45&&ready(SPR.kfx.icecrack)?SPR.kfx.icecrack:SPR.kfx.ice, bw=ib.naturalWidth*sk(ib), bh=ib.naturalHeight*sk(ib), sh=p.frozen<.45?Math.round(Math.sin(T*90)*1.5):0;
       ctx.save(); if(p.face<0) ctx.scale(-1,1); ctx.drawImage(ib,Math.round(-bw/2)+sh,Math.round(-bh+3),bw,bh); ctx.restore(); }
+    if(p.power>0) drawShield(p.power); // TufLok®: blaues, rundes Schutzschild um Schraubi
     // TufLok-Patch als blauer Punkt auf dem Gewinde
     if(p.power>0&&(p.power>1.5||Math.floor(T*8)%2===0)&&fi!==24){
       const cy=-h*.32, pulse=1+.08*Math.sin(T*10);
