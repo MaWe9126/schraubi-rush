@@ -308,6 +308,13 @@
   .card,.help{background:rgba(8,40,80,.95)!important;border:.5cqh solid #ffd21a!important;border-radius:0!important;box-shadow:0 0 0 .5cqh #00102a,1cqh 1cqh 0 .5cqh rgba(0,16,42,.6)!important}
   .card h2,.help h2{color:#ffd21a;text-shadow:.3cqh .3cqh 0 #8e2c0c}
   .arc-link{box-sizing:border-box;width:min(70cqh,86cqw);max-width:none}
+  /* RUSH im selben Stil wie SCHRAUBI (gleiche Kontur und Extrusion), nur in Bossard-Gelb wie die Rahmen */
+  .arc-title span{color:#ffd21a!important;transform:none!important;animation:none!important;filter:none!important;
+    text-shadow:.5cqh 0 0 #00102a,-.5cqh 0 0 #00102a,0 .5cqh 0 #00102a,0 -.5cqh 0 #00102a,.6cqh .6cqh 0 #00558a,1.2cqh 1.2cqh 0 #003a63,1.8cqh 1.8cqh 0 #00102a!important}
+  /* Highscore und Link exakt gleich breit */
+  .hs,.arc-link{box-sizing:border-box!important;width:min(70cqh,86cqw)!important}
+  /* Platz für START DRÜCKEN zwischen Titel und Highscore */
+  .arc-hero{height:23cqh!important} .blink{margin:2.2cqh 0 1.6cqh!important}
 </style>
 </head>
 <body>
@@ -2355,7 +2362,7 @@ function drawHUD(){
   const sc=String(totalScore());
   ctx.font='15px "Press Start 2P",system-ui,sans-serif'; const tw=ctx.measureText(sc).width;
   const pw=Math.max(170,62+tw+18);
-  hintBox(14,14,pw,64);
+  hintBox(8,6,pw+12,78); // groß genug, nichts wird angeschnitten
   const nut=SPR.nuts[2]&&SPR.nuts[2][0];
   if(nut&&ready(nut)){ const h=28, w=h*nut.naturalWidth/nut.naturalHeight; ctx.imageSmoothingEnabled=false; ctx.drawImage(nut,24,17,w,h); }
   ctx.fillStyle='#fff'; ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillText(sc,62,32);
@@ -2390,7 +2397,7 @@ function draw(){
     if(h){
       if(h!==L.hintCur){ L.hintCur=h; L.hintT=0; } L.hintT=(L.hintT||0)+1/60;
       const txt=isTouch?h.tt:h.t, a=clamp(L.hintT*3,0,1);
-      const fs=16; ctx.font=`${fs}px "Press Start 2P",system-ui,sans-serif`; // gut lesbar: weiß auf dunklem Kasten, umbrochen
+      const fs=12; ctx.font=`${fs}px "Press Start 2P",system-ui,sans-serif`; // gut lesbar: weiß auf dunklem Kasten, umbrochen
       const maxW=Math.min(W-60,600), lines=[]; let cur='';
       for(const wd of txt.split(' ')){ const t2=cur?cur+' '+wd:wd; if(ctx.measureText(t2).width>maxW&&cur){ lines.push(cur); cur=wd; } else cur=t2; } if(cur) lines.push(cur);
       const tw=Math.max(...lines.map(l=>ctx.measureText(l).width)), lh=fs*1.6, bw=tw+28, bh=lines.length*lh+18;
@@ -2470,7 +2477,7 @@ function draw(){
   if(state==='play'&&waitInput&&!isTouch){ drawControlsCard(); } // Steuerungskarte bei jedem Start/Neustart
   else if(state==='play'&&waitInput){
     const st=isTouch?'Los geht\'s mit ◀ ▶ oder B':'Los geht\'s mit ← → ↑ oder A D W';
-    ctx.font='16px "Press Start 2P",system-ui,sans-serif'; const tw=ctx.measureText(st).width, bw=Math.min(SW-20,tw+28), bh=48, bx=SW/2-bw/2, byy=H/2-bh/2;
+    ctx.font='12px "Press Start 2P",system-ui,sans-serif'; const tw=ctx.measureText(st).width, bw=Math.min(SW-20,tw+28), bh=40, bx=SW/2-bw/2, byy=H/2-bh/2;
     hintBox(bx,byy,bw,bh); ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(st,SW/2,H/2);
     ctx.textBaseline='alphabetic';
   }
