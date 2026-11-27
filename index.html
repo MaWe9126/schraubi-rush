@@ -385,7 +385,7 @@ let ctx = lowCtx;
 const ZOOM = 1; /* Spielebene-Zoom; Größenverhältnis zu den Hallen kommt über die halb so groß gezeichneten Hallenbilder (20.11.2026) */ let SW = 960; /* Bildschirmbreite in alten Welteinheiten */ let W = SW/ZOOM; let AW = W; /* Arena-Breite: so breit wie das Bild, höchstens 960; wird beim Bau der Arena gesetzt */ const H = 540, GY = 470, RED = '#E30613'; const VY0 = GY*(1-1/ZOOM); /* oberster sichtbarer Weltpunkt: Boden bleibt an derselben Bildschirmstelle */ // W: Weltbreite, mobil im Querformat breiter
 let PIPE_Y = 96; /* im Querformat am Handy tiefer, siehe hallCrop() */ const RUST_MAX = 3, ZONE_LEN = 4200, OFFICE_LEN = 6300, CYCLE_LEN = 3*ZONE_LEN+OFFICE_LEN, SPF = 1 /* Tempo-Faktor */, SPEED0 = 150*SPF, SPEED_MAX = 375*SPF;
 const ZONES = ['Wareneingang','Lager','Montage','Großraumbüro'];
-const TUT_LEN = 4910, TUT_SPEED = 80*SPF;
+const TUT_LEN = 5310, TUT_SPEED = 80*SPF;
 let bossNo = 0, forcedBoss = null, nextBossKind = 'rost'; // nächster Boss wird zufällig gewählt
 let ZOFF = 0, tutDone = false, nextBoss = 2500; // ZOFF: Länge des Tutorials im aktuellen Lauf
 const G = 1900, JV = 700, MAXV = 280;
@@ -868,8 +868,9 @@ function buildTutorial(L){
   addGround(L,0,1150);
   hint(0,'← → oder A D: laufen · ↑ oder W: springen','◀ ▶: laufen · B: springen');
   addRow(L,220,430,4,40,'nut');
-  hint(520,'Spring auf die volle SmartBin: Nachschub!');
+  hint(520,'Spring auf die volle SmartBin!');
   addBin(L,760,0); L.solids[L.solids.length-1].bonus=true; // gefüllte SmartBin gibt eine Goldmutter
+  hint(790,'SmartBin versorgt dich mit Nachschub');
   hint(960,'Achtung, Abgrund: rechtzeitig springen!');
   addItem(L,1170,400,'nut'); addItem(L,1200,365,'nut'); addItem(L,1230,400,'nut');
   addGround(L,1250,2000);
@@ -878,21 +879,24 @@ function buildTutorial(L){
   hint(1880,'Wassertropfen lassen Schraubi rosten: ausweichen oder ↓/S ducken','Wassertropfen lassen Schraubi rosten: ausweichen!');
   L.spawners.push({x:2050,p:1.6,t:1});
   addRow(L,1900,430,3,40,'nut');
-  hint(2160,'Checkpoint: Rost weg, hier geht es weiter');
+  hint(2160,'Prozesssicherheit sichert Qualität');
   L.cps.push({x:2330,on:false});
   hint(2550,'TufLok® fällt von oben: einsammeln!');
   addDrop(L,2730,'tldot');
-  hint(2830,'Mit TufLok® bist du kurz unverwundbar');
+  hint(2830,'Schraubensicherung macht dich unverwundbar');
   L.enemies.push({t:'rust',x:3050,y:GY-24,w:36,h:24,vx:-40,a:2950,b:3210,alive:true,dead:0});
-  addGround(L,3350,1560);
+  addGround(L,3350,1960);
   addItem(L,3270,400,'nut'); addItem(L,3300,365,'nut'); addItem(L,3330,400,'nut');
   hint(3410,'MTCON fällt von oben: einsammeln!');
   addDrop(L,3580,'mtorb');
-  hint(3710,'Leertaste: Blitz auf den Montagemitarbeiter!','A: Blitz auf den Montagemitarbeiter!');
+  hint(3610,'Powerelemente ermöglichen Energieattacken');
+  hint(3800,'Leertaste: Blitz auf den Montagemitarbeiter!','A: Blitz auf den Montagemitarbeiter!');
   L.enemies.push({t:'worker',x:4250,y:GY-84,w:42,h:84,vx:-50,a:3950,b:4470,alive:true,dead:0,reach:false,tut:true});
-  hint(4530,'Tutorial geschafft! Jetzt wird es ernst.');
-  L.cps.push({x:4610,on:false});
-  addRow(L,4770,430,3,40,'nut');
+  hint(4530,'Kalender für besseres Zeitmanagement');
+  addDrop(L,4700,'cal');
+  hint(4930,'Tutorial geschafft! Jetzt wird es ernst.');
+  L.cps.push({x:5010,on:false});
+  addRow(L,5170,430,3,40,'nut');
 }
 function addGround(L,x,w){ L.solids.push({x,y:GY,w,h:H-GY+80,t:'ground'}); }
 function addDrop(L,x,t,delay=0){ L.items.push({x,y:-40,t,got:false,ph:0,mode:'wait',vx:0,vy:0,sw:Math.random()*6,delay}); }
@@ -947,10 +951,10 @@ function genSegment(){
               ['flat','bins','bins','bins','shelf','shelf','workers','flat']]; // mehr schwebende Plattformen (20.11.2026) // Büro: SmartBins statt Schreibtischen (13.11.2026)
   let t=pick(POOL[zone]);
   if(t==='workers'&&zone<2&&d<.08) t=zone===0?'pallets':'bins';
-  if(x-L.lastBox>6500&&Math.random()<.5) t='box';
-  else if(x-L.lastMt>8500&&Math.random()<.5) t='mt';
-  if(scrollSpeed>SPEED0+45*SPF&&x-(L.lastCal||0)>8000&&t!=='box'&&t!=='mt'&&Math.random()<.4) t='cal';
-  if(lives<LIVES_MAX&&scrollSpeed>SPEED0+45*SPF&&x-(L.lastHeart||0)>9000&&t!=='box'&&t!=='mt'&&t!=='cal'&&Math.random()<.35) t='heart';
+  if(x-L.lastBox>10000&&Math.random()<.5) t='box';
+  else if(x-L.lastMt>13000&&Math.random()<.5) t='mt';
+  if(scrollSpeed>SPEED0+45*SPF&&x-(L.lastCal||0)>12000&&t!=='box'&&t!=='mt'&&Math.random()<.4) t='cal';
+  if(lives<LIVES_MAX&&scrollSpeed>SPEED0+45*SPF&&x-(L.lastHeart||0)>13500&&t!=='box'&&t!=='mt'&&t!=='cal'&&Math.random()<.35) t='heart';
   if(x>=L.nextCp) t='cp';
   let len=500;
   if(t==='flat'){
