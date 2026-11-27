@@ -1014,12 +1014,12 @@ function updateKostula(B,dt,angry,cx,pc){
   // Schneebälle: Treffer kostet Punkte (versteckte Kosten)
   for(let i=L.snow.length-1;i>=0;i--){ const q=L.snow[i]; q.vy+=1200*dt; q.x+=q.vx*dt; q.y+=q.vy*dt;
     if(overlap(hurtBox(P),{x:q.x-10,y:q.y-10,w:20,h:20})){ L.snow.splice(i,1); burst(q.x,q.y,'#ffffff',8,200); L.puffs.push({x:q.x,y:q.y,t:.3});
-      if(P.power<=0){ buzz(50); const loss=Math.min(score,200); /* Schneeball: −200 Punkte (14.11.2026) */ score-=loss; addText(P.x+P.w/2,P.y-30,'Versteckte Kosten!','#ffffff'); if(loss) addText(P.x+P.w/2+50,P.y-6,'-'+loss,'#ff6b74'); sfx('hit'); } continue; }
+      if(P.power<=0){ buzz(50); P.flashT=FLASH; const loss=Math.min(score,200); /* Schneeball: −200 Punkte (14.11.2026) */ score-=loss; addText(P.x+P.w/2,P.y-30,'Versteckte Kosten!','#ffffff'); if(loss) addText(P.x+P.w/2+50,P.y-6,'-'+loss,'#ff6b74'); sfx('hit'); } continue; }
     if(q.y>=GY-6){ burst(q.x,GY-6,'#ffffff',6,140); L.puffs.push({x:q.x,y:GY-14,t:.3}); L.snow.splice(i,1); } }
 }
 function shatter(x,y){ burst(x,y,'#ffffff',8,220); burst(x,y,'#a1c8ea',8,180); sfx('clank'); }
 function thawPlayer(){ L.thaw={x:P.x+P.w/2,y:P.y+P.h/2,t:.3}; burst(P.x+P.w/2,P.y+P.h*.5,'#ffffff',10,240); burst(P.x+P.w/2,P.y+P.h*.5,'#a1c8ea',10,200); sfx('clank'); }
-function freezePlayer(){ buzz(80); P.frozen=1.5; P.vx=0; addText(P.x+P.w/2,P.y-30,'Eingefroren!','#ffffff'); sfx('clank'); burst(P.x+P.w/2,P.y+P.h/2,'#d8f4ff',14,160); }
+function freezePlayer(){ buzz(80); P.flashT=FLASH; P.frozen=1.5; P.vx=0; addText(P.x+P.w/2,P.y-30,'Eingefroren!','#ffffff'); sfx('clank'); burst(P.x+P.w/2,P.y+P.h/2,'#d8f4ff',14,160); }
 function startBoss(){
   const ax=L.arenaX;
   L.solids.push({x:ax-30,y:GY-300,w:30,h:300,t:'gate',dx:24},{x:ax+AW-24,y:GY-300,w:30,h:300,t:'gate',dx:0});
@@ -1032,13 +1032,15 @@ function startBoss(){
 }
 function bossHit(n){
   const B=L.boss; if(B.inv>0||B.dead>=0) return;
-  B.hp-=n; B.inv=n>1?1:.35; shake=.25;
+  B.hp-=n; B.inv=n>1?1:.35; shake=.25; B.flashT=FLASH; B.barT=.45; if(B.hpLag===undefined) B.hpLag=B.hp+n;
   // Nach einem Sprungtreffer flüchtet der Baron zur Seite: kein Dauer-Draufhüpfen von der Plattform
   if(n>1&&B.hp>0){ const away=(B.x+B.w/2)<(P.x+P.w/2)?-1:1; B.st='air'; B.ground=false; B.vy=-560; B.vx=away*360; } sfx('stomp'); burst(B.x+B.w/2,B.y+20,'#c0712f',14,220);
   if(B.hp<=0){ B.dead=0; score+=500; L.shards=[]; addText(B.x+B.w/2,B.y-20,'+500 '+BOSSNAME(B.kind)+' besiegt!','#ffffff'); sfx('win'); }
 }
 function updateBoss(dt){
   const B=L.boss; if(!B) return;
+  if(B.flashT>0) B.flashT-=dt;
+  if(B.hpLag===undefined) B.hpLag=B.hp; if(B.barT>0) B.barT-=dt; else if(B.hpLag>B.hp) B.hpLag=Math.max(B.hp,B.hpLag-dt*6); // weißer Verlust-Balken schrumpft nach kurzer Pause
   if(B.dead>=0){
     B.dead+=dt;
     // besiegt: fällt auf den nächsten Boden darunter statt in der Luft zu schweben
@@ -1100,14 +1102,14 @@ function drawKostula(B){
     if(Math.random()<.5) L.fx.push({x:q.x-q.dir*rand(14,26),y:q.y+rand(-6,6),vx:-q.dir*30,vy:rand(-20,20),t:.2,c:Math.random()<.5?'#ffffff':'#a1c8ea',r:2}); }
   for(const q of L.puffs||[]){ const img=fx.puff; if(!ready(img)) continue; const k=1+(.3-q.t)*1.5, w=img.naturalWidth*sk(img)*k,h=img.naturalHeight*sk(img)*k;
     ctx.globalAlpha=clamp(q.t/.3,0,1); ctx.drawImage(img,Math.round(q.x-w/2),Math.round(q.y-h/2),w,h); ctx.globalAlpha=1; }
-  if(B.inv>0&&B.dead<0&&Math.floor(T*16)%2===0) return;
+  if(B.inv>0&&B.dead<0&&!(B.flashT>0)&&Math.floor(T*16)%2===0) return;
   const angry=B.hp<=B.maxhp/2;
   const fi=B.dead>=0?9:B.inv>.6?7:B.st==='windBeam'?2:B.st==='beam'?(B.beamHigh?3:10):B.st==='windSnow'?4:B.st==='throw'?5:B.st==='air'?6:angry?8:(Math.floor(T*2.5)%2);
   const img=SPR.kos[fi]; if(!img||!ready(img)) return;
-  ctx.save(); ctx.translate(Math.round(B.x+B.w/2),Math.round(B.y+B.h));
+  ctx.save(); ctx.translate(Math.round(B.x+B.w/2)+jit(B.flashT),Math.round(B.y+B.h));
   if(B.dead>=0) ctx.globalAlpha=clamp(1-(B.dead-1)/.6,0,1);
   if(B.face<0) ctx.scale(-1,1);
-  const w=img.naturalWidth*sk(img), h=img.naturalHeight*sk(img); popImg(img,-w/2,-h,w,h);
+  const w=img.naturalWidth*sk(img), h=img.naturalHeight*sk(img); if(B.flashT>0) ctx.drawImage(whiteOf(img),-w/2,-h,w,h); else popImg(img,-w/2,-h,w,h);
   ctx.restore();
 }
 function drawBoss(){
@@ -1118,16 +1120,16 @@ function drawBoss(){
     else { ctx.fillStyle='#7CC4FF'; circle(q.x,q.y,9); ctx.fillStyle='#94511F'; circle(q.x+2,q.y+1,4); ctx.fillStyle='#00102A'; }
   }
   if(B.kind==='kostula'){ drawKostula(B); return; }
-  if(B.inv>0&&B.dead<0&&Math.floor(T*16)%2===0) return;
+  if(B.inv>0&&B.dead<0&&!(B.flashT>0)&&Math.floor(T*16)%2===0) return;
   const angry=B.hp<=B.maxhp/2;
   let fi=B.dead>=0?7:B.inv>.6?5:B.st==='wind'?2:B.st==='spit'?3:B.st==='air'?4:angry?6:(Math.floor(T*3)%2);
   const set=SPR.boss;
-  ctx.save(); ctx.translate(Math.round(B.x+B.w/2),Math.round(B.y+B.h));
+  ctx.save(); ctx.translate(Math.round(B.x+B.w/2)+jit(B.flashT),Math.round(B.y+B.h));
   if(B.dead>=0) ctx.globalAlpha=clamp(1-(B.dead-1)/.6,0,1);
   if(set&&set.length&&set.every(ready)){
     const img=set[fi], w=img.naturalWidth*sk(img), h=img.naturalHeight*sk(img);
     if(B.face<0) ctx.scale(-1,1); // Sprites blicken nach rechts
-    popImg(img,-w/2,-h,w,h);
+    if(B.flashT>0) ctx.drawImage(whiteOf(img),-w/2,-h,w,h); else popImg(img,-w/2,-h,w,h);
   } else {
     // Platzhalter bis zum Sprite: großer Rostklumpen mit Nagelkrone
     const sq=B.dead>=0?.35:B.st==='wind'?1.08:1, wob=Math.sin(T*6)*3;
@@ -1335,7 +1337,7 @@ function burst(x,y,c,n=10,sp=220){ for(let i=0;i<n;i++){ const a=rand(0,Math.PI*
 
 function hurt(){
   if(P.inv>0||P.power>0) return;
-  buzz(90);
+  buzz(90); P.flashT=FLASH;
   lives--; shake=.35; burst(P.x+P.w/2,P.y+P.h/2,'#cfd5db',12);
   if(lives<=0){ gameOver(); return; }
   sfx('hit'); P.inv=1.8; P.hurtT=.5; P.vy=-380; P.vx=-P.face*240;
@@ -1377,7 +1379,7 @@ function splash(x,y){ if(L.spl) L.spl.push({x,y,t:0}); for(let i=0;i<8;i++){ con
 function corrode(){
   if(P.power>0) return;
   if(P.dropCd>0) return;
-  P.dropCd=.35; P.rust++; buzz(P.rust>=RUST_MAX?120:50);
+  P.dropCd=.35; P.rust++; P.flashT=FLASH; buzz(P.rust>=RUST_MAX?120:50);
   if(P.rust>=RUST_MAX){
     P.rust=0; P.corrodeT=1; lives--; shake=.35; burst(P.x+P.w/2,P.y+P.h/2,'#9a4a1c',16);
     addText(P.x+P.w/2,P.y-14,'Durchgerostet!','#ffffff');
@@ -1404,8 +1406,8 @@ function updateBolts(dt){
     if(!hit) for(const e of L.enemies){
       if(!e.alive||!overlap(box,{x:e.x,y:e.y,w:e.w,h:e.h})) continue;
       hit=true;
-      if(e.t==='fork'){ e.stun=2.5; score+=50; addText(e.x+e.w/2,e.y-10,'+50','#F2C200'); }
-      else { e.alive=false; e.dead=e.t==='worker'?2:.45; const v=e.t==='worker'?75:50; score+=v; addText(e.x+e.w/2,e.y-10,'+'+v,'#F2C200'); }
+      if(e.t==='fork'){ e.stun=2.5; e.flashT=FLASH; score+=50; addText(e.x+e.w/2,e.y-10,'+50','#F2C200'); }
+      else { e.alive=false; e.flashT=FLASH; e.dead=e.t==='worker'?2:.45; const v=e.t==='worker'?75:50; score+=v; addText(e.x+e.w/2,e.y-10,'+'+v,'#F2C200'); }
       sfx(e.t==='rust'?(e.ice?'crushIce':'crush'):e.t==='worker'?'ouch':'stomp'); break;
     }
     if(!hit) for(const s of L.solids){ if(!s.oneway&&overlap(box,s)){ hit=true; break; } }
@@ -1497,7 +1499,7 @@ function update(dt){
   if(p.inv>0) p.inv-=dt;
   if(p.power>0) p.power-=dt;
   if(p.attack>0) p.attack-=dt;
-  for(const k of ['shootT','landT','takeT','collectT','cleanT','corrodeT','pushT','hitT']) if(p[k]>0) p[k]-=dt;
+  for(const k of ['shootT','landT','takeT','collectT','cleanT','corrodeT','pushT','hitT','flashT']) if(p[k]>0) p[k]-=dt;
   if(p.shotCd>0) p.shotCd-=dt;
   if(K.shootPressed){ K.shootPressed=false; if(p.attack>0&&p.shotCd<=0) fireBolt(); }
   if(p.dropCd>0) p.dropCd-=dt;
@@ -1515,7 +1517,7 @@ function update(dt){
   if(!L.boss&&!L.arenaReq&&camX>ZOFF&&totalScore()>=nextBoss&&L.bossWarned&&camX+W/2-ZOFF>=L.zHoldD+300){ L.arenaReq=true; addText(P.x+P.w/2,P.y-30,'Achtung: '+(nextKind()==='kostula'?'Graf Kostula':'Der Rostbaron')+' naht!','#ffffff'); }
   if(L.arenaX&&!L.bossLock&&camX>=arenaCam()){ camX=arenaCam(); L.bossLock=true; startBoss(); }
   updateBoss(dt); if(state!=='play') return;
-  for(const e of L.enemies){ if(!e.alive&&e.dead>0) e.dead-=dt; if(e.stun>0) e.stun-=dt; }
+  for(const e of L.enemies){ if(!e.alive&&e.dead>0) e.dead-=dt; if(e.stun>0) e.stun-=dt; if(e.flashT>0) e.flashT-=dt; }
   for(const e of L.enemies){
     if(!e.alive||Math.abs(e.x-P.x)>1300) continue;
     if(e.t==='worker'){
@@ -1529,13 +1531,13 @@ function update(dt){
     const hb={x:e.x+4,y:e.y+2,w:e.w-8,h:e.h-2};
     if(!overlap(hurtBox(P),hb)) continue;
     if(P.power>0){
-      e.alive=false; if(e.t==='rust') e.dead=.45; if(e.t==='worker') e.dead=2; score+=100; addText(e.x+e.w/2,e.y-10,'+100','#46a8de'); burst(e.x+e.w/2,e.y+e.h/2,e.t==='rust'?'#a0522d':'#f2b705',16); sfx(e.t==='rust'?(e.ice?'crushIce':'crush'):e.t==='worker'?'ouch':'stomp'); continue;
+      e.alive=false; e.flashT=FLASH; if(e.t==='rust') e.dead=.45; if(e.t==='worker') e.dead=2; score+=100; addText(e.x+e.w/2,e.y-10,'+100','#46a8de'); burst(e.x+e.w/2,e.y+e.h/2,e.t==='rust'?'#a0522d':'#f2b705',16); sfx(e.t==='rust'?(e.ice?'crushIce':'crush'):e.t==='worker'?'ouch':'stomp'); continue;
     }
     const stompable = P.vy>0 && (P.y+P.h-e.y) < 22;
     if(stompable && e.t==='rust'){
-      e.alive=false; e.dead=.45; P.vy=-430; score+=50; addText(e.x+e.w/2,e.y-10,'+50','#f59c00'); burst(e.x+e.w/2,e.y+e.h/2,'#a0522d',14); sfx(e.ice?'crushIce':'crush');
+      e.alive=false; e.flashT=FLASH; e.dead=.45; P.vy=-430; score+=50; addText(e.x+e.w/2,e.y-10,'+50','#f59c00'); burst(e.x+e.w/2,e.y+e.h/2,'#a0522d',14); sfx(e.ice?'crushIce':'crush');
     } else if(stompable && e.t==='worker'){
-      e.alive=false; e.dead=2; P.vy=-480; score+=75; addText(e.x+e.w/2,e.y-10,'+75','#f59c00'); burst(e.x+e.w/2,e.y+10,'#f2c200',12); sfx('ouch');
+      e.alive=false; e.flashT=FLASH; e.dead=2; P.vy=-480; score+=75; addText(e.x+e.w/2,e.y-10,'+75','#f59c00'); burst(e.x+e.w/2,e.y+10,'#f2c200',12); sfx('ouch');
     } else if(stompable && e.t==='fork'){
       P.vy=-600; P.y=e.y-P.h; sfx('bounce'); P.squash=.2;
     } else hurt();
@@ -1925,10 +1927,10 @@ function drawEnemy(e){
   else if(e.t==='worker') img=!e.alive?set[5]:(e.reach?set[4]:set[Math.floor(T*7+e.a)%4]);
   else img=set[Math.floor(T*6+e.a)%4];
   const w=img.naturalWidth*sk(img), h=img.naturalHeight*sk(img);
-  ctx.save(); ctx.translate(Math.round(e.x+e.w/2),Math.round(e.y+e.h));
+  ctx.save(); ctx.translate(Math.round(e.x+e.w/2)+jit(e.flashT),Math.round(e.y+e.h));
   if(e.vx<0) ctx.scale(-1,1);
   if(!e.alive) ctx.globalAlpha=clamp(e.dead/(e.t==='worker'?.5:.2),0,1);
-  popImg(img,-w/2,-h,w,h);
+  if(e.flashT>0){ ctx.globalAlpha=1; ctx.drawImage(whiteOf(img),-w/2,-h,w,h); } else popImg(img,-w/2,-h,w,h);
   ctx.restore();
 }
 function drawRust(e){
@@ -2083,18 +2085,23 @@ function drawAura(t){ // MTCON: gelbes Energiefeld, steigt vom Boden auf (feine 
   for(let i=0;i<10;i++){ const ph=(T*1.3+i*.37)%1, x=Math.sin(i*2.3)*24*(.4+ph*.6), y=-ph*100; ctx.fillStyle=`rgba(255,236,120,${.9*(1-ph)})`; ctx.fillRect(x-1,y-1,2,2); }
   ctx.restore();
 }
+// Trefferanzeige (27.11.2026): kurz ganz weiß und zitternd. Weiße Fassung je Bild wird einmal erzeugt und gemerkt.
+const FLASH=.16; // Dauer in Sekunden
+function whiteOf(img){ if(img._white) return img._white; const w=img.naturalWidth||img.width, h=img.naturalHeight||img.height, c=document.createElement('canvas'); c.width=w; c.height=h;
+  const g=c.getContext('2d'); g.drawImage(img,0,0); g.globalCompositeOperation='source-in'; g.fillStyle='#ffffff'; g.fillRect(0,0,w,h); img._white=c; return c; }
+const jit=t=>t>0?Math.round((Math.random()*2-1)*2.5):0; // Zittern in Welteinheiten
 function drawPlayer(){
   const p=P;
   if(p.attack>0&&state==='play'&&Math.random()<.35){ const f=p.face||1; L.fx.push({x:p.x+p.w/2+f*rand(10,20),y:p.y+p.h*rand(.3,.45),vx:rand(-30,30),vy:rand(-60,-20),t:.25,c:Math.random()<.5?'#F2C200':'#46A8DE',r:2}); }
-  if(p.inv>0&&p.power<=0&&p.hurtT<=0&&state==='play'&&Math.floor(T*14)%2===0) return;
-  ctx.save(); ctx.translate(Math.round(p.x+p.w/2),Math.round(p.y+p.h));
+  if(p.inv>0&&p.power<=0&&p.hurtT<=0&&!(p.flashT>0)&&state==='play'&&Math.floor(T*14)%2===0) return;
+  ctx.save(); ctx.translate(Math.round(p.x+p.w/2)+jit(p.flashT),Math.round(p.y+p.h));
   if(spritesOk){
     const fi=playerFrame(p), img=SPR.sch[fi];
     const v=schVar[fi][Math.min(p.rust,RUST_MAX-1)+(p.attack>0?RUST_MAX:0)];
     const w=img.naturalWidth*sk(img), h=img.naturalHeight*sk(img);
     if(p.face<0) ctx.scale(-1,1);
     if(p.attack>0) drawAura(p.attack); // MTCON: gelbes Energiefeld hinter Schraubi
-    popImg(v,-w/2,-h+1,w,h);
+    if(p.flashT>0) ctx.drawImage(whiteOf(v),-w/2,-h+1,w,h); else popImg(v,-w/2,-h+1,w,h);
     if(p.frozen>0&&ready(SPR.kfx.ice)){ // eingefroren: halbtransparenter Eisblock über Schraubi; kurz vor dem Auftauen der gerissene Block, er zittert
       const ib=p.frozen<.45&&ready(SPR.kfx.icecrack)?SPR.kfx.icecrack:SPR.kfx.ice, bw=ib.naturalWidth*sk(ib), bh=ib.naturalHeight*sk(ib), sh=p.frozen<.45?Math.round(Math.sin(T*90)*1.5):0;
       ctx.save(); if(p.face<0) ctx.scale(-1,1); ctx.drawImage(ib,Math.round(-bw/2)+sh,Math.round(-bh+3),bw,bh); ctx.restore(); }
@@ -2290,10 +2297,13 @@ function draw(){
     const B=L.boss, by=SW<720?(LIFT?40:118):0; /* schmales Hochformat: Leiste unter das HUD */ ctx.save(); ctx.translate(0,by);
     /* Name messen, Balken erst dahinter beginnen lassen (Schrift ist je nach Gerät unterschiedlich breit) */
     ctx.font='bold 13px system-ui,sans-serif'; const nm=BOSSNAME(B.kind), nw=Math.ceil(ctx.measureText(nm).width), pw=Math.min(SW-16,Math.max(300,nw+12+10+180+12)), px=SW/2-pw/2, bx0=px+12+nw+10, bw=px+pw-12-bx0;
+    if(B.barT>0){ const k=B.barT/.45, sc=1+.12*k; ctx.translate(SW/2+jit(1)*k,69+jit(1)*k); ctx.scale(sc,sc); ctx.translate(-SW/2,-69); } // Treffer: Leiste ploppt kurz auf und zittert
     ctx.fillStyle='rgba(0,122,195,.92)'; rr(px,52,pw,34,8); ctx.fill();
     ctx.fillStyle='#fff'; ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillText(nm,px+12,69);
     ctx.fillStyle='#00102A'; ctx.fillRect(bx0,63,bw,12); ctx.fillStyle='#5E2A0E'; ctx.fillRect(bx0+2,65,bw-4,8);
-    ctx.fillStyle=B.kind==='kostula'?(B.hp<=B.maxhp/2?'#ffffff':'#8fd3ff'):(B.hp<=B.maxhp/2?'#f59c00':'#c0712f'); ctx.fillRect(bx0+2,65,(bw-4)*clamp(B.hp/B.maxhp,0,1),8); ctx.textBaseline='alphabetic'; ctx.restore();
+    const lag=clamp((B.hpLag===undefined?B.hp:B.hpLag)/B.maxhp,0,1), cur=clamp(B.hp/B.maxhp,0,1);
+    if(lag>cur){ ctx.fillStyle='#ffffff'; ctx.fillRect(bx0+2,65,(bw-4)*lag,8); } // verlorene Energie kurz weiß
+    ctx.fillStyle=B.kind==='kostula'?(B.hp<=B.maxhp/2?'#46a8de':'#8fd3ff'):(B.hp<=B.maxhp/2?'#f59c00':'#c0712f'); ctx.fillRect(bx0+2,65,(bw-4)*cur,8); ctx.textBaseline='alphabetic'; ctx.restore();
   }
   if(state==='play'&&waitInput&&!isTouch){ drawControlsCard(); } // Steuerungskarte bei jedem Start/Neustart
   else if(state==='play'&&waitInput){
