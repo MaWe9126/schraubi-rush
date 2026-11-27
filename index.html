@@ -547,10 +547,45 @@ function ouchSound(){ // Mitarbeiter getroffen: comichaftes „Autsch“ – sti
     bp.frequency.setValueAtTime(f0,t); bp.frequency.linearRampToValueAtTime(f1,t+.3); g.gain.value=v; o.connect(bp); bp.connect(g); g.connect(out); }
   o.start(t); o.stop(t+.38); vib.start(t); vib.stop(t+.38);
 }
+function zapSound(){ // MTCON-Blitz: knisternde elektrische Entladung (gefiltertes Rauschen mit schnellem Flackern)
+  const t=AC.currentTime, src=AC.createBufferSource(), bp=AC.createBiquadFilter(), g=AC.createGain(); src.buffer=noiseBuf();
+  bp.type='bandpass'; bp.Q.value=1.2; bp.frequency.setValueAtTime(5000,t); bp.frequency.exponentialRampToValueAtTime(900,t+.22);
+  g.gain.setValueAtTime(.0001,t); for(let i=0;i<9;i++) g.gain.setValueAtTime(i%2?.03:.22,t+i*.022); g.gain.exponentialRampToValueAtTime(.0005,t+.26);
+  src.connect(bp); bp.connect(g); g.connect(AC.destination); src.start(t); src.stop(t+.28);
+}
+// Dauertöne der Power-ups (27.11.2026): TufLok®-Schild tiefes Brummen, MTCON summendes Elektro-Sirren. Laufen nur, solange aktiv.
+const Loops={};
+function makeLoop(kind){
+  const out=AC.createGain(); out.gain.value=0; out.connect(AC.destination); const nodes=[];
+  if(kind==='shield'){
+    const lp=AC.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=320; lp.connect(out);
+    for(const [f,type,v] of [[55,'sawtooth',.5],[55.7,'sawtooth',.4],[110,'sine',.35]]){ const o=AC.createOscillator(), g=AC.createGain(); o.type=type; o.frequency.value=f; g.gain.value=v; o.connect(g); g.connect(lp); o.start(); nodes.push(o); }
+    const lfo=AC.createOscillator(), lg=AC.createGain(); lfo.frequency.value=3.2; lg.gain.value=.35; lfo.connect(lg); lg.connect(out.gain); lfo.start(); nodes.push(lfo);
+  } else {
+    const bp=AC.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=1800; bp.Q.value=.8; bp.connect(out);
+    const o=AC.createOscillator(), og=AC.createGain(); o.type='sawtooth'; o.frequency.value=120; og.gain.value=.6; o.connect(og); og.connect(bp); o.start(); nodes.push(o);
+    const o2=AC.createOscillator(), og2=AC.createGain(); o2.type='square'; o2.frequency.value=240.8; og2.gain.value=.25; o2.connect(og2); og2.connect(bp); o2.start(); nodes.push(o2);
+    const n=AC.createBufferSource(), hp=AC.createBiquadFilter(), ng=AC.createGain(); n.buffer=noiseBuf(); n.loop=true; hp.type='highpass'; hp.frequency.value=4000; ng.gain.value=.35; n.connect(hp); hp.connect(ng); ng.connect(out); n.start(); nodes.push(n);
+    const lfo=AC.createOscillator(), lg=AC.createGain(); lfo.type='square'; lfo.frequency.value=13; lg.gain.value=.25; lfo.connect(lg); lg.connect(out.gain); lfo.start(); nodes.push(lfo);
+  }
+  return {out,nodes,vol:kind==='shield'?.16:.05};
+}
+function updateLoops(){
+  if(!AC) return;
+  const want={shield:state==='play'&&P&&P.power>0, buzz:state==='play'&&P&&P.attack>0};
+  for(const k of ['shield','buzz']){ const on=want[k]&&!muted;
+    if(on&&!Loops[k]){ try{ Loops[k]=makeLoop(k); }catch(e){ continue; } }
+    const L2=Loops[k]; if(!L2) continue;
+    L2.out.gain.setTargetAtTime(on?L2.vol:0,AC.currentTime,.08);
+    if(!on&&!L2.stopAt) L2.stopAt=AC.currentTime+.5;
+    if(on) L2.stopAt=0;
+    if(L2.stopAt&&AC.currentTime>L2.stopAt){ L2.nodes.forEach(n=>{ try{ n.stop(); }catch(e){} }); L2.out.disconnect(); delete Loops[k]; } }
+}
 function sfx(n){
   if(!AC || muted) return;
   if(n==='ouch'){ try{ ouchSound(); }catch(e){} return; }
   if(n==='phaser'){ try{ phaserSound(); }catch(e){} return; }
+  if(n==='zap'){ try{ zapSound(); }catch(e){} return; }
   if(n==='crush'||n==='crushIce'){ try{ crushSound(n==='crushIce'); }catch(e){} return; }
   if(n==='powerup'){ try{ powerupSound(); }catch(e){} return; }
   if(n==='nut'||n==='coinG'){ try{ coinSound(n==='coinG'); }catch(e){} return; }
@@ -1393,7 +1428,7 @@ function corrode(){
 function fireBolt(){
   const f=P.face||1;
   L.bolts.push({x:P.x+P.w/2+f*30,y:P.y+P.h*.6,vx:f*720+P.vx*.3,t:0});
-  P.shotCd=.32; P.shootT=.24; sfx('phaser');
+  P.shotCd=.32; P.shootT=.24; sfx('phaser'); sfx('zap');
 }
 function boltImpact(x,y){ L.imp.push({x,y,t:0}); burst(x,y,'#F2C200',10,200); burst(x,y,'#FFFFFF',5,140); burst(x,y,'#46A8DE',5,160); }
 function updateBolts(dt){
@@ -1644,7 +1679,7 @@ function update(dt){
   if(z>zoneIdx){ zoneIdx=z; }
   // linker Bildrand schiebt Schraubi; wird er gegen ein Hindernis gedrückt, ist er abgehängt
   if(P.x<camX+2){
-    P.x=camX+2; if(P.vx<0) P.vx=0; P.pushT=.1;
+    P.x=camX+2; if(P.vx<0) P.vx=0; P.pushT=.1; P.face=-1; /* schiebt immer nach links gegen den Bildlauf */
     if(L.solids.some(s=>!s.oneway&&overlap(P,s))){ squeezed(); return; }
   }
   if(shake>0) shake-=dt;
@@ -2349,7 +2384,7 @@ function frame(ts){
   if(wantW!==SW) applyWorldW();
   const dt=Math.min(.033,Math.max(0,(ts-last)/1000)); last=ts;
   if(state==='play') update(dt); else { T+=dt; if(state==='over'&&P.goT>=0) P.goT+=dt; }
-  draw();
+  draw(); updateLoops();
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
