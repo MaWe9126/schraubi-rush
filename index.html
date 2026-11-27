@@ -315,6 +315,9 @@
   .hs,.arc-link{box-sizing:border-box!important;width:min(70cqh,86cqw)!important}
   /* Platz für START DRÜCKEN zwischen Titel und Highscore */
   .arc-hero{height:23cqh!important} .blink{margin:2.2cqh 0 1.6cqh!important}
+  /* Titel im Stil der Spielmeldungen (Pixel-Typo mit Farbbändern, Kontur, Schatten): SCHRAUBI blau-weiß, RUSH gelb */
+  .arc-title{text-shadow:none!important;line-height:0!important}
+  #titlePix{display:block;width:min(112cqh,84cqw);height:auto;image-rendering:pixelated;image-rendering:crisp-edges;filter:drop-shadow(0 .8cqh 0 rgba(0,16,42,.55))}
 </style>
 </head>
 <body>
@@ -331,7 +334,7 @@
   <div class="overlay" id="ovStart">
     <div class="arc">
       <img class="arc-hero" id="heroImg" alt="Schraubi">
-      <h1 class="arc-title">Schraubi<span>Rush</span></h1>
+      <h1 class="arc-title" aria-label="Schraubi Rush"><canvas id="titlePix" aria-hidden="true"></canvas></h1>
 
       <p class="blink">LEERTASTE DRÜCKEN</p>
       <div class="hs"><h3>HIGHSCORE · TOP 10</h3><ol id="hsList"></ol></div>
@@ -2209,6 +2212,8 @@ const PIX_STYLES={ // Farbbänder von oben nach unten, Kontur, Schatten
   ice: {bands:['#ffffff','#cfeeff','#7cc8f2','#2f7fc6'],out:'#00102A',sh:'#0b2a55'},
   info:{bands:['#ffffff','#cfe0ff','#7fb6ec','#2f7fc6'],out:'#00102A',sh:'#002a55'},
   win: {bands:['#fffbe0','#ffe066','#f2c200','#d18f00'],out:'#00102A',sh:'#5a3a00'},
+  tBlue:{bands:['#ffffff','#cfe0ff','#7fb6ec','#2f7fc6'],out:'#00102A',sh:'#002a55'},
+  tGold:{bands:['#fff6b0','#ffd21a','#ffd21a','#f2a900'],out:'#00102A',sh:'#5a3a00'},
   speed:{bands:['#fff6b0','#ffd21a','#ff8a00','#e3260b'],out:'#00102A',sh:'#5a0700'},
   sub: {bands:['#ffffff','#ffffff','#dfe6ee','#dfe6ee'],out:'#00102A',sh:'#00102A'}
 };
@@ -2235,7 +2240,11 @@ function pixelIcon(kind,style){ const key='icon|'+kind+'|'+style; if(PIXCACHE.ha
 function blitPix(img,cx,cy,S){ ctx.imageSmoothingEnabled=false; ctx.drawImage(img,Math.round(cx-img.width*S/2),Math.round(cy-img.height*S/2),img.width*S,img.height*S); }
 const pixS=n=>{ const f=cv.width/SW; return Math.max(1,Math.round(n*f))/f; }; // Pixelgröße auf ganze Bildschirmpixel runden
 const BANNERS=[];
-try{ document.fonts.load("16px 'Press Start 2P'").then(()=>PIXCACHE.clear()); }catch(e){} // gecachte Banner neu, sobald die Schrift bereit ist
+function drawTitle(){ const cvT=document.getElementById('titlePix'); if(!cvT) return; // Hauptmenü-Titel aus denselben Pixel-Bausteinen wie die Banner
+  const A=pixelText('SCHRAUBI',8,'tBlue'), Bt=pixelText('RUSH',8,'tGold'), gap=-5; cvT.width=A.width+Bt.width+gap; cvT.height=Math.max(A.height,Bt.height);
+  const g=cvT.getContext('2d'); g.clearRect(0,0,cvT.width,cvT.height); g.drawImage(A,0,0); g.drawImage(Bt,A.width+gap,0); }
+drawTitle();
+try{ document.fonts.load("16px 'Press Start 2P'").then(()=>{ PIXCACHE.clear(); drawTitle(); }); }catch(e){} // gecachte Banner neu, sobald die Schrift bereit ist
 function banner(main,sub,style){ BANNERS.length=0; BANNERS.push({main,sub,style,t:0,dur:style==='speed'?1.5:2.1}); }
 function drawBanners(){
   const b=BANNERS[0]; if(!b) return; b.t+=1/60; if(b.t>b.dur){ BANNERS.length=0; return; }
@@ -2244,7 +2253,16 @@ function drawBanners(){
   const sh=t>.14&&t<.42?(Math.random()*2-1)*4*(1-(t-.14)/.28):0; // Einschlag-Zittern
   ctx.save(); ctx.globalAlpha=clamp(a,0,1); ctx.translate(SW/2+dx+sh,cy+sh*.5); ctx.scale(sc,sc);
   // Leuchtstreifen hinter dem Banner
-  const stripe=b.style==='ice'||b.style==='info'?'rgba(0,60,140,.55)':'rgba(120,0,0,.55)'; ctx.fillStyle=stripe; ctx.fillRect(-SW,-34,SW*2,b.sub?78:58);
+  // Streifen im Strahlenkranz-Design des Hauptmenüs, in der Farbe der Meldung (blau oder rot)
+  const blue=b.style==='ice'||b.style==='info', sh0=b.sub?78:58, cyS=-34+sh0/2;
+  ctx.save(); ctx.beginPath(); ctx.rect(-SW,-34,SW*2,sh0); ctx.clip();
+  const bg=ctx.createRadialGradient(0,cyS,0,0,cyS,SW*.7);
+  if(blue){ bg.addColorStop(0,'rgba(42,160,230,.9)'); bg.addColorStop(.45,'rgba(10,111,180,.85)'); bg.addColorStop(1,'rgba(6,61,110,.75)'); }
+  else { bg.addColorStop(0,'rgba(214,52,24,.9)'); bg.addColorStop(.45,'rgba(150,20,8,.85)'); bg.addColorStop(1,'rgba(90,7,0,.75)'); }
+  ctx.fillStyle=bg; ctx.fillRect(-SW,-34,SW*2,sh0);
+  const R=SW*1.1, rg=ctx.createRadialGradient(0,cyS,0,0,cyS,R*.6); rg.addColorStop(0,'rgba(255,255,255,.2)'); rg.addColorStop(.35,'rgba(255,255,255,.14)'); rg.addColorStop(1,'rgba(255,255,255,0)');
+  ctx.fillStyle=rg; const rot=t*.35, step=18*Math.PI/180, wd=7*Math.PI/180; ctx.beginPath();
+  for(let k=0;k<20;k++){ const a0=rot+k*step; ctx.moveTo(0,cyS); ctx.arc(0,cyS,R,a0,a0+wd); ctx.closePath(); } ctx.fill(); ctx.restore();
   ctx.fillStyle='rgba(255,255,255,.25)'; ctx.fillRect(-SW,-34,SW*2,3); ctx.fillRect(-SW,(b.sub?44:24)-3,SW*2,3);
   const img=pixelText(b.main,8,b.style); let iw=img.width*S;
   if(b.style==='speed'){ const ic=pixelIcon('ff','speed'), IS=S, tw=iw+ic.width*IS+3*S; blitPix(ic,-tw/2+ic.width*IS/2,-4,IS); blitPix(img,tw/2-iw/2,-4,S); }
