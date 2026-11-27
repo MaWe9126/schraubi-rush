@@ -2257,7 +2257,8 @@ function drawBanners(){
   const blue=b.style==='ice'||b.style==='info', sh0=b.sub?78:58, cyS=-34+sh0/2;
   ctx.save(); ctx.beginPath(); ctx.rect(-SW,-34,SW*2,sh0); ctx.clip();
   const bg=ctx.createRadialGradient(0,cyS,0,0,cyS,SW*.7);
-  if(blue){ bg.addColorStop(0,'rgba(42,160,230,.9)'); bg.addColorStop(.45,'rgba(10,111,180,.85)'); bg.addColorStop(1,'rgba(6,61,110,.75)'); }
+  if(b.style==='win'){ bg.addColorStop(0,'rgba(196,128,0,.92)'); bg.addColorStop(.45,'rgba(132,78,0,.88)'); bg.addColorStop(1,'rgba(64,34,0,.8)'); } // BESIEGT!: Siegergold
+  else if(blue){ bg.addColorStop(0,'rgba(42,160,230,.9)'); bg.addColorStop(.45,'rgba(10,111,180,.85)'); bg.addColorStop(1,'rgba(6,61,110,.75)'); }
   else { bg.addColorStop(0,'rgba(214,52,24,.9)'); bg.addColorStop(.45,'rgba(150,20,8,.85)'); bg.addColorStop(1,'rgba(90,7,0,.75)'); }
   ctx.fillStyle=bg; ctx.fillRect(-SW,-34,SW*2,sh0);
   const R=SW*1.1, rg=ctx.createRadialGradient(0,cyS,0,0,cyS,R*.6); rg.addColorStop(0,'rgba(255,255,255,.2)'); rg.addColorStop(.35,'rgba(255,255,255,.14)'); rg.addColorStop(1,'rgba(255,255,255,0)');
@@ -2544,7 +2545,7 @@ function frame(ts){
 }
 requestAnimationFrame(frame);
 // Startscreen: Siegerpose und Symbolbilder aus den Spiel-Sprites
-document.getElementById('heroImg').src=SPR_SRC.sch[20];
+document.getElementById('heroImg').src=SPR_SRC.sch[19]; // zwinkernd, Faust hoch
 document.querySelectorAll('[data-spr]').forEach(im=>{ let v=SPR_SRC; for(const p of im.dataset.spr.split('.')) v=v[isNaN(p)?p:+p]; if(typeof v==='string') im.src=v; });
 renderTop();
 
