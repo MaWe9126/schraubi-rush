@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Schraubi Rush">
 <title>Schraubi Rush</title>
@@ -275,7 +275,7 @@
   html,body,*{font-family:'Press Start 2P',system-ui,sans-serif!important;font-weight:400!important;font-style:normal}
   /* Press Start 2P läuft breiter: Größen angepasst */
   .card h2{font-size:clamp(14px,2.4vw,24px)} .card p,.card p.intro{font-size:clamp(9px,1.2vw,12px);line-height:1.6} .big{font-size:clamp(20px,4vw,36px)}
-  .pkeys{font-size:2cqh} .pkeys kbd{font-size:2cqh} #hsEntry input{font-size:clamp(12px,1.8vw,18px)}
+  .pkeys{font-size:2cqh} .pkeys kbd{font-size:2cqh} #hsEntry input{font-size:max(16px,min(1.8vw,18px))} /* mind. 16 px: sonst zoomt iPhone beim Tippen heran */
   .gb-pill{font-size:calc(var(--gbd,58px)*.15)!important} .gb-round{font-size:calc(var(--gbd,58px)*.34)!important}
   #rotate{font-size:12px;line-height:1.8} .help h2{font-size:3cqh} .hgrid div{font-size:1.7cqh}
   .hs ol{font-size:min(2.6cqh,2.3cqw);row-gap:1.1cqh!important} .hs{min-width:0!important;width:min(70cqh,86cqw)} .card p{line-height:1.35}
@@ -2560,6 +2560,7 @@ document.querySelectorAll('[data-spr]').forEach(im=>{ let v=SPR_SRC; for(const p
 renderTop();
 
 })();
+try{ const hn=document.getElementById('hsName'); hn&&hn.addEventListener('blur',()=>{ window.scrollTo(0,0); if(typeof resize==='function') resize(); }); }catch(e){} // nach der Eingabe Ansicht zurücksetzen
 </script>
 </body>
 </html>
