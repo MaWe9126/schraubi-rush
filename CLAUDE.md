@@ -17,3 +17,14 @@
 - Grafiken entstehen außerhalb dieses Projekts (Magnific, Pixel-Werkstatt). Erzeuge keine eigenen Ersatzgrafiken.
 - Bossard-Begriffe exakt schreiben, z. B. „SmartBin“, „Bossard“.
 - Bilddaten (lange data:image-Zeichenketten) beim Bearbeiten nie kürzen, umformatieren oder neu kodieren.
+
+## Projektnotizen
+
+### Stand 27.11.2026: neue Sprites (Schraubi, Gegner, Objekte)
+- **Pixeldichte 80/48:** Alle neuen Sprites werden mit `naturalWidth × 1,5 × 48/80 = × 0,9` gezeichnet (Konstante `PXW`, Funktion `sk(img)`; neue Bilder sind über `PXW_SPRITES` markiert). Noch nicht ersetzte alte Sprites (Rohr, Düse, Tropfen, Blitz, Einschlag, Bodenkante, Eisberg, Förderband) behalten × 1,5. Hitboxen unverändert.
+- **Spielraster feiner:** Die Spielebene wird mit 1 Bildpunkt = 0,9 Welteinheiten gezeichnet (vorher 1,5), damit die neuen Sprites ihre Details behalten. Die Hallenbilder sind dafür aus den Magnific-Originalen in derselben Dichte neu aufbereitet: Kachel 563 × 315, Bodenlinie Zeile 262 (`HALL_LINE`), Wald 537 × 300 (`WALD_Y` 250), Säule 52 × 522.
+- **Schraubi:** 28 Bilder aus `schraubi_cut.py` mit Zielhöhe 80 px.
+- **Entfernt:** Kaffeepfütze (`SPR.coffee`, Rutschen/`slipT`, Spawn im Büro) und Power-up-Boxen (`SPR.box`, `SPR.mtbox`, `SPR.calbox`, `hitBox`). Power-ups fallen weiter von oben. Das Büro hat vorerst kein Ersatz-Hindernis.
+- **Umfärbungen aus:** MTCON-Kappe und Rost-Stufen werden nicht mehr eingefärbt (`RECOLOR=false`); die Sprites haben eigene Grafiken.
+- **Muttern:** `SPR.nuts[0]` silber (`nut`), `SPR.nuts[2]` gold (`nutG`, auch Symbol in der Punkteanzeige). `SPR.nuts[1]` (`nutB`) kommt im Spiel nicht vor und ist noch das alte Bild.
+- **Eisblock-Ablauf (Graf Kostula):** Schraubi zeichnen, dann `kfx.ice` halbtransparent darüber (mittig, unten bündig) → in den letzten 0,45 s `kfx.icecrack`, zitternd → `kfx.icebreak` mittig über Schraubi (0,3 s) → `kfx.puff2` an den Füßen (0,35 s).
