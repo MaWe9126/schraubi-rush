@@ -385,7 +385,7 @@ let ctx = lowCtx;
 const ZOOM = 1; /* Spielebene-Zoom; Größenverhältnis zu den Hallen kommt über die halb so groß gezeichneten Hallenbilder (20.11.2026) */ let SW = 960; /* Bildschirmbreite in alten Welteinheiten */ let W = SW/ZOOM; let AW = W; /* Arena-Breite: so breit wie das Bild, höchstens 960; wird beim Bau der Arena gesetzt */ const H = 540, GY = 470, RED = '#E30613'; const VY0 = GY*(1-1/ZOOM); /* oberster sichtbarer Weltpunkt: Boden bleibt an derselben Bildschirmstelle */ // W: Weltbreite, mobil im Querformat breiter
 let PIPE_Y = 96; /* im Querformat am Handy tiefer, siehe hallCrop() */ const RUST_MAX = 3, ZONE_LEN = 4200, OFFICE_LEN = 6300, CYCLE_LEN = 3*ZONE_LEN+OFFICE_LEN, SPF = 1 /* Tempo-Faktor */, SPEED0 = 150*SPF, SPEED_MAX = 375*SPF;
 const ZONES = ['Wareneingang','Lager','Montage','Großraumbüro'];
-const TUT_LEN = 4560, TUT_SPEED = 80*SPF;
+const TUT_LEN = 5310, TUT_SPEED = 80*SPF;
 let bossNo = 0, forcedBoss = null, nextBossKind = 'rost'; // nächster Boss wird zufällig gewählt
 let ZOFF = 0, tutDone = false, nextBoss = 2500; // ZOFF: Länge des Tutorials im aktuellen Lauf
 const G = 1900, JV = 700, MAXV = 280;
@@ -868,29 +868,35 @@ function buildTutorial(L){
   addGround(L,0,1150);
   hint(0,'← → oder A D: laufen · ↑ oder W: springen','◀ ▶: laufen · B: springen');
   addRow(L,220,430,4,40,'nut');
-  hint(520,'Spring über die SmartBin');
-  addBin(L,760,0); addItem(L,784,395,'nut');
-  hint(960,'Achtung, Abgrund: rechtzeitig springen!');
+  hint(520,'Spring auf die volle SmartBin!');
+  addBin(L,760,0); L.solids[L.solids.length-1].bonus=true; // gefüllte SmartBin gibt eine Goldmutter
+  hint(790,'SmartBin versorgt dich mit Nachschub');
+  hint(960,''); // leerer Hinweis: Kasten ausblenden (kein Hinweis für Abgründe und Gegner)
   addItem(L,1170,400,'nut'); addItem(L,1200,365,'nut'); addItem(L,1230,400,'nut');
-  addGround(L,1250,1650);
-  hint(1300,'Rost! Spring ihm auf den Kopf');
+  addGround(L,1250,2000);
   L.enemies.push({t:'rust',x:1620,y:GY-24,w:36,h:24,vx:-40,a:1520,b:1800,alive:true,dead:0});
   hint(1880,'Wassertropfen lassen Schraubi rosten: ausweichen oder ↓/S ducken','Wassertropfen lassen Schraubi rosten: ausweichen!');
   L.spawners.push({x:2050,p:1.6,t:1});
   addRow(L,1900,430,3,40,'nut');
-  hint(2200,'TufLok® fällt von oben: einsammeln!');
-  addDrop(L,2380,'tldot');
-  hint(2480,'Mit TufLok® bist du kurz unverwundbar');
-  L.enemies.push({t:'rust',x:2700,y:GY-24,w:36,h:24,vx:-40,a:2600,b:2860,alive:true,dead:0});
-  addGround(L,3000,1560);
-  addItem(L,2920,400,'nut'); addItem(L,2950,365,'nut'); addItem(L,2980,400,'nut');
-  hint(3060,'MTCON fällt von oben: einsammeln!');
-  addDrop(L,3230,'mtorb');
-  hint(3360,'Leertaste: Blitz auf den Montagemitarbeiter!','A: Blitz auf den Montagemitarbeiter!');
-  L.enemies.push({t:'worker',x:3900,y:GY-84,w:42,h:84,vx:-50,a:3600,b:4120,alive:true,dead:0,reach:false,tut:true});
-  hint(4180,'Tutorial geschafft! Jetzt wird es ernst.');
-  L.cps.push({x:4260,on:false});
-  addRow(L,4420,430,3,40,'nut');
+  hint(2160,'Prozesssicherheit für anhaltende Qualität');
+  L.cps.push({x:2330,on:false});
+  hint(2550,'Schraubensicherung einsammeln!');
+  addDrop(L,2730,'tldot');
+  hint(2830,'Schraubensicherung macht dich unverwundbar');
+  L.enemies.push({t:'rust',x:3050,y:GY-24,w:36,h:24,vx:-40,a:2950,b:3210,alive:true,dead:0});
+  addGround(L,3350,1960);
+  addItem(L,3270,400,'nut'); addItem(L,3300,365,'nut'); addItem(L,3330,400,'nut');
+  hint(3410,'Powerelement einsammeln!');
+  addDrop(L,3580,'mtorb');
+  hint(3610,'Powerelemente ermöglichen Energieattacken');
+  hint(3800,'Leertaste: Blitz schießen!','A: Blitz schießen!');
+  L.enemies.push({t:'worker',x:4250,y:GY-84,w:42,h:84,vx:-50,a:3950,b:4470,alive:true,dead:0,reach:false,tut:true});
+  hint(4530,'Kalender einsammeln!');
+  addDrop(L,4700,'cal');
+  hint(4760,'Kalender für besseres Zeitmanagement');
+  hint(4930,'Tutorial geschafft! Jetzt wird es ernst.');
+  L.cps.push({x:5010,on:false});
+  addRow(L,5170,430,3,40,'nut');
 }
 function addGround(L,x,w){ L.solids.push({x,y:GY,w,h:H-GY+80,t:'ground'}); }
 function addDrop(L,x,t,delay=0){ L.items.push({x,y:-40,t,got:false,ph:0,mode:'wait',vx:0,vy:0,sw:Math.random()*6,delay}); }
@@ -945,10 +951,10 @@ function genSegment(){
               ['flat','bins','bins','bins','shelf','shelf','workers','flat']]; // mehr schwebende Plattformen (20.11.2026) // Büro: SmartBins statt Schreibtischen (13.11.2026)
   let t=pick(POOL[zone]);
   if(t==='workers'&&zone<2&&d<.08) t=zone===0?'pallets':'bins';
-  if(x-L.lastBox>3600&&Math.random()<.5) t='box';
-  else if(x-L.lastMt>5200&&Math.random()<.5) t='mt';
-  if(scrollSpeed>SPEED0+45*SPF&&x-(L.lastCal||0)>4800&&t!=='box'&&t!=='mt'&&Math.random()<.4) t='cal';
-  if(lives<LIVES_MAX&&scrollSpeed>SPEED0+45*SPF&&x-(L.lastHeart||0)>6000&&t!=='box'&&t!=='mt'&&t!=='cal'&&Math.random()<.35) t='heart';
+  if(x-L.lastBox>10000&&Math.random()<.5) t='box';
+  else if(x-L.lastMt>13000&&Math.random()<.5) t='mt';
+  if(scrollSpeed>SPEED0+45*SPF&&x-(L.lastCal||0)>12000&&t!=='box'&&t!=='mt'&&Math.random()<.4) t='cal';
+  if(lives<LIVES_MAX&&scrollSpeed>SPEED0+45*SPF&&x-(L.lastHeart||0)>13500&&t!=='box'&&t!=='mt'&&t!=='cal'&&Math.random()<.35) t='heart';
   if(x>=L.nextCp) t='cp';
   let len=500;
   if(t==='flat'){
@@ -1125,12 +1131,12 @@ function updateKostula(B,dt,angry,cx,pc){
   // Schneebälle: Treffer kostet Punkte (versteckte Kosten)
   for(let i=L.snow.length-1;i>=0;i--){ const q=L.snow[i]; q.vy+=1200*dt; q.x+=q.vx*dt; q.y+=q.vy*dt;
     if(overlap(hurtBox(P),{x:q.x-10,y:q.y-10,w:20,h:20})){ L.snow.splice(i,1); burst(q.x,q.y,'#ffffff',8,200); L.puffs.push({x:q.x,y:q.y,t:.3});
-      if(P.power<=0){ buzz(50); P.flashT=FLASH; const loss=Math.min(score,200); /* Schneeball: −200 Punkte (14.11.2026) */ score-=loss; addText(P.x+P.w/2,P.y-30,'Versteckte Kosten!','#ffffff'); if(loss) addText(P.x+P.w/2+50,P.y-6,'-'+loss,'#ff6b74'); sfx('hit'); } continue; }
+      if(P.power<=0){ buzz(50); P.flashT=FLASH; const loss=Math.min(score,200); /* Schneeball: −200 Punkte (14.11.2026) */ score-=loss; addText(P.x+P.w/2,P.y-30,'Versteckte Kosten!',TXT.snow); if(loss) addText(P.x+P.w/2+50,P.y-6,'-'+loss,'#ff6b74'); sfx('hit'); } continue; }
     if(q.y>=GY-6){ burst(q.x,GY-6,'#ffffff',6,140); L.puffs.push({x:q.x,y:GY-14,t:.3}); L.snow.splice(i,1); } }
 }
 function shatter(x,y){ burst(x,y,'#ffffff',8,220); burst(x,y,'#a1c8ea',8,180); sfx('clank'); }
 function thawPlayer(){ L.thaw={x:P.x+P.w/2,y:P.y+P.h/2,t:.3}; burst(P.x+P.w/2,P.y+P.h*.5,'#ffffff',10,240); burst(P.x+P.w/2,P.y+P.h*.5,'#a1c8ea',10,200); sfx('clank'); }
-function freezePlayer(){ buzz(80); P.flashT=FLASH; P.frozen=1.5; P.vx=0; addText(P.x+P.w/2,P.y-30,'Eingefroren!','#ffffff'); sfx('clank'); burst(P.x+P.w/2,P.y+P.h/2,'#d8f4ff',14,160); }
+function freezePlayer(){ buzz(80); P.flashT=FLASH; P.frozen=1.5; P.vx=0; addText(P.x+P.w/2,P.y-30,'Eingefroren!',TXT.ice); sfx('clank'); burst(P.x+P.w/2,P.y+P.h/2,'#d8f4ff',14,160); }
 function startBoss(){
   const ax=L.arenaX;
   L.solids.push({x:ax-30,y:GY-300,w:30,h:300,t:'gate',dx:24},{x:ax+AW-24,y:GY-300,w:30,h:300,t:'gate',dx:0});
@@ -1445,7 +1451,10 @@ function win(){
 // ---------- Game logic ----------
 const POP_COLORS=['#46a8de','#F2C200','#dce342','#f59c00','#E30613','#ff8a94']; // + Support (Herz) rot wie die Leben; // Power-ups, Kalender/Checkpoint grün, Nachschub gold // + Kalender grün wie sein Zeitbalken // TufLok® blau, MTCON gelb
 const COIN_SILVER='#d9e1e8', COIN_GOLD='#ffd21a'; // Punktezahlen in den Farben der Muttern
-function addText(x,y,txt,c='#fff'){ const pop=!/^[+\-]?\d+$/.test(txt); if(!pop&&txt[0]==='+'&&c!==COIN_SILVER) c=COIN_GOLD; const std=pop&&!POP_COLORS.includes(c); L.texts.push({x,y,txt,c:std?'#ffffff':c,t:1,pop,std}); }
+const inTut=()=>ZOFF>0&&P.x<ZOFF; // Erklär-Texte zu Power-ups, Checkpoint und SmartBin nur im Tutorial
+function addText(x,y,txt,c='#fff'){ const pop=!/^[+\-]?\d+$/.test(txt); if(!pop&&txt[0]==='+'&&c!==COIN_SILVER) c=COIN_GOLD; L.texts.push({x,y,txt,c,t:1,pop}); }
+// Textfarben = Farbe des auslösenden Objekts (27.11.2026), immer einfarbig mit dunkler Kontur
+const TXT={tl:'#4fb8f0',mt:'#ffd21a',cal:'#dce342',heart:'#ff5a64',bin:'#4a9cf0',cp:'#3fd15a',drop:'#6cc4ff',ice:'#bfeaff',snow:'#ffffff',rec:'#ffd21a'};
 function burst(x,y,c,n=10,sp=220){ for(let i=0;i<n;i++){ const a=rand(0,Math.PI*2), s=rand(sp*.3,sp); L.fx.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-80,t:rand(.4,.8),c,r:rand(2,4)}); } }
 
 function hurt(){
@@ -1495,11 +1504,11 @@ function corrode(){
   P.dropCd=.35; P.rust++; P.flashT=FLASH; buzz(P.rust>=RUST_MAX?120:50);
   if(P.rust>=RUST_MAX){
     P.rust=0; P.corrodeT=1; lives--; shake=.35; burst(P.x+P.w/2,P.y+P.h/2,'#9a4a1c',16);
-    addText(P.x+P.w/2,P.y-14,'Durchgerostet!','#ffffff');
+    addText(P.x+P.w/2,P.y-14,'Durchgerostet!',TXT.drop);
     if(lives<=0){ P.goRust=true; gameOver(); return; }
     sfx('hit'); P.inv=1.8;
   } else {
-    addText(P.x+P.w/2,P.y-14,'Korrosion!','#ffffff'); sfx('rust'); P.hitT=.4;
+    addText(P.x+P.w/2,P.y-14,'Korrosion!',TXT.drop); sfx('rust'); P.hitT=.4;
   }
 }
 
@@ -1596,7 +1605,7 @@ function update(dt){
       continue;
     }
     if(p.vy>0){ p.y=s.y-p.h; p.vy=0; p.ground=true; p.on=s;
-      if(s.t==='bin'&&s.bonus&&!s.bonusUsed){ s.bonusUsed=true; L.items.push({x:s.x+24,y:s.y-6,ty:s.y-50,t:'nutG',got:false,ph:0}); addText(s.x+24,s.y-60,'Nachschub!','#f59c00'); sfx('coinG'); burst(s.x+24,s.y,'#f59c00',10,160); } }
+      if(s.t==='bin'&&s.bonus&&!s.bonusUsed){ s.bonusUsed=true; L.items.push({x:s.x+24,y:s.y-6,ty:s.y-50,t:'nutG',got:false,ph:0}); if(inTut()) addText(s.x+24,s.y-60,'Nachschub!',TXT.bin); sfx('coinG'); burst(s.x+24,s.y,'#f59c00',10,160); } }
     else if(p.vy<0){ p.y=s.y+s.h; p.vy=0; }
   }
   if(p.ground&&!wasGround&&fallV>150) p.landT=.1;
@@ -1717,16 +1726,16 @@ function update(dt){
       const NV={nut:[10,COIN_SILVER],nutB:[25,COIN_SILVER],nutG:[50,COIN_GOLD]};
       if(it.t==='nutG'||it.t==='mtorb'||it.t==='tldot'||it.t==='cal'||it.t==='heart') P.collectT=.3;
       if(NV[it.t]){ const [v,c]=NV[it.t]; score+=v; sfx(it.t==='nutG'?'coinG':'nut'); addText(it.x,it.y-14,'+'+v,c); burst(it.x,it.y,c,it.t==='nutG'?12:6,120); }
-      else if(it.t==='cal'){ score+=50; P.slow=SLOW_DUR; sfx('powerup'); addText(it.x,it.y-18,'Zeitmanagement!','#dce342'); burst(it.x,it.y,'#dce342',18,240); }
-      else if(it.t==='heart'){ if(lives<LIVES_MAX) lives++; else score+=100; sfx('powerup'); addText(it.x,it.y-18,'Support!','#ff8a94'); burst(it.x,it.y,RED,18,240); }
-      else if(it.t==='mtorb'){ score+=50; P.attack=10; P.shotCd=0; sfx('powerup'); addText(it.x,it.y-18,'Powerelement!','#F2C200'); burst(it.x,it.y,'#F2C200',18,240); }
-      else { score+=50; P.power=7; sfx('powerup'); addText(it.x,it.y-18,'Schraubensicherung!','#46a8de'); burst(it.x,it.y,TL_BLUE,18,240); }
+      else if(it.t==='cal'){ score+=50; P.slow=SLOW_DUR; sfx('powerup'); if(inTut()) addText(it.x,it.y-18,'Zeitmanagement!',TXT.cal); burst(it.x,it.y,'#dce342',18,240); }
+      else if(it.t==='heart'){ if(lives<LIVES_MAX) lives++; else score+=100; sfx('powerup'); if(inTut()) addText(it.x,it.y-18,'Support!',TXT.heart); burst(it.x,it.y,RED,18,240); }
+      else if(it.t==='mtorb'){ score+=50; P.attack=10; P.shotCd=0; sfx('powerup'); if(inTut()) addText(it.x,it.y-18,'Powerelement!',TXT.mt); burst(it.x,it.y,'#F2C200',18,240); }
+      else { score+=50; P.power=7; sfx('powerup'); if(inTut()) addText(it.x,it.y-18,'Schraubensicherung!',TXT.tl); burst(it.x,it.y,TL_BLUE,18,240); }
     }
   }
 
   // checkpoints
   for(const c of L.cps){
-    if(!c.on&&P.x>c.x+60){ c.on=true; P.cleanT=.4; respawn={x:c.x,y:GY-PH-1}; sfx('cp'); addText(c.x+70,GY-165,'Prozesssicher!','#ffffff'); P.rust=0; }
+    if(!c.on&&P.x>c.x+60){ c.on=true; P.cleanT=.4; respawn={x:c.x,y:GY-PH-1}; sfx('cp'); if(inTut()) addText(c.x+70,GY-112,'Prozesssicher!',TXT.cp); P.rust=0; }
   }
 
 
@@ -2329,7 +2338,7 @@ function drawHeart(x,y,full,S=2.6){
 let recFx=[], recEm=[];
 const REC_COLS=['#ffffff','#fff6c8','#ffe066','#f2c200','#cfe0ff','#8fd3ff','#46a8de'];
 function newRecord(){
-  addText(P.x+P.w/2,P.y-40,'Neuer Rekord!','#ffffff');
+  addText(P.x+P.w/2,P.y-40,'Neuer Rekord!',TXT.rec);
   // 5 Schweißpunkte, nacheinander gezündet, je ca. 1,1 s Funkenflug
   const n=5; recEm=[];
   for(let i=0;i<n;i++) recEm.push({x:SW*(.12+.76*i/(n-1))+rand(-30,30), y:rand(H*.18,H*.42), d:i*.16+rand(0,.08), t:1.1, acc:0});
@@ -2413,7 +2422,7 @@ function draw(){
   // Tutorial-Hinweise: dezent über Schraubi, in der Hintergrundebene (Spielobjekte liegen davor)
   if((state==='play'||state==='pause')&&!waitInput&&L.hints.length&&P.x<ZOFF){ // nicht gleichzeitig mit dem Start-Hinweis
     let h=null; for(const q of L.hints) if(q.x<=P.x+P.w) h=q;
-    if(h){
+    if(h&&h.t){
       if(h!==L.hintCur){ L.hintCur=h; L.hintT=0; } L.hintT=(L.hintT||0)+1/60;
       const txt=isTouch?h.tt:h.t, a=clamp(L.hintT*3,0,1);
       const fs=12; ctx.font=`${fs}px "Press Start 2P",system-ui,sans-serif`; // gut lesbar: weiß auf dunklem Kasten, umbrochen
@@ -2433,14 +2442,6 @@ function draw(){
   // Eisberg: reine Deko in der Arena von Graf Kostula
   if(L.bossKind==='kostula'&&L.arenaX&&ofA>.01&&ready(SPR.iceberg)){ const im=SPR.iceberg, w=im.naturalWidth*sk(im)/2, h=im.naturalHeight*sk(im)/2; // Deko gehört zum Hintergrund: halb so groß wie die Hallen
     ctx.globalAlpha=ofA*.62; ctx.drawImage(im,Math.round(L.arenaX+AW*.72-w/2),GY-h+3,w,h); ctx.globalAlpha=1; }
-  // Statusmeldungen: Ebene zwischen Hintergrund und Spielfeld (Schraubi und Objekte liegen davor)
-  for(const t of L.texts){
-    const fs=(t.pop?21:16)/ZOOM, age=1-t.t, sc=t.pop?(age<.12?1.45-age/.12*.45:1):1;
-    ctx.font=`${Math.round((fs)*.62)}px "Press Start 2P",system-ui,sans-serif`; ctx.textAlign='center'; ctx.textBaseline='middle'; const tw=ctx.measureText(t.txt).width;
-    const hw=tw*sc/2+10, tx=cx+clamp(t.x-cx,hw,W-hw), ty=Math.max(t.y,VY0+LIFT+24);
-    ctx.save(); ctx.translate(tx,ty); ctx.scale(sc,sc); ctx.globalAlpha=clamp(t.t*1.8,0,1);
-    ctx.lineJoin='round'; ctx.lineWidth=(t.pop?5:4)/ZOOM; ctx.strokeStyle=t.std?'#007ac3':'#00102a'; ctx.strokeText(t.txt,0,0);
-    ctx.fillStyle=t.c; ctx.fillText(t.txt,0,0); ctx.restore(); }
   ctx.globalAlpha=1;
   const vx0=camX-120, vx1=camX+W+120;
   drawPipes();
@@ -2458,6 +2459,15 @@ function draw(){
   if(L.thaw&&ready(SPR.kfx.icebreak)){ const im=SPR.kfx.icebreak, w=im.naturalWidth*sk(im), h=im.naturalHeight*sk(im); ctx.globalAlpha=clamp(L.thaw.t/.3,0,1); ctx.drawImage(im,Math.round(L.thaw.x-w/2),Math.round(L.thaw.y-h/2),w,h); ctx.globalAlpha=1; }
   if(L.thawPuff&&ready(SPR.kfx.puff2)){ const im=SPR.kfx.puff2, w=im.naturalWidth*sk(im), h=im.naturalHeight*sk(im); ctx.globalAlpha=clamp(L.thawPuff.t/.35,0,1); ctx.drawImage(im,Math.round(L.thawPuff.x-w/2),Math.round(L.thawPuff.y-h+2),w,h); ctx.globalAlpha=1; }
   for(const f of L.fx){ ctx.globalAlpha=clamp(f.t*2,0,1); ctx.fillStyle=f.c; ctx.fillRect(f.x-f.r/2,f.y-f.r/2,f.r,f.r); }
+  // Statusmeldungen: vor dem Spielfeld, damit sie immer gut lesbar sind (27.11.2026)
+  for(const t of L.texts){
+    const fs=(t.pop?21:16)/ZOOM, age=1-t.t, sc=t.pop?(age<.12?1.45-age/.12*.45:1):1;
+    ctx.font=`${Math.round((fs)*.62)}px "Press Start 2P",system-ui,sans-serif`; ctx.textAlign='center'; ctx.textBaseline='middle'; const tw=ctx.measureText(t.txt).width;
+    const hw=tw*sc/2+10, tx=cx+clamp(t.x-cx,hw,W-hw), ty=Math.max(t.y,VY0+LIFT+24);
+    ctx.save(); ctx.translate(tx,ty); ctx.scale(sc,sc); ctx.globalAlpha=clamp(t.t*1.8,0,1);
+    ctx.lineJoin='round'; ctx.lineWidth=(t.pop?7:5)/ZOOM; ctx.strokeStyle='#00102a'; const so=2/ZOOM; ctx.strokeText(t.txt,so,so); ctx.strokeText(t.txt,0,0); // Schatten + Kontur
+    ctx.fillStyle=t.c; ctx.fillText(t.txt,0,0); ctx.restore(); }
+  ctx.globalAlpha=1;
   ctx.globalAlpha=1;
   ctx.restore();
 
