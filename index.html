@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Schraubi Rush">
 <title>Schraubi Rush</title>
@@ -275,7 +275,7 @@
   html,body,*{font-family:'Press Start 2P',system-ui,sans-serif!important;font-weight:400!important;font-style:normal}
   /* Press Start 2P läuft breiter: Größen angepasst */
   .card h2{font-size:clamp(14px,2.4vw,24px)} .card p,.card p.intro{font-size:clamp(9px,1.2vw,12px);line-height:1.6} .big{font-size:clamp(20px,4vw,36px)}
-  .pkeys{font-size:2cqh} .pkeys kbd{font-size:2cqh} #hsEntry input{font-size:clamp(12px,1.8vw,18px)}
+  .pkeys{font-size:2cqh} .pkeys kbd{font-size:2cqh} #hsEntry input{font-size:max(16px,min(1.8vw,18px))} /* mind. 16 px: sonst zoomt iPhone beim Tippen heran */
   .gb-pill{font-size:calc(var(--gbd,58px)*.15)!important} .gb-round{font-size:calc(var(--gbd,58px)*.34)!important}
   #rotate{font-size:12px;line-height:1.8} .help h2{font-size:3cqh} .hgrid div{font-size:1.7cqh}
   .hs ol{font-size:min(2.6cqh,2.3cqw);row-gap:1.1cqh!important} .hs{min-width:0!important;width:min(70cqh,86cqw)} .card p{line-height:1.35}
@@ -385,7 +385,7 @@ let ctx = lowCtx;
 const ZOOM = 1; /* Spielebene-Zoom; Größenverhältnis zu den Hallen kommt über die halb so groß gezeichneten Hallenbilder (20.11.2026) */ let SW = 960; /* Bildschirmbreite in alten Welteinheiten */ let W = SW/ZOOM; let AW = W; /* Arena-Breite: so breit wie das Bild, höchstens 960; wird beim Bau der Arena gesetzt */ const H = 540, GY = 470, RED = '#E30613'; const VY0 = GY*(1-1/ZOOM); /* oberster sichtbarer Weltpunkt: Boden bleibt an derselben Bildschirmstelle */ // W: Weltbreite, mobil im Querformat breiter
 let PIPE_Y = 96; /* im Querformat am Handy tiefer, siehe hallCrop() */ const RUST_MAX = 3, ZONE_LEN = 4200, OFFICE_LEN = 6300, CYCLE_LEN = 3*ZONE_LEN+OFFICE_LEN, SPF = 1 /* Tempo-Faktor */, SPEED0 = 150*SPF, SPEED_MAX = 375*SPF;
 const ZONES = ['Wareneingang','Lager','Montage','Großraumbüro'];
-const TUT_LEN = 5310, TUT_SPEED = 80*SPF;
+const TUT_LEN = 5310, TUT_SPEED = 60*SPF, HINT_MIN = 3.5; // Tutorial-Tempo und Mindestanzeigedauer der Hinweise
 let bossNo = 0, forcedBoss = null, nextBossKind = 'rost'; // nächster Boss wird zufällig gewählt
 let ZOFF = 0, tutDone = false, nextBoss = 2500; // ZOFF: Länge des Tutorials im aktuellen Lauf
 const G = 1900, JV = 700, MAXV = 280;
@@ -868,33 +868,34 @@ function buildTutorial(L){
   addGround(L,0,1150);
   hint(0,'← → oder A D: laufen · ↑ oder W: springen','◀ ▶: laufen · B: springen');
   addRow(L,220,430,4,40,'nut');
-  hint(520,'Spring auf die volle SmartBin!');
+  hint(520,'Spring auf die SmartBin!');
   addBin(L,760,0); L.solids[L.solids.length-1].bonus=true; // gefüllte SmartBin gibt eine Goldmutter
-  hint(790,'SmartBin versorgt dich mit Nachschub');
-  hint(960,''); // leerer Hinweis: Kasten ausblenden (kein Hinweis für Abgründe und Gegner)
+  hint(790,'SmartBin = Nachschub!');
+  hint(960,''); // leerer Hinweis: Kasten ausblenden (kein Hinweis für Abgründe)
+  hint(1420,'Spring auf Gegner!');
   addItem(L,1170,400,'nut'); addItem(L,1200,365,'nut'); addItem(L,1230,400,'nut');
   addGround(L,1250,2000);
   L.enemies.push({t:'rust',x:1620,y:GY-24,w:36,h:24,vx:-40,a:1520,b:1800,alive:true,dead:0});
-  hint(1880,'Wassertropfen lassen Schraubi rosten: ausweichen oder ↓/S ducken','Wassertropfen lassen Schraubi rosten: ausweichen!');
+  hint(1880,'Tropfen meiden: Rost!');
   L.spawners.push({x:2050,p:1.6,t:1});
   addRow(L,1900,430,3,40,'nut');
-  hint(2160,'Prozesssicherheit für anhaltende Qualität');
+  hint(2160,'Checkpoint: Prozesssicher!');
   L.cps.push({x:2330,on:false});
   hint(2550,'Schraubensicherung einsammeln!');
   addDrop(L,2730,'tldot');
-  hint(2830,'Schraubensicherung macht dich unverwundbar');
+  hint(2830,'Jetzt unverwundbar!');
   L.enemies.push({t:'rust',x:3050,y:GY-24,w:36,h:24,vx:-40,a:2950,b:3210,alive:true,dead:0});
   addGround(L,3350,1960);
   addItem(L,3270,400,'nut'); addItem(L,3300,365,'nut'); addItem(L,3330,400,'nut');
   hint(3410,'Powerelement einsammeln!');
   addDrop(L,3580,'mtorb');
-  hint(3610,'Powerelemente ermöglichen Energieattacken');
+  hint(3610,'Jetzt mit Energieattacke!');
   hint(3800,'Leertaste: Blitz schießen!','A: Blitz schießen!');
   L.enemies.push({t:'worker',x:4250,y:GY-84,w:42,h:84,vx:-50,a:3950,b:4470,alive:true,dead:0,reach:false,tut:true});
   hint(4530,'Kalender einsammeln!');
   addDrop(L,4700,'cal');
-  hint(4760,'Kalender für besseres Zeitmanagement');
-  hint(4930,'Tutorial geschafft! Jetzt wird es ernst.');
+  hint(4760,'Mehr Zeit!');
+  hint(4930,'Jetzt wird es ernst!');
   L.cps.push({x:5010,on:false});
   addRow(L,5170,430,3,40,'nut');
 }
@@ -2421,9 +2422,13 @@ function draw(){
   ctx.setTransform(ZOOM/PXW,0,0,ZOOM/PXW,0,-VY0*ZOOM/PXW); // Spielebene im Zoom
   // Tutorial-Hinweise: dezent über Schraubi, in der Hintergrundebene (Spielobjekte liegen davor)
   if((state==='play'||state==='pause')&&!waitInput&&L.hints.length&&P.x<ZOFF){ // nicht gleichzeitig mit dem Start-Hinweis
-    let h=null; for(const q of L.hints) if(q.x<=P.x+P.w) h=q;
+    // Hinweise der Reihe nach, jeder mindestens HINT_MIN Sekunden sichtbar (auch wenn Schraubi vorausläuft)
+    let pi=-1; L.hints.forEach((q,i)=>{ if(q.x<=P.x+P.w) pi=i; });
+    if(L.hintIdx===undefined){ if(pi>=0){ L.hintIdx=pi; L.hintT=0; } }
+    else if(pi>L.hintIdx&&(!L.hints[L.hintIdx].t||L.hintT>=HINT_MIN)){ L.hintIdx++; L.hintT=0; }
+    const h=L.hintIdx!==undefined?L.hints[L.hintIdx]:null;
     if(h&&h.t){
-      if(h!==L.hintCur){ L.hintCur=h; L.hintT=0; } L.hintT=(L.hintT||0)+1/60;
+      if(state==='play') L.hintT=(L.hintT||0)+1/60;
       const txt=isTouch?h.tt:h.t, a=clamp(L.hintT*3,0,1);
       const fs=12; ctx.font=`${fs}px "Press Start 2P",system-ui,sans-serif`; // gut lesbar: weiß auf dunklem Kasten, umbrochen
       const maxW=Math.min(W-60,600), lines=[]; let cur='';
@@ -2560,6 +2565,7 @@ document.querySelectorAll('[data-spr]').forEach(im=>{ let v=SPR_SRC; for(const p
 renderTop();
 
 })();
+try{ const hn=document.getElementById('hsName'); hn&&hn.addEventListener('blur',()=>{ window.scrollTo(0,0); if(typeof resize==='function') resize(); }); }catch(e){} // nach der Eingabe Ansicht zurücksetzen
 </script>
 </body>
 </html>
