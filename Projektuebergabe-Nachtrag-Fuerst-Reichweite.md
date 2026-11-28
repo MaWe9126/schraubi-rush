@@ -14,11 +14,11 @@
 ## Klickfeen (Minions)
 - Erscheinen in allen Zonen, solange Fürst Reichweite der nächste Boss ist. Sie ersetzen dann Rostklumpen bzw. Eisblöcke.
 - Fliegen von rechts nach links mit 1,1-fachem Bildtempo, tief (überspringen) oder hoch (ducken, am Handy überspringen). 40 % größer gezeichnet.
-- Beim Kampagnenstart kommen sie nacheinander aus dem Fürsten und fliegen in seine Blickrichtung.
+- Beim Kampagnenstart kommen sie nacheinander aus der 360°-Kamera am Selfie-Stick, fliegen in die Blickrichtung des Fürsten und gleiten auf ihre Flughöhe.
 - Berührung kostet ein Leben. Draufspringen oder Blitz bringt +50 Punkte.
 
 ## Neue Zone: Messestand
-- Hintergründe: Messestand und Marketing-Studio im Wechsel. Die Arena ist immer der Messestand. Die Kopfblende mit dem Bossard-Logo ragt über die Fenster und bleibt vollständig sichtbar.
+- Hintergründe: Messestand und Marketing-Studio im Wechsel. Die Arena ist immer der Messestand. Die Kopfblende mit dem Bossard-Logo ragt über die Fenster und bleibt vollständig sichtbar. Beide Kacheln sind aus den Magnific-Originalen geschnitten (TdOFiWPVNR, rg8Zzs7xtc).
 - Inhalte wie im Großraumbüro: SmartBins, Plattformen, Büromitarbeiterinnen, keine Wassertropfen.
 
 ## Boss-Reihenfolge
