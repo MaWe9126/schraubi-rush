@@ -931,8 +931,8 @@ function addRust(L,a,b,y=GY){ L.enemies.push({t:'rust',x:a+rand(0,Math.max(1,b-a
 function addFork(L,a,b){ L.enemies.push({t:'fork',x:a+rand(0,Math.max(1,b-a-112)),y:GY-84,w:112,h:84,vx:-140,a,b,alive:true,dead:0}); }
 // Klickfee: wartet unsichtbar rechts, startet am rechten Bildrand und fliegt schnell nach links.
 // tief = Fußhöhe (überspringen), hoch = Kopfhöhe (ducken). Hitbox ohne Flügel und Stift.
-const FAIRY_W=32, FAIRY_H=20, FAIRY_K=1.25; // 25 % größer gezeichnet (kein Bildpunkt geht verloren), Hitbox mitgewachsen, Höhe bleibt (Ducken)
-function makeFairy(e,high){ e.t='fairy'; e.high=high; e.w=FAIRY_W; e.h=FAIRY_H; e.y0=high?GY-64:GY-24; e.y=e.y0; e.vx=0; e.mode='wait'; e.a=e.x; e.b=e.x+e.w; e.alive=true; e.dead=0; return e; }
+const FAIRY_W=36, FAIRY_H=20, FAIRY_K=1.4; // 40 % größer gezeichnet (kein Bildpunkt geht verloren), Hitbox mitgewachsen, Höhe bleibt (Ducken)
+function makeFairy(e,high,dir=-1){ e.t='fairy'; e.high=high; e.dir=dir; e.w=FAIRY_W; e.h=FAIRY_H; e.y0=high?GY-64:GY-24; e.y=e.y0; e.vx=0; e.mode='wait'; e.a=e.x; e.b=e.x+e.w; e.alive=true; e.dead=0; return e; }
 function addWorker(L,a,b,office){ if(b-a<120) return; const x=a+rand(0,b-a-42);
   // Bereich = das ganze Bodenstück, auf dem er steht (verfolgt Schraubi bis an den Rand, fällt aber nicht in Abgründe)
   const g=L.solids.find(s=>s.t==='ground'&&x>=s.x&&x<s.x+s.w); if(g){ a=Math.min(a,g.x+10); b=Math.max(b,g.x+g.w-10); }
@@ -1167,7 +1167,7 @@ function updateFuerst(B,dt,angry,cx,pc){
   } else if(B.st==='throwCat'){ if(B.t<=0){ B.st='idle'; B.t=angry?1.0:1.9; } }
   else if(B.st==='windCamp'){
     if(B.t<=0){ const n=3+(Math.random()<.5?1:0), hi0=Math.random()<.5; // Kampagne: 3–4 Klickfeen ab dem rechten Bildrand, abwechselnd hoch und tief
-      for(let k=0;k<n;k++) L.enemies.push(makeFairy({x:camX+W+20+k*120},(k%2===0)===hi0));
+      for(let k=0;k<n;k++){ const e=makeFairy({x:cx+B.face*40-FAIRY_W/2},(k%2===0)===hi0,B.face); e.mode='delay'; e.wt=k*.38; L.enemies.push(e); } // fliegen nacheinander in Blickrichtung des Fürsten los
       sfx('powerup'); B.st='camp'; B.t=.5; }
   } else if(B.st==='camp'){ if(B.t<=0){ B.st='idle'; B.t=angry?1.1:2.0; } }
   else if(B.st==='rebrand'){ B.vx=0; if(B.t<=0){ B.st='idle'; B.t=.6; } }
@@ -1707,9 +1707,11 @@ function update(dt){
   for(const e of L.enemies){
     if(!e.alive||Math.abs(e.x-P.x)>1300) continue;
     if(e.t==='fairy'){
+      if(e.mode==='delay'){ e.wt-=dt; if(e.wt>0) continue; e.mode='fly'; } // Kampagne: nacheinander aus dem Fürsten heraus
       if(e.mode==='wait'){ if(e.x<camX+W+30){ e.mode='fly'; e.x=Math.max(e.x,camX+W+10); } else continue; }
-      const sp=Math.max(scrollSpeed,SPEED0); e.vx=-(1.2*sp-(L.bossLock||scrollPause>0?0:sp)); e.x+=e.vx*dt; // auf dem Bildschirm 1,2 × Bildtempo e.y=e.y0+Math.sin(T*9+e.a)*2; e.b=e.x+e.w;
-      if(e.x<camX-120){ e.alive=false; e.dead=0; continue; } // links aus dem Bild: weg
+      const sp=Math.max(scrollSpeed,SPEED0), cam=L.bossLock||scrollPause>0?0:sp; e.vx=e.dir*1.1*sp+cam; e.x+=e.vx*dt; /* auf dem Bildschirm 1,1 × Bildtempo, in Flugrichtung */
+      e.y=e.y0+Math.sin(T*9+e.a)*2; e.b=e.x+e.w;
+      if(e.x<camX-120||e.x>camX+W+160){ e.alive=false; e.dead=0; continue; } // aus dem Bild: weg
       if(!overlap(hurtBox(P),e)) continue;
       if(P.power>0){ killFairy(e,100); continue; }
       if(P.vy>0&&(P.y+P.h-e.y)<22){ killFairy(e,50); P.vy=-430; continue; } // Draufspringen
@@ -2125,10 +2127,11 @@ function drawItem(it){
   }
 }
 
-function drawFairy(e){ // Bild blickt schon nach links: nicht spiegeln
-  const set=SPR.fairy; if(!set.every(ready)) return;
+function drawFairy(e){ // Bild blickt nach links; fliegt sie nach rechts (Kampagne), wird gespiegelt
+  const set=SPR.fairy; if(!set.every(ready)||e.mode==='delay') return;
   const img=e.alive?set[Math.floor(T*12+e.a)%4]:set[4+Math.min(3,Math.floor((1-e.dead/.48)*4))];
   const w=img.naturalWidth*sk(img)*FAIRY_K, h=img.naturalHeight*sk(img)*FAIRY_K, x=Math.round(e.x+e.w/2-w/2)+jit(e.flashT), y=Math.round(e.y+e.h/2-h/2);
+  if(e.dir>0){ ctx.save(); ctx.translate(x+w,y); ctx.scale(-1,1); if(e.flashT>0) ctx.drawImage(whiteOf(img),0,0,w,h); else popImg(img,0,0,w,h); ctx.restore(); return; }
   if(e.flashT>0) ctx.drawImage(whiteOf(img),x,y,w,h); else popImg(img,x,y,w,h); }
 function drawEnemy(e){
   if(e.t==='fairy'){ drawFairy(e); return; }
