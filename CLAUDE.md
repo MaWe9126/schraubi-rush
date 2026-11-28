@@ -60,3 +60,5 @@
 - **Klickfeen (`makeFairy`, `killFairy`, `drawFairy`):** Ersetzen die Bodenminions, solange Fürst Reichweite der nächste Boss ist. Warten rechts außerhalb, fliegen ab dem rechten Bildrand mit 1,6 × Bildtempo nach links. Tief = Fußhöhe (springen), hoch = Kopfhöhe (ducken, am Handy überspringen). Hitbox 26 × 20. Berührung = Treffer; Draufspringen oder Blitz: Zerplatzen, +50 (mit Schutzschild +100).
 - **Standard-Meldung:** `addText(…, TXT.std, true)` = weiß mit Bossard-blauer Kontur (für „Streuverluste!“, „Rebranding!“).
 - **Tutorial ohne unsichtbare Wand (28.11.2026):** Schraubi kann sich im ganzen Bild bewegen; nur der rechte Bildrand begrenzt, damit er den Bildlauf nicht anschiebt (`tutRun`). Hinweise richten sich nach dem Bildlauf (`camX+W*0,45`), nicht nach Schraubis Position.
+- **Tutorial in Grundtempo (28.11.2026):** `TUT_SPEED = SPEED0` (langsamste Spielstufe, 150). Tutorial neu verteilt (`TUT_LEN` 6620, Abgründe bei 1350–1450 und 3900–4000, nicht unter Säulen), Hinweise im Abstand von ~470, `HINT_MIN` 3 s; Dauer ca. 44 s.
+- **Klickfeen langsamer:** auf dem Bildschirm 1,6 × Bildtempo (vorher 2,6 ×, weil der Bildlauf dazukam).

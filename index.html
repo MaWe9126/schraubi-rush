@@ -385,7 +385,7 @@ let ctx = lowCtx;
 const ZOOM = 1; /* Spielebene-Zoom; Größenverhältnis zu den Hallen kommt über die halb so groß gezeichneten Hallenbilder (20.11.2026) */ let SW = 960; /* Bildschirmbreite in alten Welteinheiten */ let W = SW/ZOOM; let AW = W; /* Arena-Breite: so breit wie das Bild, höchstens 960; wird beim Bau der Arena gesetzt */ const H = 540, GY = 470, RED = '#E30613'; const VY0 = GY*(1-1/ZOOM); /* oberster sichtbarer Weltpunkt: Boden bleibt an derselben Bildschirmstelle */ // W: Weltbreite, mobil im Querformat breiter
 let PIPE_Y = 96; /* im Querformat am Handy tiefer, siehe hallCrop() */ const RUST_MAX = 3, ZONE_LEN = 4200, OFFICE_LEN = 6300, CYCLE_LEN = 3*ZONE_LEN+OFFICE_LEN, SPF = 1 /* Tempo-Faktor */, SPEED0 = 150*SPF, SPEED_MAX = 375*SPF;
 const ZONES = ['Wareneingang','Lager','Montage','Großraumbüro'];
-const TUT_LEN = 5310, TUT_SPEED = 60*SPF, HINT_MIN = 3.5; // Tutorial-Tempo und Mindestanzeigedauer der Hinweise
+const TUT_LEN = 6620, TUT_SPEED = SPEED0 /* langsamste Spielstufe */, HINT_MIN = 3; // Tutorial-Tempo und Mindestanzeigedauer der Hinweise
 let bossNo = 0, forcedBoss = null, nextBossKind = 'rost'; // nächster Boss wird zufällig gewählt
 let ZOFF = 0, tutDone = false, nextBoss = 2500; // ZOFF: Länge des Tutorials im aktuellen Lauf
 const G = 1900, JV = 700, MAXV = 280;
@@ -870,39 +870,41 @@ function buildLevel(withTut){
 }
 // ---------- Tutorial: fester, langsamer Einstiegsabschnitt ----------
 function buildTutorial(L){
+  // 28.11.2026: Tutorial im Tempo der langsamsten Spielstufe; Hinweise im Abstand von ~470 (gut 3 s), damit jeder lesbar ist und zur Situation passt.
+  // Abgründe liegen nie unter einem Hallenübergang (Säule).
   const hint=(x,t,tt)=>L.hints.push({x,t,tt:tt||t});
-  addGround(L,0,1150);
+  addGround(L,0,1350);
   hint(0,'← → oder A D: laufen · ↑ oder W: springen','◀ ▶: laufen · B: springen');
   addRow(L,220,430,4,40,'nut');
-  hint(520,'Spring über Hindernisse!');
-  addBin(L,760,0); L.solids[L.solids.length-1].bonus=true; // gefüllte SmartBin gibt eine Goldmutter
-  hint(790,'Grüner SmartBin: Nachschub!');
-  hint(960,''); // leerer Hinweis: Kasten ausblenden (kein Hinweis für Abgründe)
-  hint(1420,'Spring auf Gegner!');
-  addItem(L,1170,400,'nut'); addItem(L,1200,365,'nut'); addItem(L,1230,400,'nut');
-  addGround(L,1250,2000);
-  L.enemies.push({t:'rust',x:1620,y:GY-24,w:36,h:24,vx:-40,a:1520,b:1800,alive:true,dead:0});
-  hint(1880,'Tropfen meiden: Rost!');
-  L.spawners.push({x:2050,p:1.6,t:1});
-  addRow(L,1900,430,3,40,'nut');
-  hint(2160,'Checkpoint: Prozesssicher!');
-  L.cps.push({x:2330,on:false});
-  hint(2550,'Schraubensicherung einsammeln!');
-  addDrop(L,2730,'tldot');
-  hint(2830,'Jetzt unverwundbar!');
-  L.enemies.push({t:'rust',x:3050,y:GY-24,w:36,h:24,vx:-40,a:2950,b:3210,alive:true,dead:0});
-  addGround(L,3350,1960);
-  addItem(L,3270,400,'nut'); addItem(L,3300,365,'nut'); addItem(L,3330,400,'nut');
-  hint(3410,'Powerelement einsammeln!');
-  addDrop(L,3580,'mtorb');
-  hint(3610,'Leertaste: Blitz schießen!','A: Blitz schießen!');
-  L.enemies.push({t:'worker',x:4250,y:GY-84,w:42,h:84,vx:-50,a:3950,b:4470,alive:true,dead:0,reach:false,tut:true});
-  hint(4530,'Kalender einsammeln!');
-  addDrop(L,4700,'cal');
-  hint(4760,'Mehr Zeit!');
-  hint(4930,'Jetzt wird es ernst!');
-  L.cps.push({x:5010,on:false});
-  addRow(L,5170,430,3,40,'nut');
+  hint(470,'Spring über Hindernisse!');
+  addBin(L,710,0); L.solids[L.solids.length-1].bonus=true; // gefüllte SmartBin gibt eine Goldmutter
+  hint(940,'Grüner SmartBin: Nachschub!');
+  hint(1180,''); // leerer Hinweis: Kasten ausblenden (kein Hinweis für Abgründe)
+  addItem(L,1370,400,'nut'); addItem(L,1400,365,'nut'); addItem(L,1430,400,'nut');
+  addGround(L,1450,2450);
+  hint(1650,'Spring auf Gegner!');
+  L.enemies.push({t:'rust',x:1850,y:GY-24,w:36,h:24,vx:-40,a:1750,b:2030,alive:true,dead:0});
+  hint(2120,'Tropfen meiden: Rost!');
+  L.spawners.push({x:2290,p:1.6,t:1});
+  addRow(L,2140,430,3,40,'nut');
+  hint(2590,'Checkpoint: Prozesssicher!');
+  L.cps.push({x:2760,on:false});
+  hint(3060,'Schraubensicherung einsammeln!');
+  addDrop(L,3240,'tldot');
+  hint(3530,'Jetzt unverwundbar!');
+  L.enemies.push({t:'rust',x:3750,y:GY-24,w:36,h:24,vx:-40,a:3650,b:3860,alive:true,dead:0});
+  addItem(L,3920,400,'nut'); addItem(L,3950,365,'nut'); addItem(L,3980,400,'nut');
+  addGround(L,4000,2620);
+  hint(4120,'Powerelement einsammeln!');
+  addDrop(L,4290,'mtorb');
+  hint(4590,'Leertaste: Blitz schießen!','A: Blitz schießen!');
+  L.enemies.push({t:'worker',x:5000,y:GY-84,w:42,h:84,vx:-50,a:4700,b:5220,alive:true,dead:0,reach:false,tut:true});
+  hint(5300,'Kalender einsammeln!');
+  addDrop(L,5470,'cal');
+  hint(5770,'Mehr Zeit!');
+  hint(6240,'Jetzt wird es ernst!');
+  L.cps.push({x:6320,on:false});
+  addRow(L,6480,430,3,40,'nut');
 }
 function addGround(L,x,w){ L.solids.push({x,y:GY,w,h:H-GY+80,t:'ground'}); }
 function addDrop(L,x,t,delay=0){ L.items.push({x,y:-40,t,got:false,ph:0,mode:'wait',vx:0,vy:0,sw:Math.random()*6,delay}); }
@@ -1703,7 +1705,7 @@ function update(dt){
     if(!e.alive||Math.abs(e.x-P.x)>1300) continue;
     if(e.t==='fairy'){
       if(e.mode==='wait'){ if(e.x<camX+W+30){ e.mode='fly'; e.x=Math.max(e.x,camX+W+10); } else continue; }
-      e.vx=-1.6*Math.max(scrollSpeed,SPEED0); e.x+=e.vx*dt; e.y=e.y0+Math.sin(T*9+e.a)*2; e.b=e.x+e.w;
+      const sp=Math.max(scrollSpeed,SPEED0); e.vx=-(1.6*sp-(L.bossLock||scrollPause>0?0:sp)); e.x+=e.vx*dt; // auf dem Bildschirm 1,6 × Bildtempo (vorher 2,6 ×) e.y=e.y0+Math.sin(T*9+e.a)*2; e.b=e.x+e.w;
       if(e.x<camX-120){ e.alive=false; e.dead=0; continue; } // links aus dem Bild: weg
       if(!overlap(hurtBox(P),e)) continue;
       if(P.power>0){ killFairy(e,100); continue; }
