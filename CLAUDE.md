@@ -62,3 +62,5 @@
 - **Tutorial ohne unsichtbare Wand (28.11.2026):** Schraubi kann sich im ganzen Bild bewegen; nur der rechte Bildrand begrenzt, damit er den Bildlauf nicht anschiebt (`tutRun`). Hinweise richten sich nach dem Bildlauf (`camX+W*0,45`), nicht nach Schraubis Position.
 - **Tutorial in Grundtempo (28.11.2026):** `TUT_SPEED = SPEED0` (langsamste Spielstufe, 150). Tutorial neu verteilt (`TUT_LEN` 6620, Abgründe bei 1350–1450 und 3900–4000, nicht unter Säulen), Hinweise im Abstand von ~470, `HINT_MIN` 3 s; Dauer ca. 44 s.
 - **Klickfeen langsamer:** auf dem Bildschirm 1,6 × Bildtempo (vorher 2,6 ×, weil der Bildlauf dazukam).
+- **Klickfeen 28.11.2026 (2):** auf dem Bildschirm 1,2 × Bildtempo; 20 % größer gezeichnet (`FAIRY_K` 1,2), Hitbox 31 × 20 (Höhe unverändert wegen Ducken).
+- **Mitarbeiter-Bewegung:** Laufbilder nur, wenn sie sich wirklich bewegen, Schrittfolge passend zur Strecke (`e.ph`); am Ende ihres Bereichs stehen sie mit Bild 0 und schauen zu Schraubi (`e.face`); Zugreifen (Bild 4) nur im Lauf. Es fehlt ein eigenes Standbild (Bild 0 ist ein Laufbild).
