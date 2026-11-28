@@ -931,7 +931,7 @@ function addRust(L,a,b,y=GY){ L.enemies.push({t:'rust',x:a+rand(0,Math.max(1,b-a
 function addFork(L,a,b){ L.enemies.push({t:'fork',x:a+rand(0,Math.max(1,b-a-112)),y:GY-84,w:112,h:84,vx:-140,a,b,alive:true,dead:0}); }
 // Klickfee: wartet unsichtbar rechts, startet am rechten Bildrand und fliegt schnell nach links.
 // tief = Fußhöhe (überspringen), hoch = Kopfhöhe (ducken). Hitbox ohne Flügel und Stift.
-const FAIRY_W=36, FAIRY_H=20, FAIRY_K=1.4; // 40 % größer gezeichnet (kein Bildpunkt geht verloren), Hitbox mitgewachsen, Höhe bleibt (Ducken)
+const FAIRY_W=40, FAIRY_H=20, FAIRY_K=1.55; // gut 50 % größer gezeichnet (kein Bildpunkt geht verloren), Hitbox mitgewachsen, Höhe bleibt (Ducken)
 function makeFairy(e,high,dir=-1){ e.t='fairy'; e.high=high; e.dir=dir; e.w=FAIRY_W; e.h=FAIRY_H; e.y0=high?GY-64:GY-24; e.y=e.y0; e.vx=0; e.mode='wait'; e.a=e.x; e.b=e.x+e.w; e.alive=true; e.dead=0; return e; }
 function addWorker(L,a,b,office){ if(b-a<120) return; const x=a+rand(0,b-a-42);
   // Bereich = das ganze Bodenstück, auf dem er steht (verfolgt Schraubi bis an den Rand, fällt aber nicht in Abgründe)
@@ -1178,6 +1178,7 @@ function updateFuerst(B,dt,angry,cx,pc){
     if(q.y>=GY-8){ L.cpuffs.push({x:q.x,y:GY-20,t:.35}); sfx('stomp'); L.cats.splice(i,1); } }
   for(let i=L.cpuffs.length-1;i>=0;i--){ L.cpuffs[i].t-=dt; if(L.cpuffs[i].t<=0) L.cpuffs.splice(i,1); }
 }
+const FUERST_K=1.1; // Fürst Reichweite 10 % größer gezeichnet als Graf Kostula (soll einschüchtern), Hitbox mitgewachsen
 function drawFuerst(B){
   const cat=SPR.ffx.catalog;
   for(const q of L.cats||[]){ const img=cat[Math.floor(q.t*10)%3]; if(!ready(img)) continue; const w=img.naturalWidth*sk(img),h=img.naturalHeight*sk(img);
@@ -1191,7 +1192,7 @@ function drawFuerst(B){
   ctx.save(); ctx.translate(Math.round(B.x+B.w/2)+(B.dead>=0?0:jit(B.flashT)),Math.round(B.y+B.h)); // Körpermitte, unten bündig (Besiegt-Bild: unterste Zeile auf dem Boden, kein Wackeln)
   if(B.dead>=0) ctx.globalAlpha=clamp(1-(B.dead-1)/.6,0,1);
   if(B.face<0) ctx.scale(-1,1); // Bilder blicken nach rechts
-  const w=img.naturalWidth*sk(img), h=img.naturalHeight*sk(img); if(B.flashT>0) ctx.drawImage(whiteOf(img),-w/2,-h,w,h); else popImg(img,-w/2,-h,w,h);
+  const w=img.naturalWidth*sk(img)*FUERST_K, h=img.naturalHeight*sk(img)*FUERST_K; if(B.flashT>0) ctx.drawImage(whiteOf(img),-w/2,-h,w,h); else popImg(img,-w/2,-h,w,h);
   ctx.restore();
 }
 function shatter(x,y){ burst(x,y,'#ffffff',8,220); burst(x,y,'#a1c8ea',8,180); sfx('clank'); }
@@ -1201,7 +1202,7 @@ function startBoss(){
   const ax=L.arenaX;
   L.solids.push({x:ax-30,y:GY-300,w:30,h:300,t:'gate',dx:24},{x:ax+AW-24,y:GY-300,w:30,h:300,t:'gate',dx:0});
   const kos=L.bossKind==='kostula', fu=L.bossKind==='fuerst';
-  L.boss=fu?{kind:'fuerst',x:ax+AW-Math.round(260*AW/960),y:GY-112,w:76,h:112,vx:0,vy:0,hp:14,maxhp:14,st:'idle',t:1.6,inv:0,face:-1,dead:-1,ground:true,hop:0,rage:false}
+  L.boss=fu?{kind:'fuerst',x:ax+AW-Math.round(260*AW/960),y:GY-123,w:84,h:123,vx:0,vy:0,hp:14,maxhp:14,st:'idle',t:1.6,inv:0,face:-1,dead:-1,ground:true,hop:0,rage:false}
         :kos?{kind:'kostula',x:ax+AW-Math.round(260*AW/960),y:GY-112,w:76,h:112,vx:0,vy:0,hp:14,maxhp:14,st:'idle',t:1.6,inv:0,face:-1,dead:-1,ground:true,hop:0}
             :{kind:'rost',x:ax+AW-Math.round(300*AW/960),y:GY-106,w:110,h:106,vx:0,vy:0,hp:14,maxhp:14,st:'idle',t:1.4,inv:0,face:-1,dead:-1,ground:true,hop:.5};
   L.snow=[]; L.shards=[]; L.puffs=[]; L.cats=[]; L.cpuffs=[];
