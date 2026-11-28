@@ -1826,7 +1826,7 @@ function update(dt){
   if(L.bossLock&&L.arenaX&&W<AW) nx=clamp(P.x+P.w/2-W/2,L.arenaX-30,L.arenaX+AW-W);
   if(nx>camX) dist+=nx-camX;
   camX=Math.max(0,nx);
-  if(tutRun&&P.x>camX+W*.45){ P.x=camX+W*.45; if(P.vx>0) P.vx=0; } // Tutorial: Schraubi kann dem Bild nicht davonlaufen, Hinweise passen immer zur Situation
+  if(tutRun&&P.x+P.w>camX+W-4){ P.x=camX+W-4-P.w; if(P.vx>0) P.vx=0; } // Tutorial: Schraubi bewegt sich im ganzen Bild, schiebt den Bildlauf aber nicht an (Grenze = rechter Bildrand)
   genAhead();
   cleanT-=dt; if(cleanT<=0){ cleanup(); cleanT=.5; }
   const lvl=1+Math.floor(Math.max(0,scrollSpeed-SPEED0)/(45*SPF));
@@ -2498,7 +2498,8 @@ function draw(){
   // Tutorial-Hinweise: dezent über Schraubi, in der Hintergrundebene (Spielobjekte liegen davor)
   if((state==='play'||state==='pause')&&!waitInput&&L.hints.length&&P.x<ZOFF){ // nicht gleichzeitig mit dem Start-Hinweis
     // Hinweise der Reihe nach, jeder mindestens HINT_MIN Sekunden sichtbar (auch wenn Schraubi vorausläuft)
-    let pi=-1; L.hints.forEach((q,i)=>{ if(q.x<=P.x+P.w) pi=i; });
+    const hp=camX+W*.45+P.w; // Hinweise richten sich nach dem Bildlauf, nicht nach Schraubis Position: passen immer zur Situation im Bild
+    let pi=-1; L.hints.forEach((q,i)=>{ if(q.x<=hp) pi=i; });
     if(L.hintIdx===undefined){ if(pi>=0){ L.hintIdx=pi; L.hintT=0; } }
     else if(pi>L.hintIdx&&(!L.hints[L.hintIdx].t||L.hintT>=HINT_MIN)){ L.hintIdx++; L.hintT=0; }
     const h=L.hintIdx!==undefined?L.hints[L.hintIdx]:null;
