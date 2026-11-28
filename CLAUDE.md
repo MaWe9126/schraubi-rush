@@ -64,3 +64,4 @@
 - **Klickfeen langsamer:** auf dem Bildschirm 1,6 × Bildtempo (vorher 2,6 ×, weil der Bildlauf dazukam).
 - **Klickfeen 28.11.2026 (2):** auf dem Bildschirm 1,2 × Bildtempo; 20 % größer gezeichnet (`FAIRY_K` 1,2), Hitbox 31 × 20 (Höhe unverändert wegen Ducken).
 - **Mitarbeiter-Bewegung:** Laufbilder nur, wenn sie sich wirklich bewegen, Schrittfolge passend zur Strecke (`e.ph`); am Ende ihres Bereichs stehen sie mit Bild 0 und schauen zu Schraubi (`e.face`); Zugreifen (Bild 4) nur im Lauf. Es fehlt ein eigenes Standbild (Bild 0 ist ein Laufbild).
+- **Mitarbeiter als Minions (28.11.2026):** immer in Bewegung. Bereich = ganzes Bodenstück (`addWorker`), verfolgen Schraubi bis an den Rand, drehen dort kurz ab (`turnT`) und kommen zurück; direkt bei Schraubi laufen sie durch statt zu zappeln. Klickfeen 25 % größer (`FAIRY_K` 1,25, Hitbox 32 × 20).

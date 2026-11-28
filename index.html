@@ -931,9 +931,12 @@ function addRust(L,a,b,y=GY){ L.enemies.push({t:'rust',x:a+rand(0,Math.max(1,b-a
 function addFork(L,a,b){ L.enemies.push({t:'fork',x:a+rand(0,Math.max(1,b-a-112)),y:GY-84,w:112,h:84,vx:-140,a,b,alive:true,dead:0}); }
 // Klickfee: wartet unsichtbar rechts, startet am rechten Bildrand und fliegt schnell nach links.
 // tief = Fußhöhe (überspringen), hoch = Kopfhöhe (ducken). Hitbox ohne Flügel und Stift.
-const FAIRY_W=31, FAIRY_H=20, FAIRY_K=1.2; // 20 % größer gezeichnet (Details), Hitbox mitgewachsen, Höhe bleibt (Ducken)
+const FAIRY_W=32, FAIRY_H=20, FAIRY_K=1.25; // 25 % größer gezeichnet (kein Bildpunkt geht verloren), Hitbox mitgewachsen, Höhe bleibt (Ducken)
 function makeFairy(e,high){ e.t='fairy'; e.high=high; e.w=FAIRY_W; e.h=FAIRY_H; e.y0=high?GY-64:GY-24; e.y=e.y0; e.vx=0; e.mode='wait'; e.a=e.x; e.b=e.x+e.w; e.alive=true; e.dead=0; return e; }
-function addWorker(L,a,b,office){ if(b-a<120) return; L.enemies.push({t:'worker',office:!!office,x:a+rand(0,b-a-42),y:GY-84,w:42,h:84,vx:-70,a,b,alive:true,dead:0,reach:false}); }
+function addWorker(L,a,b,office){ if(b-a<120) return; const x=a+rand(0,b-a-42);
+  // Bereich = das ganze Bodenstück, auf dem er steht (verfolgt Schraubi bis an den Rand, fällt aber nicht in Abgründe)
+  const g=L.solids.find(s=>s.t==='ground'&&x>=s.x&&x<s.x+s.w); if(g){ a=Math.min(a,g.x+10); b=Math.max(b,g.x+g.w-10); }
+  L.enemies.push({t:'worker',office:!!office,x,y:GY-84,w:42,h:84,vx:-70,a,b,alive:true,dead:0,reach:false}); }
 // Mitarbeiter je Zone: Wareneingang/Lager Montage, Montage gemischt, Büro nur Büromitarbeiterinnen
 const officeFor=z=>z>=3?true:z===2?Math.random()<.5:false;
 function addDrip(L,x,d){ const p=rand(1.3,1.9)-.5*d; L.spawners.push({x,p,t:rand(.4,p)}); }
@@ -1715,7 +1718,11 @@ function update(dt){
     const ox=e.x; let chase=0;
     if(e.t==='worker'){
       const dx=(P.x+P.w/2)-(e.x+e.w/2);
-      if(Math.abs(dx)<480){ chase=Math.sign(dx)||1; e.vx=chase*(e.tut?60:105+scrollSpeed*.25); } else if(Math.abs(e.vx)>70) e.vx=Math.sign(e.vx)*70;
+      // Minion: immer in Bewegung. Verfolgt Schraubi; am Rand seines Bodenstücks dreht er kurz ab und kommt zurück, statt stehenzubleiben.
+      if(e.turnT>0) e.turnT-=dt;
+      if(Math.abs(dx)<480&&!(e.turnT>0)){ chase=Math.abs(dx)<28?(Math.sign(e.vx)||1):(Math.sign(dx)||1); /* direkt bei Schraubi: weiterlaufen statt zappeln */ e.vx=chase*(e.tut?60:105+scrollSpeed*.25);
+        if((chase<0&&e.x<=e.a+1)||(chase>0&&e.x+e.w>=e.b-1)){ e.turnT=rand(.6,1); e.vx=-chase*70; chase=0; } }
+      else if(Math.abs(e.vx)>70||Math.abs(e.vx)<1) e.vx=(Math.sign(e.vx)||-1)*70;
       e.reach=Math.abs(dx)<110&&Math.abs(P.y-e.y)<120;
     }
     if(!(e.stun>0)) e.x+=e.vx*dt;
