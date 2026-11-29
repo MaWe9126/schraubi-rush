@@ -79,4 +79,4 @@
 - **`SPR.fuerst[0..12]`:** 13 Bilder, Laufzyklus `FUERST_WALK=[2,3,12]` ohne Stehen-Bild dazwischen, Bildwechsel nach Strecke (`FUERST_STEP` = 13 Bildpunkte ≈ 12,9 Welteinheiten), Lauftempo 86 (≈ 150 ms je Bild), in Wut 120. Stehen/Atmen 0/1 nur im Stand.
 - **Kampagne:** Klickfeen starten wieder am Bildschirmrand, und zwar hinter dem Fürsten, und fliegen in seine Blickrichtung auf Schraubi zu (mehr Zeit zum Reagieren). Nacheinander im Abstand von 0,38 s.
 - **Klickfeen-Tempo:** auf dem Bildschirm 1,4 × Weltgeschwindigkeit (`FAIRY_SPEED`), im Bosskampf gleich schnell wie davor (Tempo beim Kampfstart gemerkt, `L.fightSp`).
-
+- **Kampagne und Flughöhen (29.11.2026, 2):** Fürst bleibt während der Kampagne stehen (erst Bild 7, dann Stehen/Atmen), bis alle Kampagnen-Feen (`e.camp`) weg sind. 2 Feen, nach dem Rebranding 3. Zwei Flughöhen überall (Spielwelt und Bosskampf): tief 4–24 über dem Boden (drüber oder drauf springen), hoch 84–118 (`FAIRY_HH` 34): stehend fliegt sie über Schraubi hinweg, jeder Sprung führt mitten hinein (voller Sprung hebt die Füße ~129). Ducken ist dafür nicht mehr nötig.

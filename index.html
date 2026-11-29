@@ -933,8 +933,8 @@ function addFork(L,a,b){ L.enemies.push({t:'fork',x:a+rand(0,Math.max(1,b-a-112)
 const WORKER_STEP=14;
 // Klickfee: wartet unsichtbar rechts, startet am rechten Bildrand und fliegt schnell nach links.
 // tief = Fußhöhe (überspringen), hoch = Kopfhöhe (ducken). Hitbox ohne Flügel und Stift.
-const FAIRY_SPEED=1.4, FAIRY_W=40, FAIRY_H=20, FAIRY_K=1.55; // gut 50 % größer gezeichnet (kein Bildpunkt geht verloren), Hitbox mitgewachsen, Höhe bleibt (Ducken)
-function makeFairy(e,high,dir=-1){ e.t='fairy'; e.high=high; e.dir=dir; e.w=FAIRY_W; e.h=FAIRY_H; e.y0=high?GY-64:GY-24; e.y=e.y0; e.vx=0; e.mode='wait'; e.a=e.x; e.b=e.x+e.w; e.alive=true; e.dead=0; return e; }
+const FAIRY_SPEED=1.4, FAIRY_W=40, FAIRY_H=20, FAIRY_HH=34, FAIRY_K=1.55; // hoch: 84–118 über dem Boden – stehend fliegt sie über Schraubi, jeder Sprung (Füße bis ~129) trifft sie; tief: 4–24, drüber oder drauf springen // gut 50 % größer gezeichnet (kein Bildpunkt geht verloren), Hitbox mitgewachsen, Höhe bleibt (Ducken)
+function makeFairy(e,high,dir=-1){ e.t='fairy'; e.high=high; e.dir=dir; e.w=FAIRY_W; e.h=FAIRY_H; e.y0=high?GY-118:GY-24; e.h=high?FAIRY_HH:FAIRY_H; e.y=e.y0; e.vx=0; e.mode='wait'; e.a=e.x; e.b=e.x+e.w; e.alive=true; e.dead=0; return e; }
 function addWorker(L,a,b,office){ if(b-a<120) return; const x=a+rand(0,b-a-42);
   // Bereich = das ganze Bodenstück, auf dem er steht (verfolgt Schraubi bis an den Rand, fällt aber nicht in Abgründe)
   const g=L.solids.find(s=>s.t==='ground'&&x>=s.x&&x<s.x+s.w); if(g){ a=Math.min(a,g.x+10); b=Math.max(b,g.x+g.w-10); }
@@ -1169,11 +1169,11 @@ function updateFuerst(B,dt,angry,cx,pc){
       L.cats.push({x:x0,y:y0,t:0,vx:clamp((tx-x0)/tf,-560,560),vy:(ty-y0-.5*1200*tf*tf)/tf}); } sfx('jump'); B.st='throwCat'; B.t=.45; }
   } else if(B.st==='throwCat'){ if(B.t<=0){ B.st='idle'; B.t=angry?1.0:1.9; } }
   else if(B.st==='windCamp'){
-    if(B.t<=0){ const n=3+(Math.random()<.5?1:0), hi0=Math.random()<.5; // Kampagne: 3–4 Klickfeen ab dem rechten Bildrand, abwechselnd hoch und tief
+    if(B.t<=0){ const n=B.rage?3:2, hi0=Math.random()<.5; // Kampagne: 2 Klickfeen, nach dem Rebranding 3, abwechselnd hoch und tief
       const ex=B.face<0?camX+W+20:camX-20-FAIRY_W; // Bildschirmrand hinter dem Fürsten: genug Zeit zum Reagieren
-      for(let k=0;k<n;k++){ const e=makeFairy({x:ex},(k%2===0)===hi0,B.face); e.mode='delay'; e.wt=k*.38; L.enemies.push(e); } // nacheinander, in Blickrichtung des Fürsten
+      for(let k=0;k<n;k++){ const e=makeFairy({x:ex},(k%2===0)===hi0,B.face); e.mode='delay'; e.wt=k*.38; e.camp=true; L.enemies.push(e); } // nacheinander, in Blickrichtung des Fürsten
       sfx('powerup'); B.st='camp'; B.t=.5; }
-  } else if(B.st==='camp'){ if(B.t<=0){ B.st='idle'; B.t=angry?1.1:2.0; } }
+  } else if(B.st==='camp'){ B.vx=0; if(B.t<=0&&!L.enemies.some(e=>e.camp&&e.alive)){ B.st='idle'; B.t=angry?1.1:2.0; } } // bleibt stehen, bis alle Feen der Kampagne vorbei sind
   else if(B.st==='rebrand'){ B.vx=0; if(B.t<=0){ B.st='idle'; B.t=.6; } }
   // Kataloge: Treffer kostet 100 Punkte (Streuverluste), Papierwolke beim Aufprall
   for(let i=L.cats.length-1;i>=0;i--){ const q=L.cats[i]; q.t+=dt; q.vy+=1200*dt; q.x+=q.vx*dt; q.y+=q.vy*dt;
@@ -1192,7 +1192,7 @@ function drawFuerst(B){
     ctx.globalAlpha=clamp(q.t/.35,0,1); ctx.drawImage(img,Math.round(q.x-w/2),Math.round(q.y-h/2),w,h); ctx.globalAlpha=1; }
   if(B.inv>0&&B.dead<0&&!(B.flashT>0)&&Math.floor(T*16)%2===0) return;
   const angry=B.hp<=B.maxhp/2, walk=B.ground&&Math.abs(B.vx)>15;
-  const fi=B.dead>=0?11:B.inv>.6?9:B.st==='windCat'?4:B.st==='throwCat'?5:B.st==='windCamp'?6:B.st==='camp'?7:B.st==='air'?8:B.st==='rebrand'?10:walk?FUERST_WALK[Math.floor(B.ph||0)%3]:angry?10:Math.floor(T*2.5)%2; // Laufzyklus 3 Bilder ohne Stehen-Bild dazwischen
+  const fi=B.dead>=0?11:B.inv>.6?9:B.st==='windCat'?4:B.st==='throwCat'?5:B.st==='windCamp'?6:B.st==='camp'?(B.t>0?7:Math.floor(T*2.5)%2):B.st==='air'?8:B.st==='rebrand'?10:walk?FUERST_WALK[Math.floor(B.ph||0)%3]:angry?10:Math.floor(T*2.5)%2; // Laufzyklus 3 Bilder ohne Stehen-Bild dazwischen
   const img=SPR.fuerst[fi]; if(!img||!ready(img)) return;
   ctx.save(); ctx.translate(Math.round(B.x+B.w/2)+(B.dead>=0?0:jit(B.flashT)),Math.round(B.y+B.h)); // Körpermitte, unten bündig (Besiegt-Bild: unterste Zeile auf dem Boden, kein Wackeln)
   if(B.dead>=0) ctx.globalAlpha=clamp(1-(B.dead-1)/.6,0,1);

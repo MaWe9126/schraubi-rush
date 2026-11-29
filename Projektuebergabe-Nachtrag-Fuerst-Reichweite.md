@@ -7,14 +7,14 @@
 - **Laufen:** Laufzyklus aus 3 Bildern ohne Stehen-Bild dazwischen, Bildwechsel nach Strecke (kein Rutschen, kein Tippeln).
 - **Kampf:** 14 Lebenspunkte (Draufspringen 2, Blitz 1), Wut-Phase ab der Hälfte.
   - *Katalogwurf:* Der Katalog fliegt im Bogen. Ein Treffer kostet 100 Punkte („Streuverluste!“).
-  - *Kampagnenstart:* 3–4 Klickfeen kommen nacheinander vom Bildschirmrand hinter dem Fürsten und fliegen in seine Blickrichtung, abwechselnd hoch und tief.
+  - *Kampagnenstart:* 2 Klickfeen, nach dem Rebranding 3, kommen nacheinander vom Bildschirmrand hinter dem Fürsten und fliegen in seine Blickrichtung, abwechselnd hoch und tief. Der Fürst bleibt stehen, bis sie vorbei sind.
   - *Wut-Phase:* einmal „Rebranding!“, danach greift er schneller an.
 - **Besiegt:** Er liegt sofort flach auf dem Boden, auch wenn er im Sprung getroffen wird (kein Fallen, kein Wackeln).
 - **Nach dem Sieg:** Es geht weiter mit dem normalen Zonenkreislauf ab Wareneingang.
 
 ## Klickfeen (Minions)
 - Erscheinen in allen Zonen, solange Fürst Reichweite der nächste Boss ist. Sie ersetzen dann Rostklumpen bzw. Eisblöcke.
-- Fliegen von rechts nach links mit 1,4-facher Weltgeschwindigkeit (auch im Bosskampf), tief (überspringen) oder hoch (ducken, am Handy überspringen). 40 % größer gezeichnet.
+- Fliegen von rechts nach links mit 1,4-facher Weltgeschwindigkeit (auch im Bosskampf), tief (drüber oder drauf springen) oder hoch (stehen bleiben: jeder Sprung führt mitten hinein). 40 % größer gezeichnet.
 - Beim Kampagnenstart kommen sie vom Bildschirmrand hinter dem Fürsten und fliegen in seine Blickrichtung.
 - Berührung kostet ein Leben. Draufspringen oder Blitz bringt +50 Punkte.
 
