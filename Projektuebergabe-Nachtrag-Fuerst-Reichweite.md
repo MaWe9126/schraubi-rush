@@ -30,4 +30,4 @@
 - Fürst Reichweite v2: weniger Details, kein Schal, keine Antenne, Kamera im Insta360-Stil, große Katalogtasche. 14 Bilder, neuer Laufzyklus mit 4 Phasen (Kontakt, Durchschwingen, Kontakt, Durchschwingen), Bildwechsel nach Weg 12, 37, 12, 37 Bildpunkte. Beim Katalogwurf zeigt der Fürst nur die leere Hand, der Katalog fliegt als eigenes Bild.
 - Klickfee v2: direkt in Spielgröße gezeichnet (Fliegen 74 px hoch), im Spiel 1:1 ohne Vergrößerung, Körper beim Flügelschlag ruhig.
 - Alle Bilder mit `fuerst2_cut.py` aus den Magnific-Originalen geschnitten. Spiellogik unverändert.
-
+- Flugbahnen ab 30.11.2026: Die tiefe Fee fliegt knapp über dem Boden (drüber oder drauf springen), die hohe entsprechend höher (stehend frei, jeder Sprung trifft; Draufspringen geht nur bei der tiefen).
