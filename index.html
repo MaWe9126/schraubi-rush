@@ -1184,7 +1184,7 @@ function updateFuerst(B,dt,angry,cx,pc){
 }
 const FUERST_K=1.1;
 // Laufzyklus v2: Kontakt, Durchschwingen, Kontakt, Durchschwingen. Bildwechsel nach Weg 12, 37, 12, 37 Bildpunkte (Kontakt kurz, Durchschwingen lang), ein Zyklus = 98 px = zwei Schritte
-const FUERST_WALK=[2,3,12,13], FUERST_WALK_PX=[12,37,12,37];
+const FUERST_WALK=[2,3,13,12], FUERST_WALK_PX=[12,37,37,12]; // 30.11.2026: Bild 13 und 14 getauscht (03 → 04 → 14 → 13), Weg je Bild nach Bildart (Kontakt 12, Durchschwingen 37)
 function fuerstWalkFrame(d){ const k=PXW*FUERST_K, cyc=98*k; let r=((d%cyc)+cyc)%cyc; for(let i=0;i<4;i++){ r-=FUERST_WALK_PX[i]*k; if(r<0) return FUERST_WALK[i]; } return FUERST_WALK[0]; } // Fürst Reichweite 10 % größer gezeichnet als Graf Kostula (soll einschüchtern), Hitbox mitgewachsen
 function drawFuerst(B){
   const cat=SPR.ffx.catalog;
