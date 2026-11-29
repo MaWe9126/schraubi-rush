@@ -80,3 +80,9 @@
 - **Kampagne:** Klickfeen starten wieder am Bildschirmrand, und zwar hinter dem Fürsten, und fliegen in seine Blickrichtung auf Schraubi zu (mehr Zeit zum Reagieren). Nacheinander im Abstand von 0,38 s.
 - **Klickfeen-Tempo:** auf dem Bildschirm 1,4 × Weltgeschwindigkeit (`FAIRY_SPEED`), im Bosskampf gleich schnell wie davor (Tempo beim Kampfstart gemerkt, `L.fightSp`).
 - **Kampagne und Flughöhen (29.11.2026, 2):** Fürst bleibt während der Kampagne stehen (erst Bild 7, dann Stehen/Atmen), bis alle Kampagnen-Feen (`e.camp`) weg sind. 2 Feen, nach dem Rebranding 3. Zwei Flughöhen überall (Spielwelt und Bosskampf): tief 4–24 über dem Boden (drüber oder drauf springen), hoch 84–118 (`FAIRY_HH` 34): stehend fliegt sie über Schraubi hinweg, jeder Sprung führt mitten hinein (voller Sprung hebt die Füße ~129). Ducken ist dafür nicht mehr nötig.
+
+### Stand 29.11.2026, abends: Fürst Reichweite v2 und Klickfee v2 (Paket v2, 21:25 Uhr)
+- **Neuschnitt:** `fuerst2_cut.py` aus dem Paket, aus den Magnific-Originalen (N2Kqe496D9, WDwgfYYcXe, jUtoAjDLD0, VXy7HXtMMU, LwmIiuiswO, 8aZilEzIrU, nVSsaTaYQD, tCARLEhmZJ); das Skript verkleinert selbst mit BOX auf 1024 px Breite, nur die Dateinamen in `SRC` angepasst. Ergebnis bis auf 1–3 px wie das Paket.
+- **`SPR.fuerst[0..13]`:** 14 Bilder, neu Index 13 = Laufen 4. Laufzyklus `FUERST_WALK=[2,3,12,13]`, Bildwechsel nach Weg `FUERST_WALK_PX=[12,37,12,37]` Bildpunkte (× 0,9 × 1,1), `fuerstWalkFrame(B.wd)`. Bild 5 (Katalogwurf) zeigt nur die leere Hand.
+- **`SPR.fairy[0..7]`:** in Spielgröße (Fliegen 01–04 auf gemeinsamer Leinwand 100 × 84), `FAIRY_K=1` (1:1). Bildmitte auf die Mitte der Flugbahn. Hinweis: Auf der tiefen Bahn (Mitte 14 über dem Boden) reichen Stift und Beine ca. 17 Einheiten unter die Bodenkante; Flügel bleiben oben.
+

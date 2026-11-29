@@ -25,3 +25,9 @@
 ## Boss-Reihenfolge
 - Drei Bosse: Rostbaron (Montage), Graf Kostula (Großraumbüro), Fürst Reichweite (Messestand).
 - Nie zweimal derselbe Boss hintereinander. Der nächste wird zufällig aus den beiden anderen gewählt.
+
+## Überarbeitete Fassung v2 (29.11.2026, 21:25 Uhr)
+- Fürst Reichweite v2: weniger Details, kein Schal, keine Antenne, Kamera im Insta360-Stil, große Katalogtasche. 14 Bilder, neuer Laufzyklus mit 4 Phasen (Kontakt, Durchschwingen, Kontakt, Durchschwingen), Bildwechsel nach Weg 12, 37, 12, 37 Bildpunkte. Beim Katalogwurf zeigt der Fürst nur die leere Hand, der Katalog fliegt als eigenes Bild.
+- Klickfee v2: direkt in Spielgröße gezeichnet (Fliegen 74 px hoch), im Spiel 1:1 ohne Vergrößerung, Körper beim Flügelschlag ruhig.
+- Alle Bilder mit `fuerst2_cut.py` aus den Magnific-Originalen geschnitten. Spiellogik unverändert.
+
