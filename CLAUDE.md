@@ -121,3 +121,9 @@
 - **Lande-Ton für Schraubi** (`landSound`) als Gegenstück zum Sprung, Lautstärke nach Fallhöhe.
 - **Power-up eingesammelt:** „Wahoo!“-artige Retro-Stimme (`wahooSound`, zwei Silben über Formant-Filter) plus das bisherige Arpeggio.
 - **Säule:** wieder das bisherige, schmale Bild (52 × 522) statt der neuen 103 px breiten Fassung.
+
+### Stand 03.12.2026, Töne (2) und Beschwörung
+- **„Wahoo!“ gestrichen:** Power-ups wieder nur mit dem bisherigen Arpeggio (`powerupSound`).
+- **Checkpoint-Ton „Check!“** (`checkSound`): zwei kurze, helle Rechteck-Töne aufwärts mit kleinem Echo. „TEMPO STEIGT!“ behält den alten `cp`-Ton.
+- **Düsen von Fürst Reichweite:** Lautstärke .005, nur beim Gehen (tatsächliche Bewegung) und Springen, blendet in ca. 0,1 s aus. Fehler behoben: das Flattern hing am Ausgang und war deshalb auch im Stand noch hörbar.
+- **Beschwörung kürzer:** Fürst steht nach der Beschwörung nur noch, bis die letzte Fee losgeflogen ist (2 Feen 1,1 s, 3 Feen 1,8 s), dann 0,5 s Idle und weiter.

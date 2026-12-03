@@ -636,10 +636,11 @@ function makeLoop(kind){
     for(const [f,type,v] of [[55,'sawtooth',.5],[55.7,'sawtooth',.4],[110,'sine',.35]]){ const o=AC.createOscillator(), g=AC.createGain(); o.type=type; o.frequency.value=f; g.gain.value=v; o.connect(g); g.connect(lp); o.start(); nodes.push(o); }
     const lfo=AC.createOscillator(), lg=AC.createGain(); lfo.frequency.value=3.2; lg.gain.value=.35; lfo.connect(lg); lg.connect(out.gain); lfo.start(); nodes.push(lfo);
   } else if(kind==='jet'){ // Fürst Reichweite: Düsen beim Schweben und Springen (Rauschen mit tiefem Brummen)
-    const lp=AC.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=1100; lp.connect(out);
+    const mod=AC.createGain(); mod.gain.value=.75; mod.connect(out); // Flattern auf einer inneren Stufe: beim Ausblenden ist der Ton wirklich still
+    const lp=AC.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=1100; lp.connect(mod);
     const n=AC.createBufferSource(), ng=AC.createGain(); n.buffer=noiseBuf(); n.loop=true; ng.gain.value=.9; n.connect(ng); ng.connect(lp); n.start(); nodes.push(n);
     const o=AC.createOscillator(), og=AC.createGain(); o.type='sawtooth'; o.frequency.value=72; og.gain.value=.35; o.connect(og); og.connect(lp); o.start(); nodes.push(o);
-    const lfo=AC.createOscillator(), lg=AC.createGain(); lfo.frequency.value=17; lg.gain.value=.25; lfo.connect(lg); lg.connect(out.gain); lfo.start(); nodes.push(lfo);
+    const lfo=AC.createOscillator(), lg=AC.createGain(); lfo.frequency.value=17; lg.gain.value=.25; lfo.connect(lg); lg.connect(mod.gain); lfo.start(); nodes.push(lfo);
   } else {
     const bp=AC.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=1800; bp.Q.value=.8; bp.connect(out);
     const o=AC.createOscillator(), og=AC.createGain(); o.type='sawtooth'; o.frequency.value=120; og.gain.value=.6; o.connect(og); og.connect(bp); o.start(); nodes.push(o);
@@ -647,16 +648,16 @@ function makeLoop(kind){
     const n=AC.createBufferSource(), hp=AC.createBiquadFilter(), ng=AC.createGain(); n.buffer=noiseBuf(); n.loop=true; hp.type='highpass'; hp.frequency.value=4000; ng.gain.value=.35; n.connect(hp); hp.connect(ng); ng.connect(out); n.start(); nodes.push(n);
     const lfo=AC.createOscillator(), lg=AC.createGain(); lfo.type='square'; lfo.frequency.value=13; lg.gain.value=.25; lfo.connect(lg); lg.connect(out.gain); lfo.start(); nodes.push(lfo);
   }
-  return {out,nodes,vol:kind==='shield'?.08:kind==='jet'?.014:.011}; // Schild wie freigegeben, MTCON-Sirren leiser (klingt sonst lauter als das Schild)
+  return {out,nodes,vol:kind==='shield'?.08:kind==='jet'?.005:.011}; // Schild wie freigegeben, MTCON-Sirren leiser (klingt sonst lauter als das Schild)
 }
 function updateLoops(){
   if(!AC) return;
-  const B=L&&L.boss, jet=!!(B&&B.kind==='fuerst'&&B.dead<0&&(B.st==='walk'||B.st==='jump'));
+  const B=L&&L.boss, jet=!!(B&&B.kind==='fuerst'&&B.dead<0&&((B.st==='walk'&&Math.abs(B.vx)>5)||B.st==='jump'));
   const want={shield:state==='play'&&P&&P.power>0, buzz:state==='play'&&P&&P.attack>0, jet:state==='play'&&jet};
   for(const k of ['shield','buzz','jet']){ const on=want[k]&&!muted;
     if(on&&!Loops[k]){ try{ Loops[k]=makeLoop(k); }catch(e){ continue; } }
     const L2=Loops[k]; if(!L2) continue;
-    L2.out.gain.setTargetAtTime(on?L2.vol:0,AC.currentTime,.08);
+    L2.out.gain.setTargetAtTime(on?L2.vol:0,AC.currentTime,k==='jet'?.03:.08);
     if(!on&&!L2.stopAt) L2.stopAt=AC.currentTime+.5;
     if(on) L2.stopAt=0;
     if(L2.stopAt&&AC.currentTime>L2.stopAt){ L2.nodes.forEach(n=>{ try{ n.stop(); }catch(e){} }); L2.out.disconnect(); delete Loops[k]; } }
@@ -681,17 +682,10 @@ function bossSound(kind){ const t=AC.currentTime, out=AC.createGain(); out.conne
   else if(kind==='summon'){ out.gain.value=.2; [523,659,784,1047,1319,1568].forEach((f,i)=>{ tone('triangle',f,f*1.02,.8,.22,t+i*.06); tone('square',f*2,f*2,.12,.12,t+i*.06+.03); }); noise('highpass',6000,9000,.5,.3,.5); } // Beschwörung: Zauber-Glitzern
   else { out.gain.value=.38; noise('lowpass',1400,180,.8,.9,.2); tone('sine',180,60,.6,.16); } // Aufprall der Wurfgeschosse
 }
-// „Wahoo!“ beim Einsammeln eines Power-ups: zwei Silben aus Retro-Stimme (Sägezahn durch zwei Formant-Filter): „Wa“ steigt, „hoo“ springt hoch und fällt
-function wahooSound(){ const t=AC.currentTime, out=AC.createGain(); out.gain.value=.5; out.connect(AC.destination);
-  const syl=(t0,d,p,f1,f2,v)=>{ const o=AC.createOscillator(), vib=AC.createOscillator(), vg=AC.createGain(), g=AC.createGain(); o.type='sawtooth';
-    o.frequency.setValueAtTime(p[0],t0); o.frequency.linearRampToValueAtTime(p[1],t0+d*.45); o.frequency.exponentialRampToValueAtTime(p[2],t0+d);
-    vib.frequency.value=7; vg.gain.value=p[1]*.025; vib.connect(vg); vg.connect(o.frequency);
-    g.gain.setValueAtTime(.0001,t0); g.gain.exponentialRampToValueAtTime(v,t0+.03); g.gain.setValueAtTime(v,t0+d*.6); g.gain.exponentialRampToValueAtTime(.001,t0+d);
-    for(const [fa,fb,q,a] of [[f1[0],f1[1],6,1],[f2[0],f2[1],8,.6]]){ const bp=AC.createBiquadFilter(), ag=AC.createGain(); bp.type='bandpass'; bp.Q.value=q; bp.frequency.setValueAtTime(fa,t0); bp.frequency.linearRampToValueAtTime(fb,t0+d*.5); ag.gain.value=a*3; o.connect(bp); bp.connect(ag); ag.connect(g); }
-    g.connect(out); o.start(t0); vib.start(t0); o.stop(t0+d+.02); vib.stop(t0+d+.02); };
-  syl(t,.17,[300,400,420],[320,780],[650,1250],.9); // „Wa“
-  { const src=AC.createBufferSource(), hp=AC.createBiquadFilter(), g=AC.createGain(); src.buffer=noiseBuf(); hp.type='highpass'; hp.frequency.value=1500; g.gain.setValueAtTime(.0001,t+.17); g.gain.exponentialRampToValueAtTime(.25,t+.19); g.gain.exponentialRampToValueAtTime(.001,t+.24); src.connect(hp); hp.connect(g); g.connect(out); src.start(t+.17); src.stop(t+.25); } // „h“
-  syl(t+.2,.38,[560,720,470],[340,300],[900,750],1); } // „hoo“
+// Checkpoint erreicht: heller Bestätigungston „Check!“ – zwei kurze Rechteck-Töne aufwärts mit kleinem Echo
+function checkSound(){ const t=AC.currentTime, out=AC.createGain(); out.gain.value=.13; out.connect(AC.destination);
+  [[1319,0,.07],[1760,.08,.16],[1760,.27,.1]].forEach(([f,d,len],i)=>{ const o=AC.createOscillator(), g=AC.createGain(), v=i===2?.25:1; o.type='square'; o.frequency.setValueAtTime(f,t+d);
+    g.gain.setValueAtTime(.0001,t); g.gain.setValueAtTime(v,t+d); g.gain.exponentialRampToValueAtTime(.001,t+d+len); o.connect(g); g.connect(out); o.start(t+d); o.stop(t+d+len+.02); }); }
 // Schritte der Minions (dezent): Rostklumpen schmatzt, Eiswürfel klirrt, Marketing-Fee flattert, Mitarbeiter tritt auf
 function stepSound(kind,v){ const t=AC.currentTime, out=AC.createGain(); out.gain.value=v; out.connect(AC.destination);
   const nz=(type,f0,f1,q,d,a=1)=>{ const src=AC.createBufferSource(), f=AC.createBiquadFilter(), g=AC.createGain(); src.buffer=noiseBuf(); f.type=type; f.Q.value=q; f.frequency.setValueAtTime(f0,t); f.frequency.exponentialRampToValueAtTime(f1,t+d);
@@ -721,6 +715,7 @@ function wroaSound(kind){ const t=AC.currentTime, out=AC.createGain(), base=kind
   ng.gain.setValueAtTime(.0001,t); ng.gain.exponentialRampToValueAtTime(.35,t+.05); ng.gain.exponentialRampToValueAtTime(.001,t+.7); src.connect(bp); bp.connect(ng); ng.connect(out); src.start(t); src.stop(t+.72); }
 function sfx(n){
   if(!AC || muted) return;
+  if(n==='check'){ try{ checkSound(); }catch(e){} return; }
   if(n.startsWith('boss_')){ try{ bossSound(n.slice(5)); }catch(e){} return; }
   if(n==='kaching'){ try{ kachingSound(); }catch(e){} return; }
   if(n.startsWith('wroa')){ try{ wroaSound(n.slice(5)); }catch(e){} return; }
@@ -731,7 +726,6 @@ function sfx(n){
   if(n==='icy'||n==='icySnow'){ try{ icySound(n==='icySnow'); }catch(e){} return; }
   if(n==='crush'||n==='crushIce'){ try{ crushSound(n==='crushIce'); }catch(e){} return; }
   if(n==='powerup'){ try{ powerupSound(); }catch(e){} return; }
-  if(n==='wahoo'){ try{ wahooSound(); powerupSound(); }catch(e){} return; }
   if(n==='nut'||n==='coinG'){ try{ coinSound(n==='coinG'); }catch(e){} return; }
   try{
     const o=AC.createOscillator(), g=AC.createGain(); o.connect(g); g.connect(AC.destination);
@@ -1320,8 +1314,8 @@ function updateBoss(dt){
     case 'summon': if(B.t<=0){ if(B.ph===0){ B.ph=1; B.t=.5; const n=B.rage?3:2, hi0=Math.random()<.5; // Beschwörung: 2 Klickfeen, im Wutmodus 3, abwechselnd hoch und tief
         const ex=B.face<0?camX+W+20:camX-20-FAIRY_W; // vom Bildschirmrand hinter dem Fürsten, in seine Blickrichtung
         for(let k=0;k<n;k++){ const e=makeFairy({x:ex},(k%2===0)===hi0,B.face); e.mode='delay'; e.wt=k*SUMMON_GAP; e.camp=true; L.enemies.push(e); } sfx('boss_summon'); }
-      else if(B.ph===1){ B.ph=2; } } // danach bleibt er stehen (Idle), bis alle Feen vorbei sind
-      if(B.ph===2&&!L.enemies.some(e=>e.camp&&e.alive)) bossIdle(B,angry?.9:1.6,'walk'); break;
+      else if(B.ph===1){ B.ph=2; B.t=((B.rage?3:2)-1)*SUMMON_GAP+.3; } } // danach kurz stehen, bis die letzte Fee losgeflogen ist
+      if(B.ph===2&&(B.t<=0||!L.enemies.some(e=>e.camp&&e.alive))) bossIdle(B,.5,'walk'); break;
     case 'rage': B.vx=0; if(B.t<=0) bossIdle(B,.4,'walk'); break;
   }
   // Kontakt mit Schraubi
@@ -1868,16 +1862,16 @@ function update(dt){
       const NV={nut:[10,COIN_SILVER],nutB:[25,COIN_SILVER],nutG:[50,COIN_GOLD]};
       if(it.t==='nutG'||it.t==='mtorb'||it.t==='tldot'||it.t==='cal'||it.t==='heart') P.collectT=.3;
       if(NV[it.t]){ const [v,c]=NV[it.t]; score+=v; sfx(it.t==='nutG'?'coinG':'nut'); addText(it.x,it.y-14,'+'+v,c); burst(it.x,it.y,c,it.t==='nutG'?12:6,120); }
-      else if(it.t==='cal'){ score+=50; P.slow=SLOW_DUR; sfx('wahoo'); if(inTut()) addText(it.x,it.y-18,'Zeitmanagement!',TXT.cal); burst(it.x,it.y,'#dce342',18,240); }
-      else if(it.t==='heart'){ if(lives<LIVES_MAX) lives++; else score+=100; sfx('wahoo'); if(inTut()) addText(it.x,it.y-18,'Support!',TXT.heart); burst(it.x,it.y,RED,18,240); }
-      else if(it.t==='mtorb'){ score+=50; P.attack=10; P.shotCd=0; sfx('wahoo'); if(inTut()) addText(it.x,it.y-18,'Powerelement!',TXT.mt); burst(it.x,it.y,'#F2C200',18,240); }
-      else { score+=50; P.power=7; sfx('wahoo'); if(inTut()) addText(it.x,it.y-18,'Schraubensicherung!',TXT.tl); burst(it.x,it.y,TL_BLUE,18,240); }
+      else if(it.t==='cal'){ score+=50; P.slow=SLOW_DUR; sfx('powerup'); if(inTut()) addText(it.x,it.y-18,'Zeitmanagement!',TXT.cal); burst(it.x,it.y,'#dce342',18,240); }
+      else if(it.t==='heart'){ if(lives<LIVES_MAX) lives++; else score+=100; sfx('powerup'); if(inTut()) addText(it.x,it.y-18,'Support!',TXT.heart); burst(it.x,it.y,RED,18,240); }
+      else if(it.t==='mtorb'){ score+=50; P.attack=10; P.shotCd=0; sfx('powerup'); if(inTut()) addText(it.x,it.y-18,'Powerelement!',TXT.mt); burst(it.x,it.y,'#F2C200',18,240); }
+      else { score+=50; P.power=7; sfx('powerup'); if(inTut()) addText(it.x,it.y-18,'Schraubensicherung!',TXT.tl); burst(it.x,it.y,TL_BLUE,18,240); }
     }
   }
 
   // checkpoints
   for(const c of L.cps){
-    if(!c.on&&P.x>c.x+60){ c.on=true; P.cleanT=.4; respawn={x:c.x,y:GY-PH-1}; sfx('cp'); if(inTut()) addText(c.x+70,GY-112,'Prozesssicher!',TXT.cp); P.rust=0; }
+    if(!c.on&&P.x>c.x+60){ c.on=true; P.cleanT=.4; respawn={x:c.x,y:GY-PH-1}; sfx('check'); if(inTut()) addText(c.x+70,GY-112,'Prozesssicher!',TXT.cp); P.rust=0; }
   }
 
 
