@@ -635,6 +635,11 @@ function makeLoop(kind){
     const lp=AC.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=320; lp.connect(out);
     for(const [f,type,v] of [[55,'sawtooth',.5],[55.7,'sawtooth',.4],[110,'sine',.35]]){ const o=AC.createOscillator(), g=AC.createGain(); o.type=type; o.frequency.value=f; g.gain.value=v; o.connect(g); g.connect(lp); o.start(); nodes.push(o); }
     const lfo=AC.createOscillator(), lg=AC.createGain(); lfo.frequency.value=3.2; lg.gain.value=.35; lfo.connect(lg); lg.connect(out.gain); lfo.start(); nodes.push(lfo);
+  } else if(kind==='jet'){ // Fürst Reichweite: Düsen beim Schweben und Springen (Rauschen mit tiefem Brummen)
+    const lp=AC.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=1100; lp.connect(out);
+    const n=AC.createBufferSource(), ng=AC.createGain(); n.buffer=noiseBuf(); n.loop=true; ng.gain.value=.9; n.connect(ng); ng.connect(lp); n.start(); nodes.push(n);
+    const o=AC.createOscillator(), og=AC.createGain(); o.type='sawtooth'; o.frequency.value=72; og.gain.value=.35; o.connect(og); og.connect(lp); o.start(); nodes.push(o);
+    const lfo=AC.createOscillator(), lg=AC.createGain(); lfo.frequency.value=17; lg.gain.value=.25; lfo.connect(lg); lg.connect(out.gain); lfo.start(); nodes.push(lfo);
   } else {
     const bp=AC.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=1800; bp.Q.value=.8; bp.connect(out);
     const o=AC.createOscillator(), og=AC.createGain(); o.type='sawtooth'; o.frequency.value=120; og.gain.value=.6; o.connect(og); og.connect(bp); o.start(); nodes.push(o);
@@ -642,12 +647,13 @@ function makeLoop(kind){
     const n=AC.createBufferSource(), hp=AC.createBiquadFilter(), ng=AC.createGain(); n.buffer=noiseBuf(); n.loop=true; hp.type='highpass'; hp.frequency.value=4000; ng.gain.value=.35; n.connect(hp); hp.connect(ng); ng.connect(out); n.start(); nodes.push(n);
     const lfo=AC.createOscillator(), lg=AC.createGain(); lfo.type='square'; lfo.frequency.value=13; lg.gain.value=.25; lfo.connect(lg); lg.connect(out.gain); lfo.start(); nodes.push(lfo);
   }
-  return {out,nodes,vol:kind==='shield'?.08:.011}; // Schild wie freigegeben, MTCON-Sirren leiser (klingt sonst lauter als das Schild)
+  return {out,nodes,vol:kind==='shield'?.08:kind==='jet'?.06:.011}; // Schild wie freigegeben, MTCON-Sirren leiser (klingt sonst lauter als das Schild)
 }
 function updateLoops(){
   if(!AC) return;
-  const want={shield:state==='play'&&P&&P.power>0, buzz:state==='play'&&P&&P.attack>0};
-  for(const k of ['shield','buzz']){ const on=want[k]&&!muted;
+  const B=L&&L.boss, jet=!!(B&&B.kind==='fuerst'&&B.dead<0&&(B.st==='walk'||B.st==='jump'));
+  const want={shield:state==='play'&&P&&P.power>0, buzz:state==='play'&&P&&P.attack>0, jet:state==='play'&&jet};
+  for(const k of ['shield','buzz','jet']){ const on=want[k]&&!muted;
     if(on&&!Loops[k]){ try{ Loops[k]=makeLoop(k); }catch(e){ continue; } }
     const L2=Loops[k]; if(!L2) continue;
     L2.out.gain.setTargetAtTime(on?L2.vol:0,AC.currentTime,.08);
@@ -656,6 +662,19 @@ function updateLoops(){
     if(L2.stopAt&&AC.currentTime>L2.stopAt){ L2.nodes.forEach(n=>{ try{ n.stop(); }catch(e){} }); L2.out.disconnect(); delete Loops[k]; } }
 }
 // Kassen-Sound „ka-tching“ (SmartBin-Bonus): kurzer Klack, dann zwei helle Glöckchen, 8-Bit-Rechteck
+const BIN_SQ=.3;
+// Boss-Sounddesign (einheitlich für alle Bosse): Wurf, Beam (Woosh), Beschwörung (Zauber), Aufprall der Wurfgeschosse
+function bossSound(kind){ const t=AC.currentTime, out=AC.createGain(); out.connect(AC.destination);
+  const noise=(type,f0,f1,q,v,d,t0=t)=>{ const src=AC.createBufferSource(), f=AC.createBiquadFilter(), g=AC.createGain(); src.buffer=noiseBuf(); src.loop=true; f.type=type; f.Q.value=q;
+    f.frequency.setValueAtTime(f0,t0); f.frequency.exponentialRampToValueAtTime(f1,t0+d); g.gain.setValueAtTime(.0001,t0); g.gain.exponentialRampToValueAtTime(v,t0+d*.25); g.gain.exponentialRampToValueAtTime(.001,t0+d);
+    src.connect(f); f.connect(g); g.connect(out); src.start(t0); src.stop(t0+d+.02); };
+  const tone=(type,f0,f1,v,d,t0=t)=>{ const o=AC.createOscillator(), g=AC.createGain(); o.type=type; o.frequency.setValueAtTime(f0,t0); o.frequency.exponentialRampToValueAtTime(f1,t0+d);
+    g.gain.setValueAtTime(v,t0); g.gain.exponentialRampToValueAtTime(.001,t0+d); o.connect(g); g.connect(out); o.start(t0); o.stop(t0+d+.02); };
+  if(kind==='throw'){ out.gain.value=.16; noise('bandpass',600,2400,1.2,.8,.16); tone('square',260,520,.25,.1); } // Wurf: kurzes Ausholen-Zischen
+  else if(kind==='beam'){ out.gain.value=.2; noise('bandpass',3200,380,1.6,.9,.5); noise('lowpass',900,200,.7,.6,.45,t+.04); } // Beam: Woosh
+  else if(kind==='summon'){ out.gain.value=.08; [523,659,784,1047,1319,1568].forEach((f,i)=>{ tone('triangle',f,f*1.02,.8,.22,t+i*.06); tone('square',f*2,f*2,.12,.12,t+i*.06+.03); }); noise('highpass',6000,9000,.5,.3,.5); } // Beschwörung: Zauber-Glitzern
+  else { out.gain.value=.15; noise('lowpass',1400,180,.8,.9,.2); tone('sine',180,60,.6,.16); } // Aufprall der Wurfgeschosse
+}
 function kachingSound(){ const t=AC.currentTime, out=AC.createGain(); out.gain.value=.09; out.connect(AC.destination);
   { const src=AC.createBufferSource(), hp=AC.createBiquadFilter(), g=AC.createGain(); src.buffer=noiseBuf(); hp.type='highpass'; hp.frequency.value=1800; g.gain.setValueAtTime(.9,t); g.gain.exponentialRampToValueAtTime(.001,t+.06); src.connect(hp); hp.connect(g); g.connect(out); src.start(t); src.stop(t+.07); }
   [[1975,.07],[2637,.07],[3951,.16]].forEach(([f,d],i)=>{ const o=AC.createOscillator(), g=AC.createGain(), s0=t+.07+i*.06; o.type='square'; o.frequency.setValueAtTime(f,s0);
@@ -671,6 +690,7 @@ function wroaSound(kind){ const t=AC.currentTime, out=AC.createGain(), base=kind
   ng.gain.setValueAtTime(.0001,t); ng.gain.exponentialRampToValueAtTime(.35,t+.05); ng.gain.exponentialRampToValueAtTime(.001,t+.7); src.connect(bp); bp.connect(ng); ng.connect(out); src.start(t); src.stop(t+.72); }
 function sfx(n){
   if(!AC || muted) return;
+  if(n.startsWith('boss_')){ try{ bossSound(n.slice(5)); }catch(e){} return; }
   if(n==='kaching'){ try{ kachingSound(); }catch(e){} return; }
   if(n.startsWith('wroa')){ try{ wroaSound(n.slice(5)); }catch(e){} return; }
   if(n==='ouch'){ try{ ouchSound(); }catch(e){} return; }
@@ -1163,43 +1183,44 @@ const BDEF={
   kostula:{w:76, h:112,k:1,  walk:60,walkR:110,step:26,jump:-760,style:'ice', atk:[['beam',.42],['throw',.4],['jump',.18]],nThrow:[2,3]},
   fuerst: {w:84, h:123,k:1.1,walk:86,walkR:120,step:22,jump:-760,style:'info',atk:[['throw',.45],['summon',.35],['jump',.2]],nThrow:[1,2]}
 };
+const BEAM_K=2, BEAM_W=64*.9*BEAM_K, BEAM_HAND=63; // Eis-Beam doppelt so groß gezeichnet, Hitbox 80 × 16
 const BOSS_IDLE_PRE=.3, SUMMON_GAP=.76; // kurzes Idle vor jedem Angriff und nach jedem Gehen · Abstand der beschworenen Klickfeen (doppelt wie bisher)
 const THROW_T={rost:[.55,.4],kostula:[.5,.4],fuerst:[.3,.25,.4]}; // Dauer je Wurfbild, das letzte Bild ist der Abwurf
 function pickAtk(D){ let r=Math.random(); for(const [a,w] of D.atk){ if((r-=w)<0) return a; } return D.atk[0][0]; }
 function bossIdle(B,t,next){ B.st='idle'; B.t=t; B.next=next; B.vx=0; B.ph=0; }
 function bossAttack(B,angry,cx,pc){
   const D=BDEF[B.kind], a=pickAtk(D); B.vx=0; B.ph=0;
-  if(a==='throw'){ B.st='throw'; B.t=THROW_T[B.kind][0]; if(B.kind==='rost') sfx('rustGurgle'); }
-  else if(a==='beam'){ B.st='beam'; B.t=.65; B.beamHigh=!isTouch&&Math.random()<.5; }
+  if(a==='throw'){ B.st='throw'; B.t=THROW_T[B.kind][0]; }
+  else if(a==='beam'){ B.st='beam'; B.t=.65; }
   else if(a==='summon'){ B.st='summon'; B.t=.6; }
-  else { B.st='jump'; B.ground=false; B.vy=D.jump; B.vx=clamp((pc-cx)/.85,-420,420); sfx(B.kind==='rost'?'rustJump':'jump'); }
+  else { B.st='jump'; B.ground=false; B.vy=D.jump; B.vx=clamp((pc-cx)/.85,-420,420); sfx('rustJump'); } // Absprung: für alle Bosse gleich
 }
 function bossRelease(B,angry,cx,pc){ // Wurf: Rostkugeln (Korrosion), Schneebälle (Versteckte Kosten), Kataloge (Streuverluste)
   const D=BDEF[B.kind], n=D.nThrow[angry?1:0], kind=B.kind==='rost'?'rost':B.kind==='kostula'?'snow':'cat';
   for(let k=0;k<n;k++){ const x0=cx+B.face*50, y0=B.y+40, tf=rand(.72,1.02)+k*.14, tx=pc+rand(-30,30), ty=P.y+P.h*.5;
     L.bproj.push({k:kind,x:x0,y:y0,t:0,vx:clamp((tx-x0)/tf,-560,560),vy:(ty-y0-.5*1200*tf*tf)/tf}); }
-  sfx(B.kind==='rost'?'rustSpit':B.kind==='kostula'?'icySnow':'jump');
+  sfx('boss_throw'); // Wurf: für alle Bosse gleich
 }
 function bossPuff(img,x,y,d,bottom){ L.bpuffs.push({img,x,y,t:d,d,bottom:!!bottom}); }
 function updateBossProj(dt){
   const F=SPR.bfx;
   for(let i=L.bproj.length-1;i>=0;i--){ const q=L.bproj[i]; q.t+=dt; q.vy+=1200*dt; q.x+=q.vx*dt; q.y+=q.vy*dt;
     if(overlap(hurtBox(P),{x:q.x-10,y:q.y-10,w:20,h:20})){ L.bproj.splice(i,1);
-      if(q.k==='rost'){ splash(q.x,q.y); bossPuff(F.rostSplash,q.x,q.y,.3); corrode(); if(state!=='play') return; continue; }
-      if(q.k==='snow'){ burst(q.x,q.y,'#ffffff',8,200); bossPuff(F.kosSnowHit,q.x,q.y,.3); sfx('icy'); }
-      else bossPuff(F.papers,q.x,q.y,.35);
+      if(q.k==='rost'){ splash(q.x,q.y); bossPuff(F.rostSplash,q.x,q.y,.3); sfx('boss_impact'); corrode(); if(state!=='play') return; continue; }
+      sfx('boss_impact'); if(q.k==='snow'){ burst(q.x,q.y,'#ffffff',8,200); bossPuff(F.kosSnowHit,q.x,q.y,.3); }
+      else bossPuff(F.papers,q.x,q.y,.3);
       if(P.power<=0){ buzz(50); P.flashT=FLASH; const snow=q.k==='snow', loss=Math.min(score,snow?200:100); score-=loss; // Schneeball −200, Katalog −100 Punkte
         if(snow) addText(P.x+P.w/2,P.y-30,'Versteckte Kosten!',TXT.snow); else addText(P.x+P.w/2,P.y-30,'Streuverluste!',TXT.std,true);
         if(loss) addText(P.x+P.w/2+50,P.y-6,'-'+loss,'#ff6b74'); sfx('hit'); }
       continue; }
     const fl=surfaceBelow(q.x,q.y-12);
-    if(q.y>=fl-6){ L.bproj.splice(i,1);
+    if(q.y>=fl-6){ L.bproj.splice(i,1); sfx('boss_impact'); // Aufprall: gleicher Ton für alle Bosse
       if(q.k==='rost'){ splash(q.x,fl-4); bossPuff(F.rostSplash,q.x,fl,.3,true); }
-      else if(q.k==='snow'){ burst(q.x,fl-6,'#ffffff',6,140); bossPuff(F.kosSnowHit,q.x,fl,.3,true); sfx('icy'); }
-      else { bossPuff(F.papers,q.x,fl,.35,true); sfx('stomp'); } } }
+      else if(q.k==='snow'){ burst(q.x,fl-6,'#ffffff',6,140); bossPuff(F.kosSnowHit,q.x,fl,.3,true); }
+      else bossPuff(F.papers,q.x,fl,.3,true); } }
   // Eis-Beam (Graf Kostula): friert ein, zerspringt an der Arenawand
   for(let i=L.shards.length-1;i>=0;i--){ const q=L.shards[i]; q.x+=q.vx*dt; q.y+=(q.ty-q.y)*Math.min(1,dt*14);
-    if(overlap(hurtBox(P),{x:q.x-15,y:q.y-7,w:30,h:14})&&P.power<=0&&P.inv<=0&&!(P.frozen>0)){ L.shards.splice(i,1); shatter(q.x,q.y); freezePlayer(); continue; }
+    if(overlap(hurtBox(P),{x:q.x-40,y:q.y-8,w:80,h:16})&&P.power<=0&&P.inv<=0&&!(P.frozen>0)){ L.shards.splice(i,1); shatter(q.x,q.y); freezePlayer(); continue; }
     if(q.x<L.arenaX+8||q.x>L.arenaX+AW-8){ shatter(q.x,q.y); L.shards.splice(i,1); } }
   for(let i=L.bpuffs.length-1;i>=0;i--){ L.bpuffs[i].t-=dt; if(L.bpuffs[i].t<=0) L.bpuffs.splice(i,1); }
 }
@@ -1245,7 +1266,7 @@ function updateBoss(dt){
   B.vy+=2000*dt; B.y+=B.vy*dt;
   const wasAir=!B.ground; B.ground=false;
   const land=y=>{ B.y=y-B.h; B.vy=0; B.ground=true;
-    if(wasAir&&B.st==='jump'){ shake=.4; sfx(B.kind==='rost'?'rustSlam':'clank'); burst(cx,y-2,'#9aa2aa',12,200); bossIdle(B,angry?.9:1.6,'walk'); } }; // Landung: Spielwelt zittert
+    if(wasAir&&B.st==='jump'){ shake=.4; sfx('rustSlam'); /* Landung: dumpfer Knall, für alle gleich */ burst(cx,y-2,'#9aa2aa',12,200); bossIdle(B,angry?.9:1.6,'walk'); } }; // Landung: Spielwelt zittert
   for(const pl of L.solids){
     if(!pl.bossPlat||B.vy<0) continue;
     if(cx>pl.x&&cx<pl.x+pl.w&&prevB<=pl.y+1&&B.y+B.h>=pl.y){ land(pl.y); break; }
@@ -1261,12 +1282,12 @@ function updateBoss(dt){
     case 'idle': B.vx=0; if(B.t<=0&&B.ground){ if(B.next==='atk') bossAttack(B,angry,cx,pc); else { B.st='walk'; B.t=rand(.9,1.7)*(angry?.75:1); } } break;
     case 'walk': B.vx=B.face*(angry?D.walkR:D.walk); if(B.t<=0||Math.abs(pc-cx)<B.w*.5+50) bossIdle(B,BOSS_IDLE_PRE,'atk'); break; // vor dem Angriff kurz Idle
     case 'throw': { const tt=THROW_T[B.kind]; if(B.t<=0){ if(B.ph<tt.length-1){ B.ph++; B.t=tt[B.ph]; if(B.ph===tt.length-1) bossRelease(B,angry,cx,pc); } else bossIdle(B,angry?.9:1.6,'walk'); } break; }
-    case 'beam': if(B.t<=0){ if(B.ph===0){ B.ph=1; B.t=.45; // Eis-Beam von der Hand: hoch = ducken, tief = springen
-        const hi=B.beamHigh, hx=cx+B.face*(hi?44:50), hy=GY-(hi?72:16); L.shards.push({x:hx,y:hy,ty:hi?GY-52:GY-14,vx:B.face*(angry?640:520),dir:B.face}); sfx('icy'); }
+    case 'beam': if(B.t<=0){ if(B.ph===0){ B.ph=1; B.t=.45; // Eis-Beam aus der ausgestreckten Hand (Bild Beamangriff 2: Hand ca. 63 über dem Boden), immer auf dieser Höhe: springen oder ducken
+        const hy=B.y+B.h-BEAM_HAND; L.shards.push({x:cx+B.face*(60+BEAM_W/2-10),y:hy,ty:hy,vx:B.face*(angry?640:520),dir:B.face}); sfx('boss_beam'); }
       else bossIdle(B,angry?.9:1.7,'walk'); } break;
     case 'summon': if(B.t<=0){ if(B.ph===0){ B.ph=1; B.t=.5; const n=B.rage?3:2, hi0=Math.random()<.5; // Beschwörung: 2 Klickfeen, im Wutmodus 3, abwechselnd hoch und tief
         const ex=B.face<0?camX+W+20:camX-20-FAIRY_W; // vom Bildschirmrand hinter dem Fürsten, in seine Blickrichtung
-        for(let k=0;k<n;k++){ const e=makeFairy({x:ex},(k%2===0)===hi0,B.face); e.mode='delay'; e.wt=k*SUMMON_GAP; e.camp=true; L.enemies.push(e); } sfx('powerup'); }
+        for(let k=0;k<n;k++){ const e=makeFairy({x:ex},(k%2===0)===hi0,B.face); e.mode='delay'; e.wt=k*SUMMON_GAP; e.camp=true; L.enemies.push(e); } sfx('boss_summon'); }
       else if(B.ph===1){ B.ph=2; } } // danach bleibt er stehen (Idle), bis alle Feen vorbei sind
       if(B.ph===2&&!L.enemies.some(e=>e.camp&&e.alive)) bossIdle(B,angry?.9:1.6,'walk'); break;
     case 'rage': B.vx=0; if(B.t<=0) bossIdle(B,.4,'walk'); break;
@@ -1294,14 +1315,15 @@ function bossFrame(B){ const S=SPR.bs[B.kind], D=BDEF[B.kind];
     case 'jump': return S.jump[0];
   }
   return S.idle[Math.floor(T*2.2)%S.idle.length]; }
+const PUFF_H=50; // Höhe der Aufprall-Bilder (Welteinheiten)
 function drawBossFx(){
   const F=SPR.bfx;
   for(const q of L.bproj||[]){ const img=q.k==='rost'?F.rostBall:q.k==='snow'?F.kosSnow:F.catalog; if(!ready(img)) continue; const w=img.naturalWidth*sk(img), h=img.naturalHeight*sk(img);
     ctx.save(); ctx.translate(Math.round(q.x),Math.round(q.y)); if(q.vx<0) ctx.scale(-1,1); if(q.k!=='snow') ctx.rotate(Math.round(q.t*10)*Math.PI/4*(q.k==='cat'?.5:1)); ctx.drawImage(img,-w/2,-h/2,w,h); ctx.restore(); }
-  for(const q of L.shards||[]){ const img=F.kosSpear; if(!ready(img)) continue; const w=img.naturalWidth*sk(img),h=img.naturalHeight*sk(img);
+  for(const q of L.shards||[]){ const img=F.kosSpear; if(!ready(img)) continue; const w=img.naturalWidth*sk(img)*BEAM_K,h=img.naturalHeight*sk(img)*BEAM_K;
     ctx.save(); ctx.translate(Math.round(q.x),Math.round(q.y)); if(q.dir<0) ctx.scale(-1,1); ctx.drawImage(img,-w/2,-h/2,w,h); ctx.restore();
-    if(Math.random()<.5) L.fx.push({x:q.x-q.dir*rand(14,26),y:q.y+rand(-6,6),vx:-q.dir*30,vy:rand(-20,20),t:.2,c:Math.random()<.5?'#ffffff':'#a1c8ea',r:2}); }
-  for(const q of L.bpuffs||[]){ const img=q.img; if(!ready(img)) continue; const k=1+(q.d-q.t)/q.d*.35, w=img.naturalWidth*sk(img)*k, h=img.naturalHeight*sk(img)*k;
+    if(Math.random()<.5) L.fx.push({x:q.x-q.dir*rand(40,60),y:q.y+rand(-6,6),vx:-q.dir*30,vy:rand(-20,20),t:.2,c:Math.random()<.5?'#ffffff':'#a1c8ea',r:2}); }
+  for(const q of L.bpuffs||[]){ const img=q.img; if(!ready(img)) continue; const k=PUFF_H/img.naturalHeight, w=Math.round(img.naturalWidth*k), h=PUFF_H; // alle Aufprall-Bilder gleich groß, kein Wachsen
     ctx.globalAlpha=clamp(q.t/q.d*1.6,0,1); ctx.drawImage(img,Math.round(q.x-w/2),Math.round(q.bottom?q.y-h:q.y-h/2),w,h); ctx.globalAlpha=1; }
 }
 function drawBoss(){
@@ -1316,10 +1338,10 @@ function drawBoss(){
   if(B.dead>=0) ctx.globalAlpha=clamp(1-(B.dead-1)/.6,0,1);
   if(B.face<0) ctx.scale(-1,1); // Bilder blicken nach rechts
   if(B.flashT>0) ctx.drawImage(whiteOf(img),-w/2,-h,w,h);
-  else if(B.rage&&B.dead<0){ ctx.drawImage(redOf(img),-w/2,-h,w,h); } // Wutmodus: rötlich, unabhängig vom Bild
+  else if(raging){ ctx.drawImage(redOf(img),-w/2,-h,w,h); } // Übergang in den Wutmodus: rötlich, unabhängig vom Bild
   else popImg(img,-w/2,-h,w,h);
   ctx.restore();
-  if(B.rage&&B.dead<0){ // Wutanzeige auf Kopfhöhe, pulsiert in zwei Größen
+  if(raging&&B.dead<0){ // Wutanzeige auf Kopfhöhe, nur beim Übergang, pulsiert in zwei Größen
     const ri=SPR.bs[B.kind].rage[0]; if(ready(ri)){ const s=(Math.floor(T*5)%2?1.3:1)*sk(ri), rw=ri.naturalWidth*s, rh=ri.naturalHeight*s;
       const hx=B.x+B.w/2+B.face*w*.22+trem, hy=B.y+B.h-h*.86; ctx.drawImage(ri,Math.round(hx-rw/2),Math.round(hy-rh/2),Math.round(rw),Math.round(rh)); } }
 }
@@ -1668,7 +1690,7 @@ function update(dt){
       continue;
     }
     if(p.vy>0){ p.y=s.y-p.h; p.vy=0; p.ground=true; p.on=s;
-      if(s.t==='bin'&&s.bonus&&!s.bonusUsed){ s.bonusUsed=true; L.items.push({x:s.x+24,y:s.y-6,ty:s.y-50,t:'nutG',got:false,ph:0}); if(inTut()) addText(s.x+24,s.y-60,'Nachschub!',TXT.bin); sfx('kaching'); s.sqT=.32; /* SmartBin wird kurz zusammengestaucht */ burst(s.x+24,s.y,'#f59c00',10,160); } }
+      if(s.t==='bin'&&s.bonus&&!s.bonusUsed){ s.bonusUsed=true; L.items.push({x:s.x+24,y:s.y-6,ty:s.y-50,t:'nutG',got:false,ph:0}); if(inTut()) addText(s.x+24,s.y-60,'Nachschub!',TXT.bin); sfx('kaching'); sfx('rustSlam'); s.sqT=BIN_SQ; /* SmartBin wird kurz zusammengestaucht, dazu dumpfer Knall */ burst(s.x+24,s.y,'#f59c00',10,160); } }
     else if(p.vy<0){ p.y=s.y+s.h; p.vy=0; }
   }
   if(p.ground&&!wasGround&&fallV>150) p.landT=.1;
@@ -1870,15 +1892,23 @@ const BOSS_WORLD={rost:2,kostula:3,fuerst:4}, BOSS_TILE={rost:0,kostula:1,fuerst
 const WORLD_TILES=6; // Kacheln je Weltabschnitt (mindestens alle Varianten)
 const tileOf=x=>Math.floor((x-SEAM_P)/SEAM_W);
 function shuffled(a){ a=a.slice(); for(let j=a.length-1;j>0;j--){ const r=Math.floor(Math.random()*(j+1)); [a[j],a[r]]=[a[r],a[j]]; } return a; }
-function worldBlock(z,minN,prevV){ const n=SPR.hall[WORLD_KEYS[z]].length; let vs=shuffled([...Array(n).keys()]);
+function worldBlock(z,minN,prevV){
+  if(z===0){ // Wareneingang: Wareneingang- und Lagerbilder im Wechsel, nie zwei Wareneingang-Bilder hintereinander (Lager auch mehrfach)
+    const we=worldBlock(-1,0,-1), nl=SPR.hall.lager.length, out=[]; let lv=prevV, i=0;
+    while(true){ out.push({z:0,v:we[i].v}); i++; if(i>=we.length&&out.length>=minN) break;
+      if(i>=we.length){ let v; do v=Math.floor(Math.random()*SPR.hall.we.length); while(v===we[i-1].v); we.push({v}); }
+      for(let k=Math.random()<.35?2:1;k>0;k--){ let v; do v=Math.floor(Math.random()*nl); while(v===lv); lv=v; out.push({z:0,v,key:'lager'}); } }
+    return out; }
+  const key=z<0?'we':WORLD_KEYS[z], n=SPR.hall[key].length; let vs=shuffled([...Array(n).keys()]);
   if(n>1&&vs[0]===prevV){ [vs[0],vs[1]]=[vs[1],vs[0]]; }
   while(vs.length<Math.max(n,minN)){ let v; do v=Math.floor(Math.random()*n); while(n>1&&v===vs[vs.length-1]); vs.push(v); } // nie zweimal dasselbe Bild hintereinander
   return vs.map(v=>({z,v})); }
+const tileKey=p=>p.key||WORLD_KEYS[p.z];
 function planExtend(){ const q=L.planQ.length?L.planQ.shift():{z:L.fillZ}, st=L.plan.length, prev=L.plan[st-1];
   const n=q.first?Math.max(WORLD_TILES,tileOf(ZOFF)+WORLD_TILES+1):WORLD_TILES; // erster Abschnitt Wareneingang deckt auch das Tutorial ab
-  L.plan.push(...worldBlock(q.z,n,prev&&prev.z===q.z?prev.v:-1)); L.fillZ=q.z;
+  L.plan.push(...worldBlock(q.z,n,prev&&tileKey(prev)===(q.z===0?'lager':WORLD_KEYS[q.z])?prev.v:-1)); L.fillZ=q.z;
   if(q.boss){ L.bossStartX=SEAM_P+st*SEAM_W; L.bossEndX=SEAM_P+L.plan.length*SEAM_W; } } // Welt des Bosses: danach folgt die Arena
-function planTile(k){ if(!L||!L.plan) return {z:0,v:((k%4)+4)%4}; if(k<0) return {z:0,v:((k%4)+4)%4}; while(L.plan.length<=k) planExtend(); return L.plan[k]; }
+function planTile(k){ if(!L||!L.plan||k<0) return k%2?{z:0,v:((k%5)+5)%5,key:'lager'}:{z:0,v:((k%4)+4)%4}; while(L.plan.length<=k) planExtend(); return L.plan[k]; }
 const zoneAtX=x=>planTile(tileOf(x)).z;
 function planStart(L){ L.plan=[]; L.fillZ=0; L.bossStartX=0; L.bossEndX=0; L.planQ=[{z:0,first:true},{z:1},{z:BOSS_WORLD[nextBossKind],boss:true}]; }
 function planAfterBoss(){ // nach dem Kampf: Kacheln hinter allem Sichtbaren und Erzeugten neu planen
@@ -1899,7 +1929,7 @@ function hashK(n){ let h=Math.imul((n|0)^0x9e3779b9,2654435761)>>>0; h^=h>>>15; 
 function varPerm(n,b,salt){ const p=[...Array(n).keys()]; let h=hashK(b*31+salt); for(let j=n-1;j>0;j--){ h=hashK(h+j); const r=h%(j+1); const t=p[j]; p[j]=p[r]; p[r]=t; } return p; }
 function pickVar(list,c,salt){ const n=list.length; if(n<2) return list[0]; const b=Math.floor(c/n), i=c-b*n;
   const p=varPerm(n,b,salt); if(p[0]===varPerm(n,b-1,salt)[n-1]){ const t=p[0]; p[0]=p[1]; p[1]=t; } return list[p[i]]; }
-function hallTile(k){ const p=planTile(k); return SPR.hall[WORLD_KEYS[p.z]][p.v]; }
+function hallTile(k){ const p=planTile(k); return SPR.hall[tileKey(p)][p.v]; }
 function paintWald(g){ const im=SPR.wald; if(!im||!ready(im)) return; const w=im.naturalWidth, off=((camX*ZOOM/PXW*.2)%w+w)%w;
   for(let x=-off;x<NW;x+=w) g.drawImage(im,Math.round(x),WALD_Y); }
 // Bossraum: die Wandkacheln über der Arena sind das Bild des Bossraums – ein regulärer Wandwechsel an der Säule, keine Überblendung.
@@ -2048,7 +2078,7 @@ function drawSolid(s){
   } else if(s.t==='bin'){
     const bimg=(s.bonus&&!s.bonusUsed&&ready(SPR.binBonus))?SPR.binBonus:SPR.bin;
     // Bonus-SmartBin beim Draufspringen kurz gestaucht (unten bündig): erst flach und breit, dann federt er zurück
-    const sq=s.sqT>0?Math.sin((1-s.sqT/.32)*Math.PI)*(s.sqT/.32*.6+.4):0, sy=1-.22*sq, sxk=1+.12*sq;
+    const tq=BIN_SQ-(s.sqT||0), sq=!(s.sqT>0)?0:tq<.05?.34:.34*Math.exp(-(tq-.05)*18)*Math.cos((tq-.05)*40), sy=1-sq, sxk=1+sq*.6; // sofort flach, dann einmal kurz nachfedern
     if(spritesOk) { const bw=bimg.naturalWidth*sk(bimg)*sxk, bh=bimg.naturalHeight*sk(bimg)*sy; popImg(bimg,x+(48-bw)/2,y+h-bh,bw,bh); }
     else drawSmartBin(x,y,w,h);
   } else if(s.t==='gate'){
@@ -2224,9 +2254,16 @@ function drawPipes(){
   ctx.fillStyle='#5f6870'; ctx.fillRect(x0,PIPE_Y-8,x1-x0,12);
 }
 
+// Checkpoint erreicht: Bildschirm im Bild ohne Häkchen (Feld x 101–135, y 54–75) grün füllen und ein Pixel-Häkchen setzen
+const CP_TICK=['..............##','.............###','............###.','...........###..','..........###...','##.......###....','###.....###.....','.###...###......','..###.###.......','...#####........','....###.........','.....#..........'];
+let cpOnCv=null;
+function cpOnImg(){ if(cpOnCv) return cpOnCv; const im=SPR.sfa[0], c=document.createElement('canvas'); c.width=im.naturalWidth; c.height=im.naturalHeight; const g=c.getContext('2d'); g.drawImage(im,0,0);
+  g.fillStyle='#35bf4a'; g.fillRect(101,54,35,22); g.fillStyle='#5fd86f'; g.fillRect(101,54,35,2); g.fillStyle='#24913a'; g.fillRect(101,74,35,2);
+  const ox=110, oy=59; CP_TICK.forEach((r,y)=>{ for(let x=0;x<r.length;x++) if(r[x]==='#'){ g.fillStyle='#1d6e2c'; g.fillRect(ox+x+1,oy+y+1,1,1); } });
+  CP_TICK.forEach((r,y)=>{ for(let x=0;x<r.length;x++) if(r[x]==='#'){ g.fillStyle='#d8e5ec'; g.fillRect(ox+x,oy+y,1,1); } }); cpOnCv=c; return c; }
 function drawCheckpoint(c){
-  const img=SPR.sfa[c.on?1:0];
-  if(ready(img)){ const w=img.naturalWidth*sk(img), h=img.naturalHeight*sk(img); ctx.drawImage(img,Math.round(c.x),Math.round(GY-h+3),w,h); return; }
+  const img=SPR.sfa[0]; // immer dasselbe Bild (kein Versatz); erreicht: grüner Bildschirm mit Häkchen
+  if(ready(img)){ const im=c.on?cpOnImg():img, w=img.naturalWidth*sk(img), h=img.naturalHeight*sk(img); ctx.drawImage(im,Math.round(c.x),Math.round(GY-h+3),w,h); return; }
   ctx.fillStyle='#7d858d'; ctx.fillRect(c.x,GY-92,4,92);
   ctx.fillStyle=c.on?RED:'#59616a';
   const wv=Math.sin(T*5)*3;

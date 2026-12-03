@@ -102,3 +102,12 @@
 - **SmartBin:** Bonus-SmartBin wird beim Draufspringen kurz gestaucht (`s.sqT`) und macht „ka-tching“ (`kachingSound`).
 - **Nicht genutzt (laut Projektinhaber):** „but theres no …“, „icicles punch out“, „just some ice“, „less shine on armor“. „magnific-seperate-top-right“ = Eiswürfel Gehen 2.
 - Behoben: Text-Kontur der Meldungen war durch einen Kommentar verschluckt.
+
+### Stand 03.12.2026, Anpassungen nach Test
+- **Wareneingang:** Wareneingang- und Lagerbilder im Wechsel (`worldBlock(0)`, Lagerkacheln mit `key:'lager'`, zählen aber als Wareneingang). Nie zwei Wareneingang-Bilder hintereinander, Lager auch zweimal. Danach die Welt Lager wie bisher.
+- **SmartBin:** sofort flach (0,05 s), dann einmal kurz nachfedern (`BIN_SQ` 0,3 s); dazu „ka-tching“ und dumpfer Knall wie die Boss-Landung (`rustSlam`).
+- **Wutmodus:** Rotfärbung und Wutanzeige nur beim Übergang (1,2 s), danach normale Farbe.
+- **Checkpoint:** immer das Bild ohne Häkchen (`SPR.sfa[0]`, kein Versatz mehr); erreicht = grüner Bildschirm mit selbst gesetztem Pixel-Häkchen (`cpOnImg`, `CP_TICK`). `SPR.sfa[1]` wird nicht mehr genutzt.
+- **Boss-Sounds einheitlich (`bossSound`):** Wurf `boss_throw`, Beam `boss_beam` (Woosh), Beschwörung `boss_summon` (Zauber), Aufprall der Wurfgeschosse `boss_impact`; Absprung `rustJump`, Landung `rustSlam` (dumpfer Knall) für alle. Fürst Reichweite: Düsen-Dauerton beim Gehen und Springen (`Loops.jet`, Lautstärke .06).
+- **Kostulas Eis-Beam:** nur noch eine Höhe, aus der Hand (63 über dem Boden, `BEAM_HAND`): springen oder ducken. Bild doppelt so groß (`BEAM_K` 2), Hitbox 80 × 16.
+- **Aufprall-Bilder** (Rost, Schnee, Papier) alle gleich hoch (`PUFF_H` 50), ohne Wachsen.
