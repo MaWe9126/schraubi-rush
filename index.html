@@ -1228,7 +1228,7 @@ const BDEF={
   fuerst: {w:80, h:112,k:1.0,walk:105,walkR:140,step:22,jump:-760,style:'info',atk:[['throw',.45],['summon',.35],['jump',.2]],nThrow:[1,2]}
 };
 const BEAM_K=1.8, BEAM_W=64*.9*BEAM_K, BEAM_HAND=63; // Eis-Beam 1,8-fach gezeichnet, Hitbox 72 × 14
-const BOSS_IDLE_PRE=.18, BOSS_REST=[.75,.45], BOSS_DODGE=.24; // Pause nach Angriff/Landung normal/Wut · Ausweich-Dauer nach Sprungtreffer
+const BOSS_IDLE_PRE=.18, BOSS_REST=[.75,.45], BOSS_DODGE=.12; // Pause nach Angriff/Landung normal/Wut · Ausweich-Dauer nach Sprungtreffer
 const SUMMON_GAP=.76; // kurzes Idle vor jedem Angriff und nach jedem Gehen · Abstand der beschworenen Klickfeen (doppelt wie bisher)
 const THROW_T={rost:[.4,.3],kostula:[.38,.3],fuerst:[.22,.18,.3]}; // Dauer je Wurfbild, das letzte Bild ist der Abwurf
 function pickAtk(D){ let r=Math.random(); for(const [a,w] of D.atk){ if((r-=w)<0) return a; } return D.atk[0][0]; }
@@ -1336,7 +1336,7 @@ function updateBoss(dt){
       else if(B.ph===1){ B.ph=2; B.t=((B.rage?3:2)-1)*SUMMON_GAP+.3; } } // danach kurz stehen, bis die letzte Fee losgeflogen ist
       if(B.ph===2&&(B.t<=0||!L.enemies.some(e=>e.camp&&e.alive))) bossIdle(B,.35,'walk'); break;
     case 'rage': B.vx=0; if(B.t<=0) bossIdle(B,.3,'walk'); break;
-    case 'dodge': B.vx=B.dodgeDir*300; if(B.t<=0||B.x<=ax+31||B.x+B.w>=ax+AW-31){ B.vx=0; bossAttack(B,angry,cx,pc); } break;
+    case 'dodge': B.vx=B.dodgeDir*200; if(B.t<=0||B.x<=ax+31||B.x+B.w>=ax+AW-31){ B.vx=0; bossAttack(B,angry,cx,pc); } break;
   }
   // Kontakt mit Schraubi
   const bb={x:B.x+12,y:B.y+12,w:B.w-24,h:B.h-12};
@@ -1390,7 +1390,7 @@ function drawBoss(){
   ctx.restore();
   if(raging&&B.dead<0){ // Wutanzeige auf Kopfhöhe, nur beim Übergang, pulsiert in zwei Größen
     const ri=SPR.bs[B.kind].rage[0]; if(ready(ri)){ const s=(Math.floor(T*5)%2?1.3:1)*sk(ri), rw=ri.naturalWidth*s, rh=ri.naturalHeight*s;
-      const hx=B.x+B.w/2-B.face*w*.22+trem /* am Hinterkopf, gegen die Blickrichtung */, hy=B.y+B.h-h*.86; ctx.drawImage(ri,Math.round(hx-rw/2),Math.round(hy-rh/2),Math.round(rw),Math.round(rh)); } }
+      const hx=B.x+B.w/2-B.face*w*.12+trem /* am Hinterkopf, gegen die Blickrichtung */, hy=B.y+B.h-h*.86; ctx.drawImage(ri,Math.round(hx-rw/2),Math.round(hy-rh/2),Math.round(rw),Math.round(rh)); } }
 }
 function arenaCam(){ return W>=AW ? L.arenaX-Math.round((W-AW)/2) : L.arenaX; }
 function genAhead(){ while(L.genX<camX+W+900) genSegment(); }
