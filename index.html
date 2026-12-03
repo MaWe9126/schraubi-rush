@@ -999,7 +999,7 @@ function addFork(L,a,b){ L.enemies.push({t:'fork',x:a+rand(0,Math.max(1,b-a-112)
 const WORKER_STEP=14;
 // Klickfee: wartet unsichtbar rechts, startet am rechten Bildrand und fliegt schnell nach links.
 // tief = Fußhöhe (überspringen), hoch = Kopfhöhe (ducken). Hitbox ohne Flügel und Stift.
-const FAIRY_SPEED=1.4, FAIRY_W=40, FAIRY_H=20, FAIRY_HH=34, FAIRY_K=1; // v2: Bilder in Spielgröße, 1:1 gezeichnet. Bahnen (30.11.2026): tief 23–43 über dem Boden (Fee fliegt knapp über dem Boden, Stift und Füße ca. 2 darüber), hoch 103–137 (stehend frei, jeder Sprung trifft, Sprung-Scheitel der Füße ~129) // hoch: 84–118 über dem Boden – stehend fliegt sie über Schraubi, jeder Sprung (Füße bis ~129) trifft sie; tief: 4–24, drüber oder drauf springen // gut 50 % größer gezeichnet (kein Bildpunkt geht verloren), Hitbox mitgewachsen, Höhe bleibt (Ducken)
+const FAIRY_SPEED=1.4, FAIRY_W=36, FAIRY_H=18, FAIRY_HH=31, FAIRY_K=.9; /* 03.12.2026: 10 % kleiner */ // v2: Bilder in Spielgröße, 1:1 gezeichnet. Bahnen (30.11.2026): tief 23–43 über dem Boden (Fee fliegt knapp über dem Boden, Stift und Füße ca. 2 darüber), hoch 103–137 (stehend frei, jeder Sprung trifft, Sprung-Scheitel der Füße ~129) // hoch: 84–118 über dem Boden – stehend fliegt sie über Schraubi, jeder Sprung (Füße bis ~129) trifft sie; tief: 4–24, drüber oder drauf springen // gut 50 % größer gezeichnet (kein Bildpunkt geht verloren), Hitbox mitgewachsen, Höhe bleibt (Ducken)
 function makeFairy(e,high,dir=-1){ e.t='fairy'; e.high=high; e.dir=dir; e.w=FAIRY_W; e.h=FAIRY_H; e.y0=high?GY-137:GY-43; e.h=high?FAIRY_HH:FAIRY_H; e.y=e.y0; e.vx=0; e.mode='wait'; e.a=e.x; e.b=e.x+e.w; e.alive=true; e.dead=0; return e; }
 function addWorker(L,a,b,office){ if(b-a<120) return; const x=a+rand(0,b-a-42);
   // Bereich = das ganze Bodenstück, auf dem er steht (verfolgt Schraubi bis an den Rand, fällt aber nicht in Abgründe)
@@ -1205,20 +1205,21 @@ function rollBoss(){ nextBossKind = forcedBoss || pick(BOSS_KINDS.filter(k=>k!==
 // Größe: k = Zeichenfaktor zusätzlich zur Pixeldichte (Fürst Reichweite 10 % größer). step = Weg je Laufbild (Welteinheiten).
 // atk: Angriffe mit Gewicht. Rostbaron nur Wurf und Sprung, Graf Kostula Beam, Wurf, Sprung, Fürst Reichweite Wurf, Beschwörung, Sprung.
 const BDEF={
-  rost:   {w:110,h:106,k:1,  walk:70,walkR:115,step:24,jump:-880,style:'boss',atk:[['throw',.55],['jump',.45]],nThrow:[2,3]},
-  kostula:{w:76, h:112,k:1,  walk:60,walkR:110,step:26,jump:-760,style:'ice', atk:[['beam',.42],['throw',.4],['jump',.18]],nThrow:[2,3]},
-  fuerst: {w:84, h:123,k:1.1,walk:86,walkR:120,step:22,jump:-760,style:'info',atk:[['throw',.45],['summon',.35],['jump',.2]],nThrow:[1,2]}
+  rost:   {w:110,h:106,k:1,  walk:95,walkR:145,step:24,jump:-880,style:'boss',atk:[['throw',.55],['jump',.45]],nThrow:[2,3]},
+  kostula:{w:76, h:112,k:1,  walk:85,walkR:135,step:26,jump:-760,style:'ice', atk:[['beam',.42],['throw',.4],['jump',.18]],nThrow:[2,3]},
+  fuerst: {w:80, h:112,k:1.0,walk:105,walkR:140,step:22,jump:-760,style:'info',atk:[['throw',.45],['summon',.35],['jump',.2]],nThrow:[1,2]}
 };
 const BEAM_K=1.8, BEAM_W=64*.9*BEAM_K, BEAM_HAND=63; // Eis-Beam 1,8-fach gezeichnet, Hitbox 72 × 14
-const BOSS_IDLE_PRE=.3, SUMMON_GAP=.76; // kurzes Idle vor jedem Angriff und nach jedem Gehen · Abstand der beschworenen Klickfeen (doppelt wie bisher)
-const THROW_T={rost:[.55,.4],kostula:[.5,.4],fuerst:[.3,.25,.4]}; // Dauer je Wurfbild, das letzte Bild ist der Abwurf
+const BOSS_IDLE_PRE=.18, BOSS_REST=[.75,.45], BOSS_DODGE=.38; // Pause nach Angriff/Landung normal/Wut · Ausweich-Dauer nach Sprungtreffer
+const SUMMON_GAP=.76; // kurzes Idle vor jedem Angriff und nach jedem Gehen · Abstand der beschworenen Klickfeen (doppelt wie bisher)
+const THROW_T={rost:[.4,.3],kostula:[.38,.3],fuerst:[.22,.18,.3]}; // Dauer je Wurfbild, das letzte Bild ist der Abwurf
 function pickAtk(D){ let r=Math.random(); for(const [a,w] of D.atk){ if((r-=w)<0) return a; } return D.atk[0][0]; }
 function bossIdle(B,t,next){ B.st='idle'; B.t=t; B.next=next; B.vx=0; B.ph=0; }
 function bossAttack(B,angry,cx,pc){
   const D=BDEF[B.kind], a=pickAtk(D); B.vx=0; B.ph=0;
   if(a==='throw'){ B.st='throw'; B.t=THROW_T[B.kind][0]; }
-  else if(a==='beam'){ B.st='beam'; B.t=.65; }
-  else if(a==='summon'){ B.st='summon'; B.t=.6; }
+  else if(a==='beam'){ B.st='beam'; B.t=.5; }
+  else if(a==='summon'){ B.st='summon'; B.t=.45; }
   else { B.st='jump'; B.ground=false; B.vy=D.jump; B.vx=clamp((pc-cx)/.85,-420,420); sfx('rustJump'); } // Absprung: für alle Bosse gleich
 }
 function bossRelease(B,angry,cx,pc){ // Wurf: Rostkugeln (Korrosion), Schneebälle (Versteckte Kosten), Kataloge (Streuverluste)
@@ -1252,7 +1253,7 @@ function updateBossProj(dt){
 }
 function shatter(x,y){ burst(x,y,'#ffffff',8,220); burst(x,y,'#a1c8ea',8,180); sfx('clank'); }
 function thawPlayer(){ L.thaw={x:P.x+P.w/2,y:P.y+P.h/2,t:.3}; burst(P.x+P.w/2,P.y+P.h*.5,'#ffffff',10,240); burst(P.x+P.w/2,P.y+P.h*.5,'#a1c8ea',10,200); sfx('clank'); }
-function freezePlayer(){ buzz(80); P.flashT=FLASH; P.frozen=1.5; P.vx=0; addText(P.x+P.w/2,P.y-30,'Eingefroren!',TXT.ice); sfx('clank'); burst(P.x+P.w/2,P.y+P.h/2,'#d8f4ff',14,160); }
+function freezePlayer(){ buzz(80); P.flashT=FLASH; P.frozen=1.9; P.vx=0; addText(P.x+P.w/2,P.y-30,'Eingefroren!',TXT.ice); sfx('clank'); burst(P.x+P.w/2,P.y+P.h/2,'#d8f4ff',14,160); }
 function startBoss(){
   const ax=L.arenaX, kind=L.bossKind, D=BDEF[kind];
   L.solids.push({x:ax-30,y:GY-300,w:30,h:300,t:'gate',dx:24},{x:ax+AW-24,y:GY-300,w:30,h:300,t:'gate',dx:0});
@@ -1265,7 +1266,7 @@ function bossHit(n){
   const B=L.boss; if(B.inv>0||B.dead>=0) return;
   B.hp-=n; B.inv=n>1?1:.35; shake=.25; B.flashT=FLASH; B.hitT=.32; B.barT=.45; if(B.hpLag===undefined) B.hpLag=B.hp+n;
   // Nach einem Sprungtreffer flüchtet der Boss mit einem Sprung zur Seite: kein Dauer-Draufhüpfen
-  if(n>1&&B.hp>0){ const away=(B.x+B.w/2)<(P.x+P.w/2)?-1:1; B.st='jump'; B.ground=false; B.vy=-560; B.vx=away*360; }
+  if(n>1&&B.hp>0&&B.ground){ const away=(B.x+B.w/2)<(P.x+P.w/2)?-1:1; B.st='dodge'; B.t=BOSS_DODGE; B.dodgeDir=away; B.ph=0; } // Sprungtreffer: weicht schnell zur Seite aus, danach sofort Gegenangriff
   sfx('stomp'); burst(B.x+B.w/2,B.y+20,B.kind==='rost'?'#c0712f':B.kind==='kostula'?'#d8f4ff':'#f3dca0',14,220);
   if(B.hp<=0){ B.dead=0; score+=500; L.shards=[]; banner('BESIEGT!','+500 '+BOSSNAME(B.kind).toUpperCase(),'win'); sfx('win'); }
 }
@@ -1287,12 +1288,12 @@ function updateBoss(dt){
   }
   if(B.inv>0) B.inv-=dt;
   const D=BDEF[B.kind], ax=L.arenaX, angry=B.hp<=B.maxhp/2, cx=B.x+B.w/2, pc=P.x+P.w/2;
-  if(B.st!=='throw'&&B.st!=='beam'&&B.st!=='summon') B.face=pc<cx?-1:1; // beim Angriff behält er die Richtung
+  if(B.st!=='throw'&&B.st!=='beam'&&B.st!=='summon'&&B.st!=='dodge') B.face=pc<cx?-1:1; // beim Angriff behält er die Richtung
   const prevB=B.y+B.h;
   B.vy+=2000*dt; B.y+=B.vy*dt;
   const wasAir=!B.ground; B.ground=false;
   const land=y=>{ B.y=y-B.h; B.vy=0; B.ground=true;
-    if(wasAir&&B.st==='jump'){ shake=.4; sfx('rustSlam'); /* Landung: dumpfer Knall, für alle gleich */ burst(cx,y-2,'#9aa2aa',12,200); bossIdle(B,angry?.9:1.6,'walk'); } }; // Landung: Spielwelt zittert
+    if(wasAir&&B.st==='jump'){ shake=.4; sfx('rustSlam'); /* Landung: dumpfer Knall, für alle gleich */ burst(cx,y-2,'#9aa2aa',12,200); bossIdle(B,BOSS_REST[angry?1:0],'walk'); } }; // Landung: Spielwelt zittert
   for(const pl of L.solids){
     if(!pl.bossPlat||B.vy<0) continue;
     if(cx>pl.x&&cx<pl.x+pl.w&&prevB<=pl.y+1&&B.y+B.h>=pl.y){ land(pl.y); break; }
@@ -1304,27 +1305,32 @@ function updateBoss(dt){
   B.t-=dt;
   // Wutmodus ab halber Energie: Wut-Bild mit Wutanzeige, zittert, färbt sich rötlich, Schrei „Wroa“
   if(!B.rage&&angry&&B.ground&&B.st!=='jump'){ B.rage=true; B.st='rage'; B.t=1.2; B.vx=0; shake=.35; sfx('wroa_'+B.kind); if(B.kind==='fuerst') addText(cx,B.y-24,'Rebranding!',TXT.std,true); }
+  // Abwehr nach oben: schwebt Schraubi direkt über dem Boss, springt der Boss ihm nach kurzer Reaktionszeit entgegen (Treffer von unten verletzt Schraubi)
+  const above=P.y+P.h<B.y+10&&B.y-(P.y+P.h)<170&&Math.abs(pc-cx)<B.w*.5+24;
+  if(above&&B.ground&&(B.st==='idle'||B.st==='walk')){ B.aaT=(B.aaT||0)+dt; if(B.aaT>(angry?.12:.22)){ B.aaT=0; B.st='jump'; B.ground=false; B.vy=D.jump*.85; B.vx=clamp((pc-cx)*2,-120,120); sfx('rustJump'); } } else B.aaT=0;
   switch(B.st){
-    case 'idle': B.vx=0; if(B.t<=0&&B.ground){ if(B.next==='atk') bossAttack(B,angry,cx,pc); else { B.st='walk'; B.t=rand(.9,1.7)*(angry?.75:1); } } break;
+    case 'idle': B.vx=0; if(B.t<=0&&B.ground){ if(B.next==='atk') bossAttack(B,angry,cx,pc); else { B.st='walk'; B.t=rand(.6,1.1)*(angry?.75:1); } } break;
     case 'walk': B.vx=B.face*(angry?D.walkR:D.walk); if(B.t<=0||Math.abs(pc-cx)<B.w*.5+50) bossIdle(B,BOSS_IDLE_PRE,'atk'); break; // vor dem Angriff kurz Idle
-    case 'throw': { const tt=THROW_T[B.kind]; if(B.t<=0){ if(B.ph<tt.length-1){ B.ph++; B.t=tt[B.ph]; if(B.ph===tt.length-1) bossRelease(B,angry,cx,pc); } else bossIdle(B,angry?.9:1.6,'walk'); } break; }
-    case 'beam': if(B.t<=0){ if(B.ph===0){ B.ph=1; B.t=.45; // Eis-Beam aus der ausgestreckten Hand (Bild Beamangriff 2: Hand ca. 63 über dem Boden), immer auf dieser Höhe: springen oder ducken
+    case 'throw': { const tt=THROW_T[B.kind]; if(B.t<=0){ if(B.ph<tt.length-1){ B.ph++; B.t=tt[B.ph]; if(B.ph===tt.length-1) bossRelease(B,angry,cx,pc); } else bossIdle(B,BOSS_REST[angry?1:0],'walk'); } break; }
+    case 'beam': if(B.t<=0){ if(B.ph===0){ B.ph=1; B.t=.35; // Eis-Beam aus der ausgestreckten Hand (Bild Beamangriff 2: Hand ca. 63 über dem Boden), immer auf dieser Höhe: springen oder ducken
         const hy=B.y+B.h-BEAM_HAND; L.shards.push({x:cx+B.face*(60+BEAM_W/2-10),y:hy,ty:hy,vx:B.face*(angry?640:520),dir:B.face}); sfx('boss_beam'); }
-      else bossIdle(B,angry?.9:1.7,'walk'); } break;
+      else bossIdle(B,BOSS_REST[angry?1:0],'walk'); } break;
     case 'summon': if(B.t<=0){ if(B.ph===0){ B.ph=1; B.t=.5; const n=B.rage?3:2, hi0=Math.random()<.5; // Beschwörung: 2 Klickfeen, im Wutmodus 3, abwechselnd hoch und tief
         const ex=B.face<0?camX+W+20:camX-20-FAIRY_W; // vom Bildschirmrand hinter dem Fürsten, in seine Blickrichtung
         for(let k=0;k<n;k++){ const e=makeFairy({x:ex},(k%2===0)===hi0,B.face); e.mode='delay'; e.wt=k*SUMMON_GAP; e.camp=true; L.enemies.push(e); } sfx('boss_summon'); }
       else if(B.ph===1){ B.ph=2; B.t=((B.rage?3:2)-1)*SUMMON_GAP+.3; } } // danach kurz stehen, bis die letzte Fee losgeflogen ist
-      if(B.ph===2&&(B.t<=0||!L.enemies.some(e=>e.camp&&e.alive))) bossIdle(B,.5,'walk'); break;
-    case 'rage': B.vx=0; if(B.t<=0) bossIdle(B,.4,'walk'); break;
+      if(B.ph===2&&(B.t<=0||!L.enemies.some(e=>e.camp&&e.alive))) bossIdle(B,.35,'walk'); break;
+    case 'rage': B.vx=0; if(B.t<=0) bossIdle(B,.3,'walk'); break;
+    case 'dodge': B.vx=B.dodgeDir*420; if(B.t<=0||B.x<=ax+31||B.x+B.w>=ax+AW-31){ B.vx=0; bossAttack(B,angry,cx,pc); } break;
   }
   // Kontakt mit Schraubi
   const bb={x:B.x+12,y:B.y+12,w:B.w-24,h:B.h-12};
   if(overlap(hurtBox(P),bb)){
     // Treffer für Schraubi, wenn er von oben kommt ODER der Boss von unten gegen ihn springt
-    const pen=P.y+P.h-B.y;
-    if((P.vy>0&&pen<36)||(B.vy<0&&pen<48&&P.vy>=-50)){ bossHit(2); P.vy=-720; P.squash=.2; if(B.vy<0) B.vy=150; }
-    else if(P.power<=0&&B.inv<=0) hurt(); // kurz nach einem Treffer verletzt der Boss nicht
+    const pen=P.y+P.h-B.y, top=P.vy>0&&pen<36&&B.vy>=-50, side=P.x+P.w/2<cx?-1:1;
+    if(top&&B.inv<=0){ bossHit(2); P.vy=-600; P.squash=.2; P.kbT=.3; P.vx=side*340; } // Sprungtreffer: Schraubi prallt seitlich ab
+    else if(top||B.inv>0){ P.vy=Math.min(P.vy,-420); P.vx=side*360; P.kbT=.3; } // kurz nach einem Treffer: Boss schüttelt Schraubi ab (kein Dauer-Draufhüpfen)
+    else if(P.power<=0) hurt(); // seitlich oder Boss springt von unten gegen ihn: Schraubi wird getroffen
   }
 }
 function redOf(img){ if(img._red) return img._red; const w=img.naturalWidth||img.width, h=img.naturalHeight||img.height, c=document.createElement('canvas'); c.width=w; c.height=h;
@@ -1334,7 +1340,7 @@ function bossFrame(B){ const S=SPR.bs[B.kind], D=BDEF[B.kind];
   if(B.hitT>0) return S.hit[0]; // Treffer: kurz weiß (FLASH), dann Treffer-Bild
   switch(B.st){
     case 'rage': return S.wut[0];
-    case 'walk': return S.walk[Math.floor(B.wd/D.step)%S.walk.length];
+    case 'walk': case 'dodge': return S.walk[Math.floor(B.wd/D.step)%S.walk.length];
     case 'throw': return S.throw[Math.min(B.ph,S.throw.length-1)];
     case 'beam': return S.beam[B.ph];
     case 'summon': if(B.ph<2) return S.summon[B.ph]; break;
@@ -1681,7 +1687,8 @@ function update(dt){
   if(p.frozen>0){ p.frozen-=dt; K.jumpPressed=false; if(p.frozen<=0) thawPlayer(); }
   if(L.thaw){ L.thaw.t-=dt; if(L.thaw.t<=0){ L.thawPuff={x:L.thaw.x,y:P.y+P.h,t:.35}; L.thaw=null; } }
   if(L.thawPuff){ L.thawPuff.t-=dt; if(L.thawPuff.t<=0) L.thawPuff=null; }
-  const dir=p.frozen>0?0:(K.right?1:0)-(K.left?1:0);
+  if(p.kbT>0) p.kbT-=dt;
+  const dir=p.frozen>0||p.kbT>0?0:(K.right?1:0)-(K.left?1:0);
   if(dir&&!p.duck){ p.vx+=dir*(p.ground?2400:1500)*dt; p.face=dir; }
   else if(p.duck){ const f=900*dt; p.vx = Math.abs(p.vx)<=f ? 0 : p.vx-Math.sign(p.vx)*f; }
   if(!dir&&!p.duck){ const f=(p.ground?2200:500)*dt; p.vx = Math.abs(p.vx)<=f ? 0 : p.vx-Math.sign(p.vx)*f; }

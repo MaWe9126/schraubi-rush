@@ -127,3 +127,10 @@
 - **Checkpoint-Ton „Check!“** (`checkSound`): zwei kurze, helle Rechteck-Töne aufwärts mit kleinem Echo. „TEMPO STEIGT!“ behält den alten `cp`-Ton.
 - **Düsen von Fürst Reichweite:** Lautstärke .005, nur beim Gehen (tatsächliche Bewegung) und Springen, blendet in ca. 0,1 s aus. Fehler behoben: das Flattern hing am Ausgang und war deshalb auch im Stand noch hörbar.
 - **Beschwörung kürzer:** Fürst steht nach der Beschwörung nur noch, bis die letzte Fee losgeflogen ist (2 Feen 1,1 s, 3 Feen 1,8 s), dann 0,5 s Idle und weiter.
+
+### Stand 03.12.2026, Bosse schneller und schwerer
+- **Fürst Reichweite** nicht mehr 10 % größer: `k` 1,0 (wie Graf Kostula), Hitbox 80 × 112 (vorher 84 × 123), damit man über ihn springen kann.
+- **Feen 10 % kleiner:** `FAIRY_K` 0,9, Hitbox 36 × 18 (hoch 36 × 31).
+- **Bosse schneller:** Laufen Rostbaron 95/145, Kostula 85/135, Fürst 105/140 (normal/Wut); Pause nach Angriff/Landung `BOSS_REST` 0,75 / 0,45 s; kurzes Idle vor dem Angriff 0,18 s; Gehen 0,6–1,1 s; Ausholen kürzer (`THROW_T`, Beam 0,5 + 0,35 s, Beschwörung 0,45 s).
+- **Kein Dauer-Draufhüpfen mehr:** Sprungtreffer zählt nur von oben, wenn der Boss nicht gerade hochspringt. Danach prallt Schraubi seitlich ab (`P.kbT` 0,3 s ohne Steuerung), der Boss weicht am Boden schnell zur Seite aus (`dodge`, 0,38 s, Laufbilder) und greift sofort an. Während der Unverwundbarkeit schüttelt der Boss Schraubi ab statt getroffen zu werden. Springt der Boss von unten gegen Schraubi, wird Schraubi verletzt (vorher Treffer für Schraubi). Abwehr nach oben: schwebt Schraubi direkt über dem Boss, springt er nach 0,22 s (Wut 0,12 s) entgegen (`B.aaT`). Test mit perfekt folgendem Spieler: 3–4 Treffer, aber 3–5 Verletzungen in 12 s.
+- **Vereisen** länger: 1,9 s statt 1,5 s.
