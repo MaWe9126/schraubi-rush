@@ -111,3 +111,13 @@
 - **Boss-Sounds einheitlich (`bossSound`):** Wurf `boss_throw`, Beam `boss_beam` (Woosh), Beschwörung `boss_summon` (Zauber), Aufprall der Wurfgeschosse `boss_impact`; Absprung `rustJump`, Landung `rustSlam` (dumpfer Knall) für alle. Fürst Reichweite: Düsen-Dauerton beim Gehen und Springen (`Loops.jet`, Lautstärke .06).
 - **Kostulas Eis-Beam:** nur noch eine Höhe, aus der Hand (63 über dem Boden, `BEAM_HAND`): springen oder ducken. Bild doppelt so groß (`BEAM_K` 2), Hitbox 80 × 16.
 - **Aufprall-Bilder** (Rost, Schnee, Papier) alle gleich hoch (`PUFF_H` 50), ohne Wachsen.
+
+### Stand 03.12.2026, Töne und Feinschliff
+- **Boss-Angriffstöne lauter** (Wurf .42, Beam .42, Beschwörung .2, Aufprall .38). **Düsen von Fürst Reichweite** nur dezent (Lautstärke .014).
+- **Beam-Ton** wie Schraubis Blitz: Phaser von hoch nach tief mit Flattern plus knisternde Entladung, etwas länger.
+- **Kostulas Eis-Beam** 10 % kleiner (`BEAM_K` 1,8, Hitbox 72 × 14).
+- **Aufprall-Bilder** wachsen wieder: Grundhöhe `PUFF_H` 46, wachsen von 70 % auf eine je Aufprall zufällige Endgröße 95–140 % (`mx`).
+- **Minion-Bewegungston** (`stepSound`, dezent, Lautstärke nach Abstand): Rostklumpen schmatzt, Eiswürfel klirrt, Marketing-Fee flattert, Mitarbeiter tritt auf. Immer nur der nächste sichtbare Minion, alle 0,3–0,38 s (`L.stepT`).
+- **Lande-Ton für Schraubi** (`landSound`) als Gegenstück zum Sprung, Lautstärke nach Fallhöhe.
+- **Power-up eingesammelt:** „Wahoo!“-artige Retro-Stimme (`wahooSound`, zwei Silben über Formant-Filter) plus das bisherige Arpeggio.
+- **Säule:** wieder das bisherige, schmale Bild (52 × 522) statt der neuen 103 px breiten Fassung.
