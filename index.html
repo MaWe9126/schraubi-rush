@@ -1327,11 +1327,11 @@ function updateBoss(dt){
   switch(B.st){
     case 'idle': B.vx=0; if(B.t<=0&&B.ground){ if(B.next==='atk') bossAttack(B,angry,cx,pc); else { B.st='walk'; B.t=rand(.6,1.1)*(angry?.75:1); } } break;
     case 'walk': B.vx=B.face*(angry?D.walkR:D.walk); if(B.t<=0||Math.abs(pc-cx)<B.w*.5+50) bossIdle(B,BOSS_IDLE_PRE,'atk'); break; // vor dem Angriff kurz Idle
-    case 'throw': { const tt=THROW_T[B.kind]; if(B.t<=0){ if(B.ph<tt.length-1){ B.ph++; B.t=tt[B.ph]; if(B.ph===tt.length-1) bossRelease(B,angry,cx,pc); } else bossIdle(B,BOSS_REST[angry?1:0],'walk'); } break; }
-    case 'beam': if(B.t<=0){ if(B.ph===0){ B.ph=1; B.t=.35; // Eis-Beam aus der ausgestreckten Hand (Bild Beamangriff 2: Hand ca. 63 über dem Boden), immer auf dieser Höhe: springen oder ducken
+    case 'throw': { const tt=THROW_T[B.kind]; if(B.t<=0){ if(B.ph<tt.length-1){ B.ph++; B.t=tt[B.ph]; if(B.ph===tt.length-1){ B.face=pc<cx?-1:1; bossRelease(B,angry,cx,pc); } /* dreht sich vor dem Wurf zu Schraubi um */ } else bossIdle(B,BOSS_REST[angry?1:0],'walk'); } break; }
+    case 'beam': if(B.t<=0){ if(B.ph===0){ B.ph=1; B.t=.35; B.face=pc<cx?-1:1; // dreht sich vor dem Beam zu Schraubi um · Eis-Beam aus der ausgestreckten Hand (Bild Beamangriff 2: Hand ca. 63 über dem Boden), immer auf dieser Höhe: springen oder ducken
         const hy=B.y+B.h-BEAM_HAND; L.shards.push({x:cx+B.face*(60+BEAM_W/2-10),y:hy,ty:hy,vx:B.face*(angry?640:520),dir:B.face}); sfx('boss_beam'); }
       else bossIdle(B,BOSS_REST[angry?1:0],'walk'); } break;
-    case 'summon': if(B.t<=0){ if(B.ph===0){ B.ph=1; B.t=.5; const n=B.rage?3:2, hi0=Math.random()<.5; // Beschwörung: 2 Klickfeen, im Wutmodus 3, abwechselnd hoch und tief
+    case 'summon': if(B.t<=0){ if(B.ph===0){ B.ph=1; B.t=.5; B.face=pc<cx?-1:1; /* dreht sich zu Schraubi um */ const n=B.rage?3:2, hi0=Math.random()<.5; // Beschwörung: 2 Klickfeen, im Wutmodus 3, abwechselnd hoch und tief
         const ex=B.face<0?camX+W+20:camX-20-FAIRY_W; // vom Bildschirmrand hinter dem Fürsten, in seine Blickrichtung
         for(let k=0;k<n;k++){ const e=makeFairy({x:ex},(k%2===0)===hi0,B.face); e.mode='delay'; e.wt=k*SUMMON_GAP; e.camp=true; L.enemies.push(e); } sfx('boss_summon'); }
       else if(B.ph===1){ B.ph=2; B.t=((B.rage?3:2)-1)*SUMMON_GAP+.3; } } // danach kurz stehen, bis die letzte Fee losgeflogen ist

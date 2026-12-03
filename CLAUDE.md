@@ -146,3 +146,5 @@
 ### Stand 03.12.2026, Bosskampf wie im Boss-Test, Würfe nach vorn
 - **Bosse im Spiel gleich schwer wie im Boss-Test:** Boss-Werte hängen nicht vom Spieltempo ab. Einziger Unterschied waren die Feen der Beschwörung (Tempo vom Kampfstart, `L.fightSp`). Jetzt fliegen Feen im Bosskampf immer im Grundtempo (`SPEED0`), wie im Boss-Test. In der Spielwelt werden sie weiter mit dem Tempo schneller.
 - **Würfe immer in Blickrichtung** (alle Bosse, `bossRelease`): steht Schraubi hinter dem Boss, fliegt das Geschoss kurz nach vorn (mindestens 90 Tempo, je weiterem Geschoss +60) statt nach hinten.
+- **Umdrehen vor dem Angriff:** Vor Wurf, Eis-Beam und Beschwörung dreht sich der Boss zu Schraubi um (`B.face` beim Auslösen), damit Angriffe nie ins Leere nach hinten gehen.
+- **Beta und `main`:** Stand vom 03.12.2026 in die Beta-Version übernommen und in `main` zusammengeführt.
