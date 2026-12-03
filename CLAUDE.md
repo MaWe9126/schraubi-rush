@@ -134,3 +134,10 @@
 - **Bosse schneller:** Laufen Rostbaron 95/145, Kostula 85/135, Fürst 105/140 (normal/Wut); Pause nach Angriff/Landung `BOSS_REST` 0,75 / 0,45 s; kurzes Idle vor dem Angriff 0,18 s; Gehen 0,6–1,1 s; Ausholen kürzer (`THROW_T`, Beam 0,5 + 0,35 s, Beschwörung 0,45 s).
 - **Kein Dauer-Draufhüpfen mehr:** Sprungtreffer zählt nur von oben, wenn der Boss nicht gerade hochspringt. Danach prallt Schraubi seitlich ab (`P.kbT` 0,3 s ohne Steuerung), der Boss weicht am Boden schnell zur Seite aus (`dodge`, 0,38 s, Laufbilder) und greift sofort an. Während der Unverwundbarkeit schüttelt der Boss Schraubi ab statt getroffen zu werden. Springt der Boss von unten gegen Schraubi, wird Schraubi verletzt (vorher Treffer für Schraubi). Abwehr nach oben: schwebt Schraubi direkt über dem Boss, springt er nach 0,22 s (Wut 0,12 s) entgegen (`B.aaT`). Test mit perfekt folgendem Spieler: 3–4 Treffer, aber 3–5 Verletzungen in 12 s.
 - **Vereisen** länger: 1,9 s statt 1,5 s.
+
+### Stand 03.12.2026, Ausweichen, Feen, Boss-Musik
+- **Ausweichen nach Sprungtreffer kürzer:** 300 Tempo für 0,24 s (`BOSS_DODGE`), ca. 70 statt 160 Einheiten.
+- **Abwehr nach oben gestrichen** (`B.aaT` entfernt). Weiter gilt: Treffer nur von oben, Abprallen, Abschütteln während der Unverwundbarkeit.
+- **Power-up in der Arena:** prallt an den Arena-Rändern ab und bleibt im Bosskampf in der Arena.
+- **Feen nochmals 10 % kleiner:** `FAIRY_K` 0,81, Hitbox 32 × 16 (hoch 32 × 28).
+- **Boss-Musik:** böser Retro-Metal (`TRACKS.boss.metal`, `metalStep`, `mGtr`): E-Phrygisch, 172 BPM, verzerrte Sägezahn-Powerchords mit Palm-Mute-Chugs, lang ausklingende Akkorde im vierten Takt, Doublebass am Taktende, Snare auf 3, Lead ab Takt 3, Becken je Durchlauf.
