@@ -142,3 +142,7 @@
 - **Wutanzeige am Hinterkopf:** gegen die Blickrichtung versetzt (`-B.face*w*.12`, näher zur Kopfmitte), verdeckt nicht mehr das Gesicht.
 - **Feen nochmals 10 % kleiner:** `FAIRY_K` 0,81, Hitbox 32 × 16 (hoch 32 × 28).
 - **Boss-Musik:** böser Retro-Metal (`TRACKS.boss.metal`, `metalStep`, `mGtr`): E-Phrygisch, 172 BPM, verzerrte Sägezahn-Powerchords mit Palm-Mute-Chugs, lang ausklingende Akkorde im vierten Takt, Doublebass am Taktende, Snare auf 3, Lead ab Takt 3, Becken je Durchlauf.
+
+### Stand 03.12.2026, Bosskampf wie im Boss-Test, Würfe nach vorn
+- **Bosse im Spiel gleich schwer wie im Boss-Test:** Boss-Werte hängen nicht vom Spieltempo ab. Einziger Unterschied waren die Feen der Beschwörung (Tempo vom Kampfstart, `L.fightSp`). Jetzt fliegen Feen im Bosskampf immer im Grundtempo (`SPEED0`), wie im Boss-Test. In der Spielwelt werden sie weiter mit dem Tempo schneller.
+- **Würfe immer in Blickrichtung** (alle Bosse, `bossRelease`): steht Schraubi hinter dem Boss, fliegt das Geschoss kurz nach vorn (mindestens 90 Tempo, je weiterem Geschoss +60) statt nach hinten.

@@ -1243,7 +1243,8 @@ function bossAttack(B,angry,cx,pc){
 function bossRelease(B,angry,cx,pc){ // Wurf: Rostkugeln (Korrosion), Schneebälle (Versteckte Kosten), Kataloge (Streuverluste)
   const D=BDEF[B.kind], n=D.nThrow[angry?1:0], kind=B.kind==='rost'?'rost':B.kind==='kostula'?'snow':'cat';
   for(let k=0;k<n;k++){ const x0=cx+B.face*50, y0=B.y+40, tf=rand(.72,1.02)+k*.14, tx=pc+rand(-30,30), ty=P.y+P.h*.5;
-    L.bproj.push({k:kind,x:x0,y:y0,t:0,vx:clamp((tx-x0)/tf,-560,560),vy:(ty-y0-.5*1200*tf*tf)/tf}); }
+    const vx=B.face*clamp((tx-x0)/tf*B.face,90+k*60,560); // immer in Blickrichtung; steht Schraubi dahinter, fliegt es kurz nach vorn
+    L.bproj.push({k:kind,x:x0,y:y0,t:0,vx,vy:(ty-y0-.5*1200*tf*tf)/tf}); }
   sfx('boss_throw'); // Wurf: für alle Bosse gleich
 }
 function bossPuff(img,x,y,d,bottom){ L.bpuffs.push({img,x,y,t:d,d,bottom:!!bottom,mx:rand(.95,1.4)}); } // mx: maximale Größe je Aufprall verschieden
@@ -1783,7 +1784,7 @@ function update(dt){
     if(e.t==='fairy'){
       if(e.mode==='delay'){ e.wt-=dt; if(e.wt>0) continue; e.mode='fly'; } // Kampagne: nacheinander aus dem Fürsten heraus
       if(e.mode==='wait'){ if(e.x<camX+W+30){ e.mode='fly'; e.x=Math.max(e.x,camX+W+10); } else continue; }
-      const sp=Math.max(L.bossLock&&L.fightSp?L.fightSp:scrollSpeed,SPEED0), cam=L.bossLock||scrollPause>0?0:sp; e.vx=e.dir*FAIRY_SPEED*sp+cam; e.x+=e.vx*dt; /* auf dem Bildschirm 1,4 × Weltgeschwindigkeit, im Bosskampf gleich schnell wie davor */
+      const sp=L.bossLock?SPEED0:Math.max(scrollSpeed,SPEED0), /* im Bosskampf immer Grundtempo: gleich schwer wie im Boss-Test */ cam=L.bossLock||scrollPause>0?0:sp; e.vx=e.dir*FAIRY_SPEED*sp+cam; e.x+=e.vx*dt; /* auf dem Bildschirm 1,4 × Weltgeschwindigkeit, im Bosskampf gleich schnell wie davor */
       if(e.yc===undefined) e.yc=e.y0; e.yc+=(e.y0-e.yc)*Math.min(1,dt*7); e.y=e.yc+Math.sin(T*9+e.a)*2; e.b=e.x+e.w;
       if(e.x<camX-120||e.x>camX+W+160){ e.alive=false; e.dead=0; continue; } // aus dem Bild: weg
       if(!overlap(hurtBox(P),e)) continue;
