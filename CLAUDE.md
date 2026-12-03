@@ -138,6 +138,7 @@
 ### Stand 03.12.2026, Ausweichen, Feen, Boss-Musik
 - **Ausweichen nach Sprungtreffer kürzer:** 300 Tempo für 0,24 s (`BOSS_DODGE`), ca. 70 statt 160 Einheiten.
 - **Abwehr nach oben gestrichen** (`B.aaT` entfernt). Weiter gilt: Treffer nur von oben, Abprallen, Abschütteln während der Unverwundbarkeit.
-- **Power-up in der Arena:** prallt an den Arena-Rändern ab und bleibt im Bosskampf in der Arena.
+- **Power-up in der Arena (korrigiert):** läuft aus der Arena hinaus; die Arena-Tore (`t:'gate'`) halten Power-ups nicht auf, kein Hin und Her.
+- **Wutanzeige am Hinterkopf:** gegen die Blickrichtung versetzt (`-B.face*w*.22`), verdeckt nicht mehr das Gesicht.
 - **Feen nochmals 10 % kleiner:** `FAIRY_K` 0,81, Hitbox 32 × 16 (hoch 32 × 28).
 - **Boss-Musik:** böser Retro-Metal (`TRACKS.boss.metal`, `metalStep`, `mGtr`): E-Phrygisch, 172 BPM, verzerrte Sägezahn-Powerchords mit Palm-Mute-Chugs, lang ausklingende Akkorde im vierten Takt, Doublebass am Taktende, Snare auf 3, Lead ab Takt 3, Becken je Durchlauf.
