@@ -1789,7 +1789,7 @@ function update(dt){
       if(e.x<camX-120||e.x>camX+W+160){ e.alive=false; e.dead=0; continue; } // aus dem Bild: weg
       if(!overlap(hurtBox(P),e)) continue;
       if(P.power>0){ killFairy(e,100); continue; }
-      if(!e.high&&P.vy>0&&(P.y+P.h-e.y)<22){ killFairy(e,50); P.vy=-430; continue; } // Draufspringen nur bei der tiefen Fee; die hohe trifft bei jedem Sprung
+      if(P.vy>0&&(P.y+P.h-e.y)<22){ killFairy(e,50); P.vy=-430; continue; } // Draufspringen von oben zerstört jede Fee (die hohe z. B. von der Plattform aus); von unten oder seitlich gibt es Schaden
       hurt(); if(state!=='play') return; continue;
     }
     const ox=e.x; let chase=0;

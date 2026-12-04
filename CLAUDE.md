@@ -148,3 +148,6 @@
 - **Würfe immer in Blickrichtung** (alle Bosse, `bossRelease`): steht Schraubi hinter dem Boss, fliegt das Geschoss kurz nach vorn (mindestens 90 Tempo, je weiterem Geschoss +60) statt nach hinten.
 - **Umdrehen vor dem Angriff:** Vor Wurf, Eis-Beam und Beschwörung dreht sich der Boss zu Schraubi um (`B.face` beim Auslösen), damit Angriffe nie ins Leere nach hinten gehen.
 - **Beta und `main`:** Stand vom 03.12.2026 in die Beta-Version übernommen und in `main` zusammengeführt.
+
+### Stand 04.12.2026, hohe Feen zerstörbar
+- **Draufspringen zerstört jede Fee:** auch die hohe Fee platzt, wenn Schraubi von oben auf sie springt (z. B. von der Plattform im Bosskampf). Von unten oder seitlich gibt es weiter Schaden; vom Boden aus erreicht ein Sprung die Oberkante der hohen Fee praktisch nicht.
