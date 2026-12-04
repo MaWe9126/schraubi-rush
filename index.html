@@ -1342,11 +1342,11 @@ function updateBoss(dt){
   // Kontakt mit Schraubi
   const bb={x:B.x+12,y:B.y+12,w:B.w-24,h:B.h-12};
   if(overlap(hurtBox(P),bb)){
-    // Treffer für Schraubi, wenn er von oben kommt ODER der Boss von unten gegen ihn springt
+    // Treffer für den Boss nur von oben; Schaden für Schraubi nur seitlich, nie wenn der Boss von unten gegen ihn springt
     const pen=P.y+P.h-B.y, top=P.vy>0&&pen<36&&B.vy>=-50, side=P.x+P.w/2<cx?-1:1;
     if(top&&B.inv<=0){ bossHit(2); P.vy=-600; P.squash=.2; P.kbT=.3; P.vx=side*340; } // Sprungtreffer: Schraubi prallt seitlich ab
-    else if(top||B.inv>0){ P.vy=Math.min(P.vy,-420); P.vx=side*360; P.kbT=.3; } // kurz nach einem Treffer: Boss schüttelt Schraubi ab (kein Dauer-Draufhüpfen)
-    else if(P.power<=0) hurt(); // seitlich oder Boss springt von unten gegen ihn: Schraubi wird getroffen
+    else if(top||B.inv>0||pen<44){ P.vy=Math.min(P.vy,-420); P.vx=side*360; P.kbT=.3; } // kurz nach einem Treffer oder wenn der Boss von unten gegen Schraubi springt: Boss schüttelt ihn ab, kein Schaden (kein Dauer-Draufhüpfen)
+    else if(P.power<=0) hurt(); // nur seitlich (oder Boss landet auf ihm): Schraubi wird getroffen
   }
 }
 function redOf(img){ if(img._red) return img._red; const w=img.naturalWidth||img.width, h=img.naturalHeight||img.height, c=document.createElement('canvas'); c.width=w; c.height=h;

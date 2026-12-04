@@ -151,3 +151,4 @@
 
 ### Stand 04.12.2026, hohe Feen zerstörbar
 - **Draufspringen zerstört jede Fee:** auch die hohe Fee platzt, wenn Schraubi von oben auf sie springt (z. B. von der Plattform im Bosskampf). Von unten oder seitlich gibt es weiter Schaden; vom Boden aus erreicht ein Sprung die Oberkante der hohen Fee praktisch nicht.
+- **Kein Schaden von unten (alle Bosse):** Berührt Schraubi den Boss im oberen Bereich (Füße höchstens 44 unter der Kopfoberkante, `pen<44`), gibt es nie Schaden, auch wenn der Boss gerade hochspringt: der Boss schüttelt Schraubi nur ab (hochprallen, seitlich weg). Treffer für den Boss weiter nur von oben, wenn der Boss nicht hochspringt. Schaden für Schraubi nur seitlich oder wenn der Boss auf ihm landet.
