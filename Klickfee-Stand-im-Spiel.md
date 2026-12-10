@@ -1,6 +1,6 @@
 # Klickfee – Stand im Spiel und Vorgaben für neue Sprites (29.11.2026)
 
-Zum Mitnehmen in Claude Chat für die Überarbeitung der Klickfee (Minion von Fürst Reichweite).
+Zum Mitnehmen in Claude Chat für die Überarbeitung der Klickfee (Minion von Leadinator).
 
 ## 1. Warum sie zu grob wirkt
 
@@ -15,7 +15,7 @@ Zum Mitnehmen in Claude Chat für die Überarbeitung der Klickfee (Minion von F�
 | Fliegen 1 (Bezug) | 48 px hoch | **ca. 74 px hoch** inkl. Flügel | entspricht der heutigen Größe im Spiel |
 | übrige Bilder | 18–52 px | im **selben Maßstab** wie Fliegen 1 | alle 8 Bilder mit einem gemeinsamen Maßstab schneiden |
 
-Zum Größenvergleich: Schraubi ist 80 px hoch, Graf Kostula und Fürst Reichweite stehen 128 px hoch. Die Fee ist also etwas kleiner als Schraubi.
+Zum Größenvergleich: Schraubi ist 80 px hoch, Kalkulon und Leadinator stehen 128 px hoch. Die Fee ist also etwas kleiner als Schraubi.
 
 Wenn sie kleiner oder größer sein soll: einfach im Chat die Höhe von Fliegen 1 festlegen. Ich zeichne dann 1:1.
 
@@ -34,7 +34,7 @@ Wenn sie kleiner oder größer sein soll: einfach im Chat die Höhe von Fliegen 
 
 ## 4. Ausrichtung und Zuschnitt
 
-- **Blick nach links** (sie fliegt meistens nach links). Fliegt sie in der Kampagne des Fürsten nach rechts, spiegelt das Spiel das Bild.
+- **Blick nach links** (sie fliegt meistens nach links). Fliegt sie in der Kampagne des Leadinators nach rechts, spiegelt das Spiel das Bild.
 - Zeichenstift wie eine Lanze **nach vorn (links)**, Flügel hinten oben.
 - Waagerecht und senkrecht auf die **Körpermitte** zentriert. Das Spiel setzt die Bildmitte auf die Mitte der Flugbahn, die Bilder müssen also nicht unten bündig sein.
 - Transparenter Hintergrund (oder Magenta #FF00FF zum Ausschneiden), keine Bodenlinie, kein Schatten.

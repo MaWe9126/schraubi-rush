@@ -1,4 +1,4 @@
-# Fürst Reichweite – Stand im Spiel (29.11.2026)
+# Leadinator – Stand im Spiel (29.11.2026)
 
 Zum Mitnehmen in Claude Chat für die Überarbeitung (weniger Details). Gegenüber „Fürst Reichweite – Übergabe für Claude Code.md“ (29.11.2026, 14:50 Uhr) ist im Spiel einiges anders. Die Abweichungen sind mit **Abweichung** markiert.
 
@@ -7,8 +7,8 @@ Zum Mitnehmen in Claude Chat für die Überarbeitung (weniger Details). Gegenüb
 | Punkt | Stand im Spiel |
 | --- | --- |
 | Pixeldichte | Neue Dichte (80/48), gezeichnet mit Faktor 0,9 wie alle neuen Gegner |
-| Zielgröße Stehen | 128 px hoch inkl. Antenne und Kamera (wie Graf Kostula), ca. 100 px breit |
-| **Abweichung Größe** | Der Fürst wird zusätzlich **10 % größer** gezeichnet als Graf Kostula (Faktor 1,1), damit er einschüchtert. Auf dem Bildschirm wirkt er also wie ein ca. 141 px hohes Bild. |
+| Zielgröße Stehen | 128 px hoch inkl. Antenne und Kamera (wie Kalkulon), ca. 100 px breit |
+| **Abweichung Größe** | Der Leadinator wird zusätzlich **10 % größer** gezeichnet als Kalkulon (Faktor 1,1), damit er einschüchtert. Auf dem Bildschirm wirkt er also wie ein ca. 141 px hohes Bild. |
 | Ausrichtung | Blick nach **rechts** (das Spiel spiegelt nach links). Waagerecht auf die Körpermitte zentriert, Füße in der untersten Bildzeile. Ausnahme Besiegt-Bild: nur zugeschnitten, Unterkante gerade. |
 | Trefferbereich | Fest im Spiel, unabhängig vom Bild: 84 × 123 Einheiten am Körper (ohne Stab). Neue Bilder dürfen also schlanker oder breiter sein, der Körper sollte aber etwa gleich groß bleiben. |
 | Detailgrad | Bei 128 px Höhe gehen feine Details (Muskelplatten, Prospekte, Stoffwicklungen am Stab) im Spiel verloren. Tipp für die Überarbeitung: große, klare Flächen, wenige Farben, dicke Kontur, Gesicht/Visier gut lesbar. |
@@ -41,8 +41,8 @@ Dazu gehören (bleiben, wenn nicht neu gewünscht): Katalog 4 Bilder (3× Flug, 
 - **Katalogwurf:** wie im Dokument; Katalog fliegt im Bogen auf Schraubi, Treffer −100 Punkte, „Streuverluste!“. In der Wut-Phase 2 Kataloge.
 - **Kampagnenstart – Abweichung:**
   - **2 Klickfeen**, nach dem Rebranding **3** (nicht 3–4).
-  - Die Feen kommen **vom Bildschirmrand hinter dem Fürsten** und fliegen in seine Blickrichtung auf Schraubi zu. Sie starten **nicht an der Kamera** des Selfie-Sticks und fliegen nicht immer nach links.
-  - Der Fürst **bleibt stehen**, bis alle Feen vorbei sind.
+  - Die Feen kommen **vom Bildschirmrand hinter dem Leadinator** und fliegen in seine Blickrichtung auf Schraubi zu. Sie starten **nicht an der Kamera** des Selfie-Sticks und fliegen nicht immer nach links.
+  - Der Leadinator **bleibt stehen**, bis alle Feen vorbei sind.
 - **Wut-Phase:** ab 7 Lebenspunkten einmal „Rebranding!“ mit Bild 11, danach kürzere Pausen.
 - **Besiegt:** liegt sofort flach auf dem Boden, auch wenn er im Sprung getroffen wird.
 
@@ -54,14 +54,14 @@ Dazu gehören (bleiben, wenn nicht neu gewünscht): Katalog 4 Bilder (3× Flug, 
 | Tempo | 1,6 × Bildtempo | **1,4 × Weltgeschwindigkeit**, im Bosskampf gleich schnell wie davor |
 | Hohe Bahn | trifft Kopf, Ducken weicht aus | **84–118 über dem Boden:** stehend fliegt sie über Schraubi hinweg, **jeder Sprung führt mitten hinein**. Darüber springen geht nicht (Schraubis voller Sprung hebt die Füße ca. 129). Ducken ist nicht nötig. |
 | Tiefe Bahn | Fußhöhe, überspringen | unverändert: 4–24 über dem Boden, drüber oder drauf springen |
-| Richtung | nur nach links | in der Spielwelt nach links; in der Kampagne in Blickrichtung des Fürsten (nach rechts gespiegelt) |
+| Richtung | nur nach links | in der Spielwelt nach links; in der Kampagne in Blickrichtung des Leadinators (nach rechts gespiegelt) |
 
 ## 5. Arena und Zone
 
 - **Zone Messestand:** Messestand und Marketing-Studio im Wechsel, beide aus den Magnific-Originalen (TdOFiWPVNR, rg8Zzs7xtc).
 - **Kachelformat – Abweichung:** 563 × 315 mit Bodenlinie in Zeile 262 statt 568 × 314, kein Dach aus der Lager-Kachel. Die Kopfblende mit dem Bossard-Logo bleibt sichtbar.
 - **Arena:** freie Fläche ohne Plattformen, immer der Messestand.
-- **Ankündigung und Anzeige:** „FÜRST REICHWEITE“; Boss-Leiste Umhang-Beige, in Wut Schal-Rot.
+- **Ankündigung und Anzeige:** „LEADINATOR“; Boss-Leiste Umhang-Beige, in Wut Schal-Rot.
 
 ## 6. Hinweise für den nächsten Schnitt
 

@@ -1,4 +1,4 @@
-# Prompt: Fürst Reichweite – korrigiertes Laufbild 14 (Durchschwingen, anderes Standbein)
+# Prompt: Leadinator – korrigiertes Laufbild 14 (Durchschwingen, anderes Standbein)
 
 Für Claude Chat bzw. Magnific. Anhängen bzw. als Referenz verwenden:
 - @img1 = FuerstReichweite_04_laufen_2.png (oder Zelle 2 aus LwmIiuiswO)
@@ -13,7 +13,7 @@ Im Laufzyklus 03 → 04 → 13 → 14 steht in Bild 04 und in Bild 14 dasselbe B
 
 ```
 {
-  "task": "edit: redraw the walking sprite @img1 of the boss Fuerst Reichweite EXACTLY (same character, same scale, same pixel size, same outline, same colors, same pose of head, body, arms, cloak, catalog bag, badge and the carried stick with the Insta360-style camera) and change ONLY the legs",
+  "task": "edit: redraw the walking sprite @img1 of the boss Leadinator EXACTLY (same character, same scale, same pixel size, same outline, same colors, same pose of head, body, arms, cloak, catalog bag, badge and the carried stick with the Insta360-style camera) and change ONLY the legs",
   "references": {
     "@img1": "walk frame 'passing' (Durchschwingen): the NEAR leg (closer to the viewer) stands vertical, the FAR leg swings behind. This is the image to copy",
     "@img2": "walk frame 'contact' of the same character for leg shape, armor plates and knee pads"
@@ -29,7 +29,7 @@ Im Laufzyklus 03 → 04 → 13 → 14 steht in Bild 04 und in Bild 14 dasselbe B
 ## Prompt für Claude Chat (Auftrag zum Weiterleiten)
 
 ```
-Bitte erstelle für Fürst Reichweite v2 ein korrigiertes Laufbild 14 (Durchschwingen) mit vertauschten Beinrollen: In Bild 04 steht das nahe Bein und das ferne schwingt hinten. In Bild 14 soll das ferne Bein senkrecht stehen und das nahe Bein angewinkelt vorn am Standbein vorbeischwingen, und zwar vor dem fernen Bein. Oberkörper, Kopf, Arme, Umhang, Tasche, Stab und Kamera genau wie in Bild 04, beide Beine gleich hell. Magenta-Hintergrund, Blick nach rechts.
+Bitte erstelle für Leadinator v2 ein korrigiertes Laufbild 14 (Durchschwingen) mit vertauschten Beinrollen: In Bild 04 steht das nahe Bein und das ferne schwingt hinten. In Bild 14 soll das ferne Bein senkrecht stehen und das nahe Bein angewinkelt vorn am Standbein vorbeischwingen, und zwar vor dem fernen Bein. Oberkörper, Kopf, Arme, Umhang, Tasche, Stab und Kamera genau wie in Bild 04, beide Beine gleich hell. Magenta-Hintergrund, Blick nach rechts.
 Danach mit fuerst2_cut.py genau wie Bild 04 schneiden (gleiche Höhe Kapuze bis Sohle, auf die Visiermitte zentriert, unten bündig) und als FuerstReichweite_14_laufen_4.png liefern, dazu die Magnific-ID.
 Prüfe vor der Lieferung: Im Zyklus 03 → 04 → 13 → 14 muss das Standbein von 04 nach 14 wechseln (04 nahes Bein steht, 14 fernes Bein steht).
 ```
