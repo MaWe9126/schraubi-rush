@@ -1213,7 +1213,7 @@ function buildArena(x){
 }
 // Fallgeschwindigkeit der Power-ups wächst mit dem Bildlauf (1× beim Start, 2,5× bei Höchsttempo)
 const dropF=()=>Math.max(1,scrollSpeed/SPEED0);
-const BOSSNAME=k=>k==='kostula'?'Graf Kostula':k==='fuerst'?'Fürst Reichweite':'Rostbaron';
+const BOSSNAME=k=>k==='kostula'?'Kalkulon':k==='fuerst'?'Leadinator':'Ferox'; // angezeigte Namen (10.12.2026), interne Schlüssel unverändert
 function nextKind(){ return nextBossKind; }
 let lastBossKind=null; // nie zweimal derselbe Boss hintereinander: der nächste wird zufällig aus den anderen gewählt
 const BOSS_KINDS=['rost','kostula','fuerst'];
@@ -1992,6 +1992,11 @@ function paintWald(g){ const im=SPR.wald; if(!im||!ready(im)) return; const w=im
 // Bossraum: die Wandkacheln über der Arena sind das Bild des Bossraums – ein regulärer Wandwechsel an der Säule, keine Überblendung.
 // Die Zuordnung bleibt nach dem Kampf bestehen, bis die Kacheln aus dem Bild gelaufen sind.
 function roomTile(k){ const x0=SEAM_P+k*SEAM_W, x1=x0+SEAM_W; for(const r of (L&&L.rooms)||[]) if(x1>r.a&&x0<r.b) return bossRoomImg(r.kind); return null; }
+const GATE_DARK='rgba(0,16,42,.62)'; let gateCv=null; // Arena-Säule: Säulen-Sprite gespiegelt wie im Hintergrund, mit Bossard-Dunkelblau abgedunkelt
+function gatePillar(){ if(gateCv) return gateCv; const col=SPR.saeule; if(!col||!ready(col)) return null;
+  const c=document.createElement('canvas'); c.width=col.naturalWidth; c.height=col.naturalHeight; const g=c.getContext('2d');
+  g.translate(c.width,0); g.scale(-1,1); g.drawImage(col,0,0); g.setTransform(1,0,0,1,0,0);
+  g.globalCompositeOperation='source-atop'; g.fillStyle=GATE_DARK; g.fillRect(0,0,c.width,c.height); return gateCv=c; }
 function paintPanorama(g,fixed){
   if(!hallReady()) return false;
   const ref=SPR.hall.we[0], tw=ref.naturalWidth, y=Math.round(GY/PXW)-HALL_LINE; // Hallen laufen mit dem Boden mit
@@ -2141,11 +2146,9 @@ function drawSolid(s){
     if(spritesOk) { const bw=bimg.naturalWidth*sk(bimg)*sxk, bh=bimg.naturalHeight*sk(bimg)*sy; popImg(bimg,x+(48-bw)/2,y+h-bh,bw,bh); }
     else drawSmartBin(x,y,w,h);
   } else if(s.t==='gate'){
-    ctx.save(); ctx.translate(s.dx||0,0);
-    ctx.fillStyle='#00102A'; ctx.fillRect(x,y,w,h);
-    for(let k=0;k<h;k+=10){ ctx.fillStyle=k%20?'#5E666E':'#7A838B'; ctx.fillRect(x+3,y+k+2,w-6,7); }
-    ctx.fillStyle='#F2C200'; ctx.fillRect(x+3,y+h-14,w-6,4);
-    ctx.restore();
+    const gc=gatePillar(); // Arena-Grenze: Säulen-Sprite, deutlich dunkler als die Hintergrundsäulen
+    if(gc){ const gw=gc.width*PXW, gh=gc.height*PXW, cx=x+(s.dx||0)+w/2; ctx.drawImage(gc,Math.round(cx-gw/2),GY-gh,gw,gh); }
+    else { ctx.save(); ctx.translate(s.dx||0,0); ctx.fillStyle='#00102A'; ctx.fillRect(x,y,w,h); ctx.restore(); }
   } else if(s.t==='shelf'){
     const sth=SHELF_TH*12; // blaue Stahlplattform doppelt so dick gezeichnet (20.11.2026), Kollision unverändert an der Oberkante
     // keine Stützen mehr: die Plattform schwebt frei (20.11.2026)
@@ -2785,7 +2788,7 @@ function btShow(msg){
     o.innerHTML=`<div style="width:min(420px,88vw);background:rgba(8,40,80,.97);border:4px solid #ffd21a;box-shadow:0 0 0 4px #00102a,8px 8px 0 4px rgba(0,16,42,.6);padding:18px 18px 12px;color:#fff">
       <div style="color:#ffd21a;font-size:14px;text-align:center;margin-bottom:6px;text-shadow:2px 2px 0 #8e2c0c">BOSS-TEST</div>
       <div id="btMsg" style="font-size:10px;text-align:center;color:#cfe0ff;min-height:14px;margin-bottom:8px"></div>
-      ${btn('rost','Rostbaron')}${btn('kostula','Graf Kostula')}${btn('fuerst','Fürst Reichweite')}
+      ${btn('rost','Ferox')}${btn('kostula','Kalkulon')}${btn('fuerst','Leadinator')}
       <div style="margin-top:12px">${opt('btGod','Unendlich Leben',BT.god)}${opt('btMt','Powerelement dauerhaft',BT.mt)}${opt('btHalf','Wut-Phase sofort',BT.half)}</div>
     </div>`;
     document.body.appendChild(o);
