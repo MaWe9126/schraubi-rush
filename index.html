@@ -1906,7 +1906,7 @@ function update(dt){
 
   // camera: läuft automatisch mit und wird immer schneller
   // Nach dem Tutorial gleichmäßig und zügig anziehen: Zielgeschwindigkeit steigt linear, die echte Geschwindigkeit folgt weich
-  { const target = camX<ZOFF-W*.5 ? TUT_SPEED : Math.min(SPEED_MAX,SPEED0+Math.max(0,camX-(ZOFF-W*.5))*.026*SPF);
+  { const target = camX<ZOFF-W*.5 ? TUT_SPEED : Math.min(SPEED_MAX,SPEED0+Math.max(0,camX-(ZOFF-W*.5)-TEMPO_GRACE)*TEMPO_RATE*SPF);
     scrollSpeed += (target-scrollSpeed)*Math.min(1,dt*3); }
   if(ZOFF&&!tutDone&&P.x>ZOFF-300){ tutDone=true; }
   if(ZOFF&&!L.tutAnn&&camX+W*.5>ZOFF){ L.tutAnn=true; }
@@ -1974,7 +1974,9 @@ function arenaClip(){ if(W<=AW||!L.arenaX) return; const cx=Math.round(camX*ZOOM
 // Reihenfolge: Wareneingang immer im Wechsel mit Lager, Lager auch mehrfach hintereinander,
 // Montage immer im Wechsel mit Lager, Büro immer hintereinander. Zwei gleiche Bilder folgen nie direkt aufeinander.
 const HALL_LINE=262; /* Hallenbilder in der feineren Dichte (563 × 315) */ // Bodenlinie in den Hallenbildern (Zeile ab Bildoberkante); darunter liegt das Bodenband
-const BG_LIGHT=.17, BG_BRILL=.4; // Aufhellung und Brillanz des Hintergrunds (0 = aus)
+const BG_DESAT=.7, BG_DARK='#bfc3ca'; // Hintergrund: Sättigung um 70 % zurück, dann leicht kühl abgedunkelt (multiply), damit Vordergrund (blaue SmartBins, Paletten) sich abhebt
+const TEMPO_GRACE=3000, TEMPO_RATE=.013; // nach dem Tutorial erst 3000 Einheiten Grundtempo, dann halb so schneller Anstieg wie vorher (.026)
+const CEIL_TOP='#45484d', CEIL_LOW='#6b6e72', CEIL_LOW0='rgba(107,110,114,0)'; // Decke: oben dunkel, unten Hallenwand-Grau, läuft in 46 Bildpunkten ins Hallenbild aus
 const WALL_COL='#6d6d6d', WALD_Y=250, PIT_COL='#00102A'; // PIT_COL: Abgründe (gleiche Farbe wie die Bodenkanten) // Betonwand über den Hallen (Grauton der Hallenwand, wie die Hallen entsättigt/abgedunkelt) · Höhe des Waldes hinter den Fenstern
 const bossRoomImg=k=>SPR.hall.boss[BOSS_TILE[k]]; // Arena-Kachel: Montage 5, Büro 4, Marketing 2 (jeweils „Boss“)
 let hallDecoded=false; // iPhone: ein „geladenes“ Bild kann noch unfertig sein und wird dann unsichtbar gezeichnet (Wald schien durch)
@@ -1998,16 +2000,18 @@ function paintPanorama(g,fixed){
   paintWald(g); // Wald auch hinter den Fenstern des Boss-Raums
   g.fillStyle=WALL_COL; g.fillRect(0,0,NW,y+2); // Betonwand über den Hallen bis zur Decke
   for(let k=Math.floor(bx/tw);k*tw-bx<NW;k++){ const im=fixed||roomTile(k)||hallTile(k), x=Math.round(k*tw-bx);
-    g.drawImage(im,0,0,im.naturalWidth,1,x,0,im.naturalWidth,y+1); // Deckenfläche in genau dem Grau der obersten Bildzeile: keine Kante zum Hallenbild
     g.drawImage(im,0,0,im.naturalWidth,HALL_LINE,x,y,im.naturalWidth,HALL_LINE); // nur bis zur Bodenlinie
   }
-  g.save(); const bh=y+HALL_LINE; // Hintergrund: mehr Brillanz (weich mit sich selbst überlagert), dann aufgehellt
-  g.globalCompositeOperation='soft-light'; g.globalAlpha=BG_BRILL; g.drawImage(g.canvas,0,0,NW,bh,0,0,NW,bh); g.globalAlpha=1;
-  g.globalCompositeOperation='screen'; g.fillStyle=`rgba(255,255,255,${BG_LIGHT})`; g.fillRect(0,0,NW,bh); g.restore();
+  // Decke über den Hallen: glatter Verlauf statt gestreckter Bildzeile, oben dunkler (Deckenschatten), weich ins Hallenbild überblendet
+  { const fade=46, cg=g.createLinearGradient(0,0,0,y+fade); cg.addColorStop(0,CEIL_TOP); cg.addColorStop(Math.max(0,(y-30)/(y+fade)),CEIL_LOW); cg.addColorStop(y/(y+fade),CEIL_LOW);
+    cg.addColorStop(1,CEIL_LOW0); g.fillStyle=cg; g.fillRect(0,0,NW,y+fade); }
   { const pg=g.createLinearGradient(0,y+HALL_LINE,0,NH); pg.addColorStop(0,'#6a6a6a'); pg.addColorStop(1,'#000000'); g.fillStyle=pg; g.fillRect(0,y+HALL_LINE,NW,NH); } // Gruben: Wandfarbe, nach unten in Schwarz
   // Säule an jedem Übergang zweier Hallenbilder: läuft mit den Hallen mit und verdeckt die Kante
   const col=SPR.saeule; if(col&&ready(col)){ const cw=col.naturalWidth, cy=Math.round(GY/PXW)-col.naturalHeight;
     for(let k=Math.floor(bx/tw);k*tw-bx<NW+cw;k++){ const cx=k*tw-bx-Math.floor(cw/2); /* fest auf dem Übergang zweier Hallenbilder */ g.save(); g.translate(cx+cw,cy); g.scale(-1,1); g.drawImage(col,0,0); g.restore(); } } // gespiegelt
+  { g.save(); const bh=y+HALL_LINE; // Hintergrund: weniger Sättigung, dann abgedunkelt
+  g.globalCompositeOperation='saturation'; g.fillStyle=`rgba(128,128,128,${BG_DESAT})`; g.fillRect(0,0,NW,bh);
+  g.globalCompositeOperation='multiply'; g.fillStyle=BG_DARK; g.fillRect(0,0,NW,bh); g.restore(); }
   return true;
 }
 function paintZone(z,slot,alt){

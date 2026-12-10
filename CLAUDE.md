@@ -152,3 +152,8 @@
 ### Stand 04.12.2026, hohe Feen zerstörbar
 - **Draufspringen zerstört jede Fee:** auch die hohe Fee platzt, wenn Schraubi von oben auf sie springt (z. B. von der Plattform im Bosskampf). Von unten oder seitlich gibt es weiter Schaden; vom Boden aus erreicht ein Sprung die Oberkante der hohen Fee praktisch nicht.
 - **Kein Hochspringen in Schraubi (alle Bosse):** Abprallen und Durchspringen wieder entfernt, Kontaktregeln wie vorher. Stattdessen springt der Boss nicht ab, solange Schraubi in seiner Nähe in der Luft ist (waagrecht weniger als halbe Bossbreite + 140, `bossAttack`); er nimmt dann seinen ersten anderen Angriff (Wurf). Ursache war vor allem der sofortige Gegenangriff nach dem Ausweichen, der oft ein Sprung genau unter Schraubi war.
+
+### Stand 10.12.2026, Kontrast, Tempo, Decke
+- **Hintergrund ruhiger:** Hallen, Säulen und Decke werden um 70 % entsättigt (`BG_DESAT`, Überblendung „saturation“) und leicht kühl abgedunkelt (`BG_DARK` #bfc3ca, „multiply“). Die frühere Aufhellung (`BG_LIGHT`, `BG_BRILL`) ist entfernt. Vordergrund (SmartBins, Paletten, Gegner, Schraubi) bleibt unverändert farbig und hebt sich dadurch ab.
+- **Decke ohne Streifen:** Über den Hallenbildern wird nicht mehr die oberste Bildzeile gestreckt, sondern ein glatter Verlauf gezeichnet: oben dunkel (`CEIL_TOP`), unten Hallenwand-Grau (`CEIL_LOW`), läuft in 46 Bildpunkten weich ins Hallenbild aus. Ein Kabelkanal-Sprite für die Kante kann später ergänzt werden.
+- **Tempo später und langsamer:** Nach dem Tutorial erst 3000 Einheiten Grundtempo (`TEMPO_GRACE`), danach steigt das Tempo halb so schnell wie vorher (`TEMPO_RATE` .013 statt .026). Erste „TEMPO STEIGT!“-Meldung ca. 6500 Einheiten nach dem Tutorial (vorher ca. 1700), Stufen etwa doppelt so weit auseinander.
