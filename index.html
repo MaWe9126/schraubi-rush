@@ -318,6 +318,17 @@
   /* Titel im Stil der Spielmeldungen (Pixel-Typo mit Farbbändern, Kontur, Schatten): SCHRAUBI blau-weiß, RUSH gelb */
   .arc-title{text-shadow:none!important;line-height:0!important}
   #titlePix{display:block;width:min(112cqh,84cqw);height:auto;image-rendering:pixelated;image-rendering:crisp-edges;filter:drop-shadow(0 .8cqh 0 rgba(0,16,42,.55))}
+  /* Boss-Glossar im Startmenü (10.12.2026): ←/→ blättert Top 10 → Ferox → Kalkulon → Leadinator; je Boss eine Seite, Figur bildfüllend */
+  #gloss{display:none} #ovStart.gl-on #gloss{display:flex}
+  #ovStart.gl-on .arc-hero,#ovStart.gl-on .arc-title,#ovStart.gl-on .hs,#ovStart.gl-on .arc-link{display:none!important}
+  #gloss{align-items:center;justify-content:center;gap:4cqw;width:92cqw;height:70cqh}
+  #glImg{height:68cqh;max-width:42cqw;object-fit:contain;image-rendering:pixelated;image-rendering:crisp-edges;filter:drop-shadow(0 0 3cqh rgba(255,224,102,.35)) drop-shadow(1cqh 1cqh 0 rgba(0,16,42,.55))}
+  .gl-card{box-sizing:border-box;width:min(46cqw,92cqh);background:rgba(8,40,80,.95);border:.5cqh solid #ffd21a;box-shadow:0 0 0 .5cqh #00102a,1cqh 1cqh 0 .5cqh rgba(0,16,42,.6);padding:3cqh 3cqh 3.4cqh;display:flex;flex-direction:column;gap:2.6cqh}
+  #glName{display:block;height:6cqh;width:auto;max-width:100%;align-self:flex-start;image-rendering:pixelated;image-rendering:crisp-edges}
+  #glText{margin:0;color:#fff;font-size:min(2.3cqh,1.6cqw);line-height:1.75;text-shadow:0 .3cqh 0 #00102a}
+  body.touch #glText{font-size:min(3.2cqh,2.4cqw);line-height:1.6}
+  .gl-nav{margin:0;font-size:min(1.9cqh,2cqw);color:#cfe0ff;letter-spacing:.3cqh;text-shadow:0 .3cqh 0 #00102a}
+  .gl-nav b{color:#ffd21a;font-weight:400}
 </style>
 </head>
 <body>
@@ -336,7 +347,9 @@
       <img class="arc-hero" id="heroImg" alt="Schraubi">
       <h1 class="arc-title" aria-label="Schraubi Rush"><canvas id="titlePix" aria-hidden="true"></canvas></h1>
 
+      <div id="gloss"><img id="glImg" alt=""><div class="gl-card"><canvas id="glName" aria-hidden="true"></canvas><p id="glText"></p></div></div>
       <p class="blink">LEERTASTE DRÜCKEN</p>
+      <p class="gl-nav"><b>◄ ►</b> BLÄTTERN · <span id="glPg">TOP 10</span></p>
       <div class="hs"><h3>HIGHSCORE · TOP 10</h3><ol id="hsList"></ol></div>
       <a class="arc-link" href="https://www.bossard.com/de-de/" target="_blank" rel="noopener">Mehr aus Schraubis Welt der Verbindungstechnik <b>↗</b></a>
     </div>
@@ -1425,7 +1438,7 @@ function newGame(){
 // ---------- Input ----------
 const K={left:false,right:false,jump:false,jumpPressed:false};
 const KEYMAP={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'jump',ArrowDown:'down',KeyA:'left',KeyD:'right',KeyW:'jump',KeyS:'down',Space:'shoot',KeyX:'shoot'};
-function press(k){ if(k==='jump') K.jumpPressed=true; if(k==='shoot') K.shootPressed=true; K[k]=true; K.any=true; }
+function press(k){ if(state==='start'&&!window.BOSS_TEST&&(k==='left'||k==='right')&&!K[k]){ glFlip(k==='left'?-1:1); K[k]=true; return; } if(k==='jump') K.jumpPressed=true; if(k==='shoot') K.shootPressed=true; K[k]=true; K.any=true; }
 window.addEventListener('blur',()=>{ for(const k of ['left','right','jump','down','shoot']) K[k]=false; });
 function release(k){ K[k]=false; }
 window.addEventListener('keydown',e=>{
@@ -1511,6 +1524,7 @@ function setState(s){
   const prev=state; state=s; stateT=performance.now();
   document.body.classList.toggle('playing',s==='play'); try{ zonesReset(); }catch(e){}
   if(s==='play'){ if(prev==='start'||Music.track==='title') musicTrack(L&&L.boss?'boss':'main'); musicStart(); } else if(s==='start'&&AC){ musicTrack('title'); musicStart(); } else musicStop();
+  if(s==='start') try{ glShow(0); }catch(e){} // Top 10 bleibt Standardseite
   Object.entries(ov).forEach(([k,el])=>el.classList.toggle('hidden',k!==s));
   K.left=K.right=K.jump=K.jumpPressed=false;
   document.querySelectorAll('.tbtn').forEach(b=>b.classList.remove('on'));
@@ -2424,6 +2438,7 @@ const PIX_STYLES={ // Farbbänder von oben nach unten, Kontur, Schatten
   tBlue:{bands:['#ffffff','#cfe0ff','#7fb6ec','#2f7fc6'],out:'#00102A',sh:'#002a55'},
   tGold:{bands:['#fff6b0','#ffd21a','#ffd21a','#f2a900'],out:'#00102A',sh:'#5a3a00'},
   speed:{bands:['#fff6b0','#ffd21a','#ff8a00','#e3260b'],out:'#00102A',sh:'#5a0700'},
+  std: {bands:['#ffffff','#ffffff','#ffffff','#ffffff'],out:'#007ac3',sh:'#00102A'}, // Standard-Meldungsdesign: weiß, Bossard-blaue Kontur
   sub: {bands:['#ffffff','#ffffff','#dfe6ee','#dfe6ee'],out:'#00102A',sh:'#00102A'}
 };
 function pixMask(draw,w,h){ const c=document.createElement('canvas'); c.width=w; c.height=h; const g=c.getContext('2d'); g.fillStyle='#fff'; draw(g);
@@ -2803,6 +2818,25 @@ function btShow(msg){
 function btHide(){ const o=document.getElementById('btOv'); if(o) o.style.display='none'; }
 if(window.BOSS_TEST){ document.title='Schraubi Rush Boss-Test'; btShow(''); }
 // Startscreen: Siegerpose und Symbolbilder aus den Spiel-Sprites
+// ---------- Boss-Glossar im Startmenü (Texte aus „Bosse – Charakterbögen und Glossar.md“, Stand 10.12.2026) ----------
+const GLOSS=[
+  {kind:'rost',name:'FEROX',
+   long:'Er war schon da, bevor die erste Schraube gedreht wurde. Ferox lauert in jeder feuchten Ecke und hat keine Eile: Ein Tropfen hier, ein Rostklumpen da, und irgendwann gibt jede Verbindung nach. Sein Ziel ist es, Schraubi langsam zu zermürben. Sein Pech: Wer von Anfang an die richtige Oberfläche wählt, lässt selbst den ältesten Rost alt aussehen.',
+   short:'Ferox, der uralte Rost. Er zerfrisst Schraubi Tropfen für Tropfen.'},
+  {kind:'kostula',name:'KALKULON',
+   long:'Kalkulon zeigt sich nicht gern. Am wohlsten fühlt er sich tief unter der Wasserlinie, wo niemand nachrechnet. Dort ernährt er sich von umständlichen Prozessen, unsauberer Bestandsführung und mangelhaften Lösungen, die nur auf den ersten Blick günstig wirken. Je länger er unentdeckt bleibt, desto weiter treibt er Schraubis Wert in die Höhe. Sein Pech: Wer die ganzen Kosten im Blick hat, bringt ihn zum Schmelzen.',
+   short:'Kalkulon, der Kosten-Eisberg. Was du siehst, ist nur die Spitze.'},
+  {kind:'fuerst',name:'LEADINATOR',
+   long:'Er war einmal ein ganz normaler Kollege aus Sales und Marketing. Ein Tool nach dem anderen, und heute ist er mehr Maschine als Mensch. Er will Schraubi verpacken, vermarkten und verkaufen, Hauptsache, die Klicks stimmen. Kataloge fliegen, Kampagnen starten, Klickfeen schwärmen aus. Sein Pech: Reichweite ersetzt keinen echten Nutzen.',
+   short:'Leadinator, halb Mensch, halb Kampagne. Er will Schraubi verkaufen.'}];
+let glPage=0; // 0 = Top 10, 1–3 = Bosse
+function glShow(n){ glPage=(n+GLOSS.length+1)%(GLOSS.length+1); const o=document.getElementById('ovStart'); if(!o) return;
+  o.classList.toggle('gl-on',glPage>0); document.getElementById('glPg').textContent=glPage?`BOSS ${glPage}/${GLOSS.length}`:'TOP 10';
+  if(!glPage) return; const g=GLOSS[glPage-1]; document.getElementById('glImg').src=SPR_SRC.bs[g.kind].idle[0]; // Stehen-Pose, unverändert
+  document.getElementById('glText').textContent=isTouch?g.short:g.long; // Rechner Langfassung, mobil Kurzfassung
+  const nc=document.getElementById('glName'), im=pixelText(g.name,8,'std'); nc.width=im.width; nc.height=im.height; nc.getContext('2d').drawImage(im,0,0); }
+function glFlip(d){ glShow(glPage+d); try{ if(AC) sfx('nut'); }catch(e){} }
+try{ document.fonts.load("16px 'Press Start 2P'").then(()=>{ if(glPage) glShow(glPage); }); }catch(e){}
 document.getElementById('heroImg').src=SPR_SRC.sch[19]; // zwinkernd, Faust hoch
 document.querySelectorAll('[data-spr]').forEach(im=>{ let v=SPR_SRC; for(const p of im.dataset.spr.split('.')) v=v[isNaN(p)?p:+p]; if(typeof v==='string') im.src=v; });
 renderTop();
