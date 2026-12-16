@@ -275,7 +275,11 @@
   .pkeys,.pk{font-size:2cqh} .pkeys kbd,.pk kbd{font-size:2cqh} #hsEntry input{font-size:max(16px,min(1.8vw,18px))} 
   .gb-pill{font-size:calc(var(--gbd,58px)*.15)!important} .gb-round{font-size:calc(var(--gbd,58px)*.34)!important}
   #rotate{font-size:12px;line-height:1.8} .help h2{font-size:3cqh} .hgrid div{font-size:1.7cqh}
-  .hs ol{font-size:min(2.6cqh,2.3cqw);row-gap:1.1cqh!important} .hs{min-width:0!important;width:min(70cqh,86cqw)} .card p{line-height:1.35}
+  .hs ol{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:3cqh;font-size:min(2cqh,1.8cqw);row-gap:1.3cqh!important}
+.hs li{min-width:0;gap:1cqh}
+.hs li b{flex:none;min-width:3em}
+.hs li i{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:clip}
+.hs li em{flex:none} .hs{min-width:0!important;width:min(70cqh,86cqw)} .card p{line-height:1.35}
   
   #ovStart{background:radial-gradient(ellipse at 50% 38%,#2aa0e6 0%,#0a6fb4 38%,#063d6e 75%,#021a35 100%)}
   #ovStart::before{content:"";position:absolute;left:50%;top:34%;width:240cqh;height:240cqh;margin:-120cqh 0 0 -120cqh;pointer-events:none;
@@ -309,7 +313,7 @@
   .arc-title span{color:#ffd21a!important;transform:none!important;animation:none!important;filter:none!important;
     text-shadow:.5cqh 0 0 #00102a,-.5cqh 0 0 #00102a,0 .5cqh 0 #00102a,0 -.5cqh 0 #00102a,.6cqh .6cqh 0 #00558a,1.2cqh 1.2cqh 0 #003a63,1.8cqh 1.8cqh 0 #00102a!important}
   
-  .hs,.arc-link{box-sizing:border-box!important;width:min(70cqh,86cqw)!important}
+  .hs,.arc-link{box-sizing:border-box!important;width:min(84cqh,92cqw)!important}
   
   .arc-hero{height:23cqh!important} .blink{margin:2.2cqh 0 1.6cqh!important}
   
