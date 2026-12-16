@@ -1287,11 +1287,12 @@ function updateBossProj(dt){
 function shatter(x,y){ burst(x,y,'#ffffff',8,220); burst(x,y,'#a1c8ea',8,180); sfx('clank'); }
 function thawPlayer(){ L.thaw={x:P.x+P.w/2,y:P.y+P.h/2,t:.3}; burst(P.x+P.w/2,P.y+P.h*.5,'#ffffff',10,240); burst(P.x+P.w/2,P.y+P.h*.5,'#a1c8ea',10,200); sfx('clank'); }
 function freezePlayer(){ buzz(80); P.flashT=FLASH; P.frozen=1.9; P.vx=0; addText(P.x+P.w/2,P.y-30,'Eingefroren!',TXT.ice); sfx('clank'); burst(P.x+P.w/2,P.y+P.h/2,'#d8f4ff',14,160); }
+const BOSS_GRACE=2; // Schonfrist in Sekunden: Boss-Berührung kostet kein Leben (Spieler rennen bei hohem Tempo in den Boss)
 function startBoss(){
   const ax=L.arenaX, kind=L.bossKind, D=BDEF[kind];
   L.solids.push({x:ax-30,y:GY-300,w:30,h:300,t:'gate',dx:24},{x:ax+AW-24,y:GY-300,w:30,h:300,t:'gate',dx:0});
   L.boss={kind,x:ax+AW-Math.round(280*AW/960),y:GY-D.h,w:D.w,h:D.h,vx:0,vy:0,hp:14,maxhp:14,st:'idle',t:1.5,next:'walk',ph:0,wd:0,inv:0,face:-1,dead:-1,ground:true,rage:false};
-  L.bproj=[]; L.bpuffs=[]; L.shards=[]; L.fightSp=scrollSpeed; // Tempo vor dem Kampf merken (Klickfeen)
+  L.bproj=[]; L.bpuffs=[]; L.shards=[]; L.fightSp=scrollSpeed; L.bossGrace=BOSS_GRACE; // Schonfrist ab Kampfbeginn // Tempo vor dem Kampf merken (Klickfeen)
   L.spawners=L.spawners.filter(s=>s.x<ax-50||s.x>ax+AW+50); L.enemies=L.enemies.filter(e=>e.b<ax||e.a>ax+AW);
   musicTrack('boss'); banner(BOSSNAME(kind).toUpperCase(),'KAMPF!',D.style); sfx('hit'); shake=.3;
 }
@@ -1305,7 +1306,7 @@ function bossHit(n){
 }
 function updateBoss(dt){
   const B=L.boss; if(!B) return;
-  if(B.flashT>0) B.flashT-=dt; if(B.hitT>0) B.hitT-=dt;
+  if(L.bossGrace>0) L.bossGrace-=dt; if(B.flashT>0) B.flashT-=dt; if(B.hitT>0) B.hitT-=dt;
   if(B.hpLag===undefined) B.hpLag=B.hp; if(B.barT>0) B.barT-=dt; else if(B.hpLag>B.hp) B.hpLag=Math.max(B.hp,B.hpLag-dt*6); // weißer Verlust-Balken schrumpft nach kurzer Pause
   updateBossProj(dt); if(state!=='play') return;
   if(B.dead>=0){
@@ -1360,6 +1361,7 @@ function updateBoss(dt){
     const pen=P.y+P.h-B.y, top=P.vy>0&&pen<36&&B.vy>=-50, side=P.x+P.w/2<cx?-1:1;
     if(top&&B.inv<=0){ bossHit(2); P.vy=-600; P.squash=.2; P.kbT=.3; P.vx=side*340; } // Sprungtreffer: Schraubi prallt seitlich ab
     else if(top||B.inv>0){ P.vy=Math.min(P.vy,-420); P.vx=side*360; P.kbT=.3; } // kurz nach einem Treffer: Boss schüttelt Schraubi ab (kein Dauer-Draufhüpfen)
+    else if(L.bossGrace>0){ P.vx=side*380; P.vy=Math.min(P.vy,-320); P.kbT=.3; P.inv=Math.max(P.inv,.8); sfx('clank'); } // Schonfrist: kein Leben weg, Schraubi prallt zurück und blinkt
     else if(P.power<=0) hurt(); // seitlich (oder Boss landet auf ihm): Schraubi wird getroffen
   }
 }
