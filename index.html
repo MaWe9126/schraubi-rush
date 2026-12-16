@@ -1499,7 +1499,7 @@ function startBoss(){
   // Sie schießen erst von oben herab, wenn Schraubi ganz in der Arena ist (L.gatePend, siehe update) – so kann er nie ausgesperrt werden.
   L.gatePend=[{x:ax+GATE_HW-30,y:GY-300,w:30,h:300,t:'gate',dx:-GATE_HW+15,slam:true},{x:ax+AW-GATE_HW,y:GY-300,w:30,h:300,t:'gate',dx:GATE_HW-15}];
   L.boss={kind,x:ax+AW-Math.round(280*AW/960),y:GY-D.h,w:D.w,h:D.h,vx:0,vy:0,hp:14,maxhp:14,st:'idle',t:1.5,next:'walk',ph:0,wd:0,inv:0,face:-1,dead:-1,ground:true,rage:false};
-  L.bproj=[]; L.bpuffs=[]; L.shards=[]; L.fightSp=scrollSpeed; L.bossGrace=BOSS_GRACE; // Schonfrist ab Kampfbeginn // Tempo vor dem Kampf merken (Klickfeen)
+  L.bproj=[]; L.bpuffs=[]; L.shards=[]; L.fightSp=scrollSpeed; L.bossGrace=BOSS_GRACE; L.graceHit=false; // Schonfrist ab Kampfbeginn // Tempo vor dem Kampf merken (Klickfeen)
   L.spawners=L.spawners.filter(s=>s.x<ax-50||s.x>ax+AW+50); L.enemies=L.enemies.filter(e=>e.b<ax||e.a>ax+AW);
   markSeen(kind); L.seenMk=true; musicTrack('boss'); banner(BOSSNAME(kind).toUpperCase(),'KAMPF!',D.style); sfx('hit'); shake=.3;
 }
@@ -1569,7 +1569,8 @@ function updateBoss(dt){
     const pen=P.y+P.h-B.y, top=P.vy>0&&pen<36&&B.vy>=-50, side=P.x+P.w/2<cx?-1:1;
     if(top&&B.inv<=0){ bossHit(2); P.vy=-600; P.squash=.2; P.kbT=.3; P.vx=side*340; } // Sprungtreffer: Schraubi prallt seitlich ab
     else if(top||B.inv>0){ P.vy=Math.min(P.vy,-420); P.vx=side*360; P.kbT=.3; } // kurz nach einem Treffer: Boss schüttelt Schraubi ab (kein Dauer-Draufhüpfen)
-    else if(L.bossGrace>0){ P.vx=side*380; P.vy=Math.min(P.vy,-320); P.kbT=.3; P.inv=Math.max(P.inv,.8); sfx('clank'); } // Schonfrist: kein Leben weg, Schraubi prallt zurück und blinkt
+    else if(L.bossGrace>0){ const first=!L.graceHit; L.graceHit=true; const d=first?(P.vx>40?-1:P.vx<-40?1:side):side; // erster Kontakt: entgegen der Laufrichtung, kräftig
+      P.vx=d*(first?640:380); P.vy=Math.min(P.vy,first?-460:-320); P.kbT=first?.45:.3; P.inv=Math.max(P.inv,.8); P.squash=.2; sfx('clank'); if(first){ shake=Math.max(shake,.25); buzz(40); } } // Schonfrist: kein Leben weg, Schraubi prallt zurück und blinkt
     else if(P.power<=0) hurt(); // seitlich (oder Boss landet auf ihm): Schraubi wird getroffen
   }
 }
@@ -2031,6 +2032,9 @@ function update(dt){
   if(L.arenaX&&!L.seenMk&&P.x+P.w/2>=L.arenaX){ L.seenMk=true; markSeen(L.bossKind); } // Lexikon: Boss beim Betreten der Arena freischalten
   if(L.arenaX&&!L.bossLock&&camX>=arenaCam()){ camX=arenaCam(); L.bossLock=true; startBoss(); }
   if(L.gatePend&&L.boss&&P.x>=L.arenaX+GATE_HW&&P.x+P.w<=L.arenaX+AW-GATE_HW){ for(const g of L.gatePend){ g.dropT=GATE_DROP; L.solids.push(g); } L.gatePend=null; } // Schraubi ganz in der Arena: beide Säulen schießen von oben herab
+  if(L.bossLock&&L.boss&&L.arenaX){ // harte Arena-Grenze, unabhängig von den Säulen: Schraubi kann die Arena im Kampf nie verlassen
+    const xr=L.arenaX+AW-GATE_HW-P.w; if(P.x>xr){ P.x=xr; if(P.vx>0) P.vx=0; }
+    const xl=L.gatePend?camX:L.arenaX+GATE_HW; if(P.x<xl){ P.x=xl; if(P.vx<0) P.vx=0; } } // links: vor dem Säulenfall der Bildrand, danach die Säule
   updateBoss(dt); if(state!=='play') return;
   for(const s of L.solids){ if(s.sqT>0) s.sqT-=dt;
     if(s.dropT>0){ s.dropT-=dt; if(s.dropT<=0&&s.slam){ shake=.4; sfx('rustSlam'); burst(L.arenaX,GY-2,'#9aa2aa',10,200); burst(L.arenaX+AW,GY-2,'#9aa2aa',10,200); } } } // Arena-Säulen aufgeschlagen: Boden zittert
